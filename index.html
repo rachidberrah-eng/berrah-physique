@@ -1073,6 +1073,14 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
   </div></section>
   <section class="pb-16 px-4"><div class="max-w-5xl mx-auto"><div id="zv-grid" class="zv-grid"></div></div></section>
 </div>
+<div id="page-english" class="hidden">
+  <section class="pt-28 sm:pt-32 pb-6 px-4"><div class="max-w-4xl mx-auto text-center">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-sm font-semibold mb-5">🇬🇧 مجاني لأعضاء المنصة</div>
+    <h1 class="font-black text-3xl sm:text-4xl lg:text-5xl mb-3 leading-tight">تكلّم الإنجليزية <span class="text-gradient-gold">في 30 يوماً</span></h1>
+    <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">كل يوم 8 جمل من أكثر الجمل استعمالاً في المحادثة. اسمعها، ردّدها بصوت عالٍ، وكرّرها حتى تخرج منك بدون تفكير.</p>
+  </div></section>
+  <section class="pb-16 px-4"><div class="e30-wrap" id="e30-root"></div></section>
+</div>
 <div id="page-courses" class="hidden">
   <section class="hero-section" style="padding:3rem 1.5rem 2.5rem">
     <div class="hero-glow-a"></div>
@@ -1455,6 +1463,32 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 </main>
 <div class="zv-player" id="zv-player" role="dialog" aria-modal="true"><div class="zv-player-box"><div class="zv-player-bar"><button onclick="closeZoomVideo()" title="إغلاق">✕</button><div class="t" id="zv-player-title"></div></div><div class="zv-player-body"><div class="zv-video-wrap"><video id="zv-video" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video></div><div class="zv-chapters" id="zv-chapters"></div></div><div class="zv-note">© الأستاذ براح عبد الرشيد — للمشاهدة على المنصة فقط</div></div></div>
 <style id="zv-style">
+
+.e30-wrap{max-width:860px;margin:0 auto}
+.e30-top{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.e30-prog{flex:1;min-width:220px}
+.e30-bar{height:10px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:.4rem}
+.e30-bar>i{display:block;height:100%;background:var(--gradient-gold);border-radius:99px;transition:width .4s}
+.e30-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem}
+.e30-day{position:relative;text-align:right;padding:.9rem 1rem;border-radius:16px;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:border-color .2s,transform .2s}
+.e30-day:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+.e30-day .n{font-size:.75rem;color:var(--text-muted);font-weight:700}
+.e30-day .ti{font-weight:800;color:var(--text-primary);margin-top:.15rem;font-size:.95rem}
+.e30-day .en{font-size:.8rem;color:var(--text-muted);direction:ltr;text-align:left;margin-top:.1rem}
+.e30-day.done{border-color:color-mix(in srgb,var(--success) 55%,transparent);background:color-mix(in srgb,var(--success) 8%,var(--surface))}
+.e30-day.done::after{content:"✓";position:absolute;top:.55rem;left:.75rem;color:var(--success);font-weight:900}
+.e30-day.next{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 20%,transparent)}
+.e30-tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+.e30-sent{display:flex;gap:.6rem;align-items:flex-start;padding:.9rem 1rem;border-radius:14px;border:1px solid var(--border);background:var(--surface);margin-bottom:.6rem}
+.e30-sent.playing{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 18%,transparent)}
+.e30-sent .txt{flex:1;min-width:0}
+.e30-sent .en{direction:ltr;text-align:left;font-size:1.12rem;font-weight:700;color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.e30-sent .ar{font-size:.92rem;color:var(--text-secondary);margin-top:.25rem}
+.e30-hide-ar .e30-sent .ar{visibility:hidden}
+.e30-btn{flex-shrink:0;width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--dark-elevated);color:var(--text-primary);font-size:1.05rem;cursor:pointer}
+.e30-btn:hover{border-color:var(--border-hover)}
+.e30-tip{font-size:.88rem;color:var(--text-secondary);padding:.8rem 1rem;border-radius:12px;background:var(--gradient-glow);border:1px solid var(--border);margin-bottom:1rem;line-height:1.7}
+.e30-status{font-size:.9rem;color:var(--amber);font-weight:700;min-height:1.4em}
 .zv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
 .zv-card{cursor:pointer;border-radius:20px;overflow:hidden;background:var(--dark-card,#0b132b);border:1px solid rgba(56,189,248,.18);transition:transform .2s,border-color .2s}
 .zv-card:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.5)}
@@ -2881,6 +2915,7 @@ function updateHeaderUI() {
   try { updateHeroCTA(); } catch (e) {}
   try { if (_libraryItems && _libraryItems.length) { renderLibraryGrid(); runPendingLib(); } } catch (e) {}
   try { if (_zoomVideos) renderZoomVideos(); } catch (e) {}
+  try { if (_e30Days) renderEnglish(); } catch (e) {}
   const nav = document.getElementById('nav');
   if (currentUser) {
     let html = '';
@@ -2888,6 +2923,7 @@ function updateHeaderUI() {
     html += `<a href="https://berrah-phys.netlify.app/" target="_blank" class="icon-nav-btn" data-tooltip="دروس الدعم الحضورية"><svg class="icon"><use href="#icon-school"/></svg></a>`;
     html += `<a href="#" onclick="showPage('courses');return false;" class="icon-nav-btn" data-tooltip="دورات في الفيزياء">📚</a>`;
     html += `<button onclick="showPage('zoom-videos')" class="icon-nav-btn" data-tooltip="فيديوهات الزوم">🎬</button>`;
+    html += `<button onclick="showPage('english')" class="icon-nav-btn" data-tooltip="الإنجليزية في 30 يوماً">🇬🇧</button>`;
     // Student navigation only for non-teachers
     if (!currentUser.isTeacher && currentUser.stream) {
       html += `<button onclick="showPage('my-lessons')" class="icon-nav-btn" data-tooltip="دروسي"><svg class="icon"><use href="#icon-video"/></svg></button>`;
@@ -2907,7 +2943,7 @@ function updateHeaderUI() {
     subscribeToRealtimeUpdates();
     renderStreakBadge();
   } else {
-    nav.innerHTML = `<button onclick="showPage('home')" class="btn btn-ghost text-sm">🏠 الرئيسية</button><a href="https://berrah-phys.netlify.app/" target="_blank" class="btn btn-ghost text-sm">🏫 دروس الدعم الحضورية</a><button onclick="showPage('courses')" class="btn btn-ghost text-sm">📚 دورات في الفيزياء</button><button onclick="openLiveSessionsModal()" class="btn btn-ghost text-sm">🎥 حصص الزوم</button><button onclick="showPage('zoom-videos')" class="btn btn-ghost text-sm">🎬 فيديوهات الزوم</button><button onclick="showModal('login')" class="btn btn-primary text-sm">تسجيل الدخول</button>`;
+    nav.innerHTML = `<button onclick="showPage('home')" class="btn btn-ghost text-sm">🏠 الرئيسية</button><a href="https://berrah-phys.netlify.app/" target="_blank" class="btn btn-ghost text-sm">🏫 دروس الدعم الحضورية</a><button onclick="showPage('courses')" class="btn btn-ghost text-sm">📚 دورات في الفيزياء</button><button onclick="openLiveSessionsModal()" class="btn btn-ghost text-sm">🎥 حصص الزوم</button><button onclick="showPage('zoom-videos')" class="btn btn-ghost text-sm">🎬 فيديوهات الزوم</button><button onclick="showPage('english')" class="btn btn-ghost text-sm">🇬🇧 الإنجليزية</button><button onclick="showModal('login')" class="btn btn-primary text-sm">تسجيل الدخول</button>`;
   }
   updateMobileNav();
   toggleAssistantFab();
@@ -2922,7 +2958,7 @@ function updateMobileNav() {
     html += `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a>`;
     html += `<a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a>`;
     html += `<a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a>`;
-    html += `<a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a>`;
+    html += `<a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a><a href="#" onclick="showPage('english');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🇬🇧 الإنجليزية في 30 يوماً</a>`;
     // Student navigation only for non-teachers
     if (!currentUser.isTeacher && currentUser.stream) {
       html += `<a href="#" onclick="showPage('my-lessons');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition"><svg class="icon"><use href="#icon-video"/></svg> دروسي</a>`;
@@ -2934,7 +2970,7 @@ function updateMobileNav() {
     html += `<a href="#" onclick="logout();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 transition mt-4">🚪 تسجيل الخروج</a>`;
     links.innerHTML = html;
   } else {
-    links.innerHTML = `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a><a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a><a href="#" onclick="openLiveSessionsModal();toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎥 حصص الزوم</a><a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a><a href="#" onclick="showModal('login');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gold-500 bg-gold-500/10 mt-2">🔐 تسجيل الدخول</a><a href="#" onclick="showModal('register');toggleMobileNav();return false;" class="btn btn-primary btn-block mt-2">📝 إنشاء حساب</a>`;
+    links.innerHTML = `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a><a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a><a href="#" onclick="openLiveSessionsModal();toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎥 حصص الزوم</a><a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a><a href="#" onclick="showPage('english');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🇬🇧 الإنجليزية في 30 يوماً</a><a href="#" onclick="showModal('login');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gold-500 bg-gold-500/10 mt-2">🔐 تسجيل الدخول</a><a href="#" onclick="showModal('register');toggleMobileNav();return false;" class="btn btn-primary btn-block mt-2">📝 إنشاء حساب</a>`;
   }
 }
 
@@ -2987,7 +3023,7 @@ window.addEventListener('load', () => setTimeout(() => {
   trackVisit(vis ? vis.id.replace(/^page-/, '') : 'home');
 }, 3000));
 
-const VISIT_PAGE_NAMES = { home: 'الرئيسية', library: 'المكتبة', live: 'الحصص المباشرة', zoom: 'الزوم', courses: 'دورات الفيزياء', dashboard: 'لوحة التلميذ', store: 'المتجر', 'my-lessons': 'دروسي', player: 'مشاهدة درس', setup: 'اختيار الشعبة', register: 'نافذة التسجيل', login: 'نافذة الدخول', 'live-sessions': 'حصص الزوم', 'library-pdf': 'قراءة ملف من المكتبة', admin: 'الإدارة', 'zoom-videos': 'فيديوهات الزوم', 'zoom-video': 'مشاهدة فيديو زوم', other: 'أخرى' };
+const VISIT_PAGE_NAMES = { home: 'الرئيسية', library: 'المكتبة', live: 'الحصص المباشرة', zoom: 'الزوم', courses: 'دورات الفيزياء', dashboard: 'لوحة التلميذ', store: 'المتجر', 'my-lessons': 'دروسي', player: 'مشاهدة درس', setup: 'اختيار الشعبة', register: 'نافذة التسجيل', login: 'نافذة الدخول', 'live-sessions': 'حصص الزوم', 'library-pdf': 'قراءة ملف من المكتبة', admin: 'الإدارة', 'zoom-videos': 'فيديوهات الزوم', 'zoom-video': 'مشاهدة فيديو زوم', english: 'الإنجليزية في 30 يوماً', 'english-day': 'يوم إنجليزية', other: 'أخرى' };
 async function loadVisitStats(days) {
   days = days || 7; window._visDays = days;
   document.querySelectorAll('#visits-card [data-vdays]').forEach(b => b.classList.toggle('active', +b.dataset.vdays === days));
@@ -3017,6 +3053,96 @@ function escapeHtmlSafe(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '
 
 // ===== Zoom recordings (free for registered students; filtered by level) =====
 let _zoomVideos = null;
+
+// ===== English in 30 days (listen & repeat) =====
+let _e30Days = null, _e30Cur = null, _e30Rate = 0.9, _e30Run = 0;
+function e30Key() { return 'bp_en30_' + (currentUser && currentUser.id ? currentUser.id : 'x'); }
+function e30Done() { try { return JSON.parse(safeStorage.getItem(e30Key()) || '[]'); } catch (e) { return []; } }
+function e30SetDone(arr) { try { safeStorage.setItem(e30Key(), JSON.stringify(arr)); } catch (e) {} }
+async function loadEnglish() {
+  if (!_e30Days) {
+    try { const r = await fetch('/english/days.json?v=1'); _e30Days = r.ok ? await r.json() : []; } catch (e) { _e30Days = []; }
+  }
+  _e30Cur = null; renderEnglish();
+}
+function e30Voice() {
+  if (!('speechSynthesis' in window)) return null;
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  const pref = ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Daniel', 'Karen', 'Google UK English Female'];
+  for (const p of pref) { const v = vs.find(x => x.name.indexOf(p) === 0); if (v) return v; }
+  return vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
+function e30Say(text) {
+  return new Promise(res => {
+    if (!('speechSynthesis' in window)) { showToast('المتصفح لا يدعم القراءة الصوتية — جرّب Chrome أو Safari', 'error'); return res(); }
+    const u = new SpeechSynthesisUtterance(text); const v = e30Voice();
+    if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = _e30Rate;
+    u.onend = () => res(); u.onerror = () => res();
+    speechSynthesis.speak(u);
+  });
+}
+const e30Wait = ms => new Promise(r => setTimeout(r, ms));
+function e30Stop() {
+  _e30Run++; try { speechSynthesis.cancel(); } catch (e) {}
+  document.querySelectorAll('.e30-sent.playing').forEach(x => x.classList.remove('playing'));
+  const st = document.getElementById('e30-status'); if (st) st.textContent = '';
+}
+async function e30Play(i, times) {
+  e30Stop(); const run = _e30Run; const d = _e30Days[_e30Cur]; const st = document.getElementById('e30-status');
+  const idx = (i === -1) ? d.s.map((_, k) => k) : [i];
+  for (const k of idx) {
+    const el = document.getElementById('e30-s' + k); if (el) { el.classList.add('playing'); if (i === -1) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    for (let r = 0; r < times; r++) {
+      if (run !== _e30Run) return;
+      if (st) st.textContent = times > 1 ? `🎧 استمع… (${r + 1}/${times})` : '🎧 استمع…';
+      const t0 = Date.now(); await e30Say(d.s[k][0]); if (run !== _e30Run) return;
+      if (times > 1) { if (st) st.textContent = '🗣️ دورك: ردّد الجملة بصوت عالٍ'; await e30Wait(Math.max(1800, (Date.now() - t0) * 1.3)); }
+      else if (i === -1) await e30Wait(700);
+    }
+    if (el) el.classList.remove('playing');
+  }
+  if (run === _e30Run && st) st.textContent = i === -1 ? '✅ أحسنت! أعد الجولة مرة أخرى بدون النظر إلى الترجمة' : '';
+}
+function e30Open(i) { e30Stop(); _e30Cur = i; renderEnglish(); window.scrollTo({ top: 0, behavior: 'smooth' }); try { trackVisit('english-day'); } catch (e) {} }
+function e30Back() { e30Stop(); _e30Cur = null; renderEnglish(); }
+function e30Finish() {
+  const done = e30Done(); if (!done.includes(_e30Cur)) done.push(_e30Cur); e30SetDone(done);
+  showToast(done.length >= _e30Days.length ? '🎉 مبروك! أكملت 30 يوماً' : `✅ أكملت اليوم ${_e30Cur + 1}. نلتقي غداً!`, 'success');
+  e30Back();
+}
+function e30SetRate(r) { _e30Rate = r; document.querySelectorAll('.e30-rate').forEach(b => { const on = +b.dataset.r === r; b.classList.toggle('btn-primary', on); b.classList.toggle('btn-ghost', !on); }); }
+function renderEnglish() {
+  const root = document.getElementById('e30-root'); if (!root || !_e30Days) return;
+  if (!currentUser) {
+    root.innerHTML = `<div class="lib-lock"><div class="lib-lock-ico">🔒</div><h3 class="lib-lock-title">30 يوماً · 240 جملة للمحادثة بالصوت</h3><p class="lib-lock-sub">البرنامج مجاني، يكفي أن تنشئ حساباً على المنصة ليُحفظ تقدّمك يوماً بعد يوم.</p><div class="flex flex-wrap gap-2 justify-center"><button class="btn btn-primary" onclick="showModal('register')">إنشاء حساب مجاني</button><button class="btn btn-ghost" onclick="showModal('login')">لدي حساب</button></div></div>`;
+    return;
+  }
+  const done = e30Done(); const next = [...Array(_e30Days.length).keys()].find(k => !done.includes(k));
+  if (_e30Cur === null) {
+    const pct = Math.round(done.length / _e30Days.length * 100);
+    root.innerHTML = `<div class="e30-top"><div class="e30-prog"><b>تقدّمك: ${done.length} / ${_e30Days.length} يوماً</b><div class="e30-bar"><i style="width:${pct}%"></i></div></div>${next !== undefined ? `<button class="btn btn-primary" onclick="e30Open(${next})">▶ ابدأ اليوم ${next + 1}</button>` : ''}</div>
+    <div class="e30-tip">💡 <b>الطريقة:</b> 15 دقيقة كل يوم. اسمع الجملة، ثم ردّدها بصوت عالٍ مقلّداً النطق والنغمة. اسمع الجولة كاملة 3 مرات، ثم خبّئ الترجمة وحاول أن تفهم وتقول كل جملة وحدك. لا تحفظ القواعد، كرّر الجمل.</div>
+    <div class="e30-days">${_e30Days.map((d, k) => `<div class="e30-day ${done.includes(k) ? 'done' : ''} ${k === next ? 'next' : ''}" role="button" tabindex="0" onclick="e30Open(${k})"><div class="n">اليوم ${k + 1}</div><div class="ti">${escHtml(d.ar)}</div><div class="en">${escHtml(d.t)}</div></div>`).join('')}</div>`;
+    return;
+  }
+  const d = _e30Days[_e30Cur];
+  root.innerHTML = `<button class="btn btn-ghost btn-sm mb-3" onclick="e30Back()">➡ كل الأيام</button>
+  <h2 class="text-2xl font-black mb-1">اليوم ${_e30Cur + 1}: ${escHtml(d.ar)}</h2><div class="text-sm" style="color:var(--text-muted)"><bdi>${escHtml(d.t)}</bdi></div>
+  <div class="e30-tools">
+    <button class="btn btn-primary" onclick="e30Play(-1,3)">🔁 جولة: اسمع وردّد (×3)</button>
+    <button class="btn btn-secondary" onclick="e30Play(-1,1)">🎧 استماع متواصل</button>
+    <button class="btn btn-ghost" onclick="e30Stop()">⏹ إيقاف</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('e30-root').classList.toggle('e30-hide-ar')">👁 إخفاء/إظهار الترجمة</button>
+    <span style="margin-inline-start:auto;display:flex;gap:.35rem;align-items:center"><span class="text-sm" style="color:var(--text-muted)">السرعة</span>
+    <button class="btn btn-sm e30-rate ${_e30Rate === 0.7 ? 'btn-primary' : 'btn-ghost'}" data-r="0.7" onclick="e30SetRate(0.7)">بطيء</button>
+    <button class="btn btn-sm e30-rate ${_e30Rate === 0.9 ? 'btn-primary' : 'btn-ghost'}" data-r="0.9" onclick="e30SetRate(0.9)">عادي</button></span>
+  </div>
+  <div class="e30-status" id="e30-status"></div>
+  ${d.s.map((x, k) => `<div class="e30-sent" id="e30-s${k}"><button class="e30-btn" title="استمع" onclick="e30Play(${k},1)">▶</button><button class="e30-btn" title="اسمع وردّد 3 مرات" onclick="e30Play(${k},3)">🔁</button><div class="txt"><div class="en">${escHtml(x[0])}</div><div class="ar">${escHtml(x[1])}</div></div></div>`).join('')}
+  <div class="e30-tip" style="margin-top:1rem">🗣️ <b>تحدّي اليوم:</b> قل 3 جمل عن نفسك باستعمال جمل اليوم، وسجّلها في هاتفك واسمع نفسك.</div>
+  <div class="flex flex-wrap gap-2 justify-between"><button class="btn btn-primary btn-lg" onclick="e30Finish()">✅ أنهيت اليوم ${_e30Cur + 1}</button>${_e30Cur < _e30Days.length - 1 ? `<button class="btn btn-ghost" onclick="e30Open(${_e30Cur + 1})">اليوم التالي ⬅</button>` : ''}</div>`;
+}
 async function loadZoomVideos() {
   if (!_zoomVideos) {
     try { const r = await fetch('/videos/zoom.json?v=' + Math.floor(Date.now() / 3600000)); _zoomVideos = r.ok ? await r.json() : []; } catch (e) { _zoomVideos = []; }
@@ -3089,6 +3215,8 @@ function showPage(page) {
   if (page === 'my-lessons') loadMyLessonsPage();
   if (page === 'courses') loadPublicCourses();
   if (page === 'zoom-videos') loadZoomVideos();
+  if (page !== 'english') { try { e30Stop(); } catch (e) {} }
+  if (page === 'english') loadEnglish();
   updateHeaderUI();
   trackVisit(page);
 }
