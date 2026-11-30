@@ -204,8 +204,8 @@ if (window.__isInAppBrowser) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+
+
 <style id="tw-static">@keyframes tw-pulse{0%,100%{opacity:1}50%{opacity:.5}}
 .-mt-2{margin-top:-0.5rem}
 .absolute{position:absolute}
@@ -5393,12 +5393,18 @@ function openExerciseWriter() {
   setTimeout(() => document.getElementById('ew-canvas').focus(), 200);
 }
 
+const _bpScripts = {};
+function bpLoadScript(src) {
+  if (_bpScripts[src]) return _bpScripts[src];
+  return (_bpScripts[src] = new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => { delete _bpScripts[src]; rej(); }; document.head.appendChild(el); }));
+}
 async function importPdfIntoWriter(event) {
   const file = event.target.files[0];
   if (!file) return;
   const statusEl = document.getElementById('ew-import-status');
   const canvas = document.getElementById('ew-canvas');
 
+  try { await bpLoadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'); } catch (e) {}
   if (typeof pdfjsLib === 'undefined') { showToast('مكتبة قراءة PDF لم تُحمّل بعد، أعد المحاولة بعد ثانية', 'error'); return; }
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
@@ -5510,6 +5516,7 @@ async function saveExerciseFromWriter() {
 
   if (!title) { showToast('أدخل عنوان التمرين', 'error'); return; }
   if (!canvas.textContent.trim()) { showToast('اكتب محتوى التمرين', 'error'); return; }
+  try { await bpLoadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'); } catch (e) {}
   if (typeof html2pdf === 'undefined') { showToast('مكتبة PDF لم تُحمّل بعد، أعد المحاولة بعد ثانية', 'error'); return; }
 
   saveBtn.disabled = true;
