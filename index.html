@@ -3216,7 +3216,7 @@ function e30Back() { e30Stop(); _e30Cur = null; renderEnglish(); }
 function e30Finish() {
   const done = e30Done(); if (!done.includes(_e30Cur)) done.push(_e30Cur); e30SetDone(done);
   showToast(done.length >= _e30Days.length ? '🎉 مبروك! أكملت 30 يوماً' : `✅ أكملت اليوم ${_e30Cur + 1}. نلتقي غداً!`, 'success');
-  e30Back();
+  e30Back(); e30FollowNudge();
 }
 function e30SetRate(r) { _e30Rate = r; document.querySelectorAll('.e30-rate').forEach(b => { const on = +b.dataset.r === r; b.classList.toggle('btn-primary', on); b.classList.toggle('btn-ghost', !on); }); }
 
@@ -3286,8 +3286,14 @@ async function e30Compare(k) {
 let _e30Tab = 'days', _stDays = null, _stCur = null;
 function stKey() { return 'bp_enst_' + (currentUser && currentUser.id ? currentUser.id : 'x'); }
 function stDone() { try { return JSON.parse(safeStorage.getItem(stKey()) || '[]'); } catch (e) { return []; } }
+function e30FollowNudge() {
+  try { const k = 'bp_ig_nudge'; const n = +(safeStorage.getItem(k) || 0) + 1; safeStorage.setItem(k, String(n)); if (n % 3 !== 1) return; } catch (e) {}
+  setTimeout(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9999;background:#0b132b;border:1px solid #e8b54a;border-radius:14px;padding:12px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:92vw';
+    d.innerHTML = '<span>👏 أحسنت! شروحات يومية قصيرة على إنستغرام</span><a href="https://instagram.com/berrah_phys_34" target="_blank" rel="noopener" class="btn btn-primary btn-sm">تابع</a><button class="btn btn-ghost btn-sm" aria-label="إغلاق">✕</button>';
+    d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d); setTimeout(() => d.remove(), 12000); }, 1200);
+}
 function e30Tabs() {
-  return `<div class="e30-mode" style="margin:0 0 1rem"><button class="btn ${_e30Tab === 'days' ? 'btn-primary' : 'btn-ghost'}" onclick="e30SetTab('days')">🗓️ 30 يوماً: جمل</button><button class="btn ${_e30Tab === 'stories' ? 'btn-primary' : 'btn-ghost'}" onclick="e30SetTab('stories')">📖 القصص${_stDays ? ' (' + _stDays.length + ')' : ''}</button></div>`;
+  return `<div class="e30-mode" style="margin:0 0 1rem"><button class="btn ${_e30Tab === 'days' ? 'btn-primary' : 'btn-ghost'}" onclick="e30SetTab('days')">🗓️ 30 يوماً: جمل</button><button class="btn ${_e30Tab === 'stories' ? 'btn-primary' : 'btn-ghost'}" onclick="e30SetTab('stories')">📖 القصص${_stDays ? ' (' + _stDays.length + ')' : ''}</button><a class="btn btn-ghost" href="https://instagram.com/berrah_phys_34" target="_blank" rel="noopener" style="margin-inline-start:auto">📸 تابع الأستاذ على إنستغرام</a></div>`;
 }
 async function e30SetTab(t) {
   e30Stop(); _e30Tab = t; _e30Cur = null; _stCur = null;
@@ -3346,7 +3352,7 @@ function stPlayOne(id, rep) { const el = document.getElementById(id); if (el) st
 function stPlayQA() { const d = _stDays[_stCur]; const items = d.q.map((x, k) => ({ q: x[0], a: x[1], el: document.getElementById('st-q' + k) })); stPlayList(items); }
 function stPlayReview() { const items = []; document.querySelectorAll('#st-rev .st-r').forEach(el => items.push({ text: el.textContent, el })); stPlayList(items, { repeat: true }); }
 function stOpen(i) { e30Stop(); _stCur = i; renderEnglish(); window.scrollTo({ top: 0, behavior: 'smooth' }); try { trackVisit('english-story'); } catch (e) {} }
-function stFinish() { const d = stDone(); if (!d.includes(_stCur)) d.push(_stCur); try { safeStorage.setItem(stKey(), JSON.stringify(d)); } catch (e) {} showToast(`✅ أكملت قصة «${_stDays[_stCur].ar}»`, 'success'); e30Stop(); _stCur = null; renderEnglish(); }
+function stFinish() { const d = stDone(); if (!d.includes(_stCur)) d.push(_stCur); try { safeStorage.setItem(stKey(), JSON.stringify(d)); } catch (e) {} showToast(`✅ أكملت قصة «${_stDays[_stCur].ar}»`, 'success'); e30Stop(); _stCur = null; renderEnglish(); e30FollowNudge(); }
 function renderStories(root) {
   if (!_stDays) { root.innerHTML = e30Tabs() + '<div class="e30-tip">…</div>'; return; }
   const done = stDone();
