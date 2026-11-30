@@ -3085,6 +3085,7 @@ async function loadEnglish() {
   if (!_e30Days) {
     try { const r = await fetch('/english/days.json?v=1'); _e30Days = r.ok ? await r.json() : []; } catch (e) { _e30Days = []; }
   }
+  e30LoadAudio();
   _e30Cur = null; renderEnglish();
 }
 function e30Voice() {
@@ -3095,7 +3096,41 @@ function e30Voice() {
   return vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
 }
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {} }
+// Pre-recorded natural voice (Brian): english/audio.json maps each sentence to [batch, start, end] seconds
+let _e30Aud = null, _e30A = null, _e30Tick = null, _e30Done = null;
+async function e30LoadAudio() {
+  if (_e30Aud) return _e30Aud;
+  try { const r = await fetch('/english/audio.json?v=1'); _e30Aud = r.ok ? await r.json() : { m: {} }; } catch (e) { _e30Aud = { m: {} }; }
+  return _e30Aud;
+}
+function e30HaltAudio() {
+  if (_e30Tick) { clearInterval(_e30Tick); _e30Tick = null; }
+  if (_e30A) { try { _e30A.pause(); } catch (e) {} }
+  if (_e30Done) { const f = _e30Done; _e30Done = null; f(); }
+}
+function e30PlaySeg(seg) {
+  return new Promise(res => {
+    e30HaltAudio();
+    const url = _e30Aud.p + _e30Aud.b[seg[0]], s = seg[1], e = seg[2];
+    if (!_e30A) { _e30A = new Audio(); _e30A.preload = 'auto'; }
+    const a = _e30A; let started = false;
+    const finish = () => { if (_e30Tick) { clearInterval(_e30Tick); _e30Tick = null; } try { a.pause(); } catch (x) {} if (_e30Done === finish) _e30Done = null; res(); };
+    _e30Done = finish;
+    const go = () => {
+      try { a.currentTime = s; } catch (x) {}
+      a.playbackRate = _e30Rate < 0.8 ? 0.8 : 1;
+      const p = a.play(); started = true;
+      if (p && p.catch) p.catch(() => finish());
+      _e30Tick = setInterval(() => { if (a.currentTime >= e - 0.04 || a.ended) finish(); }, 30);
+    };
+    if (a.src !== url) { a.src = url; a.addEventListener('loadedmetadata', function h() { a.removeEventListener('loadedmetadata', h); if (_e30Done === finish && !started) go(); }); a.load(); }
+    else go();
+    setTimeout(() => { if (!started && _e30Done === finish) finish(); }, 15000);
+  });
+}
 function e30Say(text) {
+  const seg = _e30Aud && _e30Aud.m && _e30Aud.m[text];
+  if (seg) return e30PlaySeg(seg);
   return new Promise(res => {
     if (!('speechSynthesis' in window)) { showToast('المتصفح لا يدعم القراءة الصوتية — جرّب Chrome أو Safari', 'error'); return res(); }
     const u = new SpeechSynthesisUtterance(text); const v = e30Voice();
@@ -3106,7 +3141,7 @@ function e30Say(text) {
 }
 const e30Wait = ms => new Promise(r => setTimeout(r, ms));
 function e30Stop() {
-  _e30Run++; try { speechSynthesis.cancel(); } catch (e) {}
+  _e30Run++; e30HaltAudio(); try { speechSynthesis.cancel(); } catch (e) {}
   document.querySelectorAll('.e30-sent.playing').forEach(x => x.classList.remove('playing'));
   const st = document.getElementById('e30-status'); if (st) st.textContent = '';
 }
