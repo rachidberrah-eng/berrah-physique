@@ -1,0 +1,2009 @@
+[
+{
+"t": "The Late Bus",
+"ar": "الحافلة المتأخرة",
+"s": [
+"Youssef has an important exam at eight o'clock. As soon as he wakes up, he looks at his phone. It's seven thirty! He jumps out of bed and runs to the bus stop. The bus is not there. He waits and waits. In other words, he's in big trouble.",
+"He calls his neighbor Amina. \"Help! The bus is late and I'm about to miss my exam!\" Amina says, \"Don't worry. I'll be right there.\" She comes right away in her old red car. But the car is very slow. On the way, a man on a bicycle passes them. Then a grandmother with a big bag passes them too!",
+"At seven fifty-nine, they arrive at the school. Amina says, \"Go ahead, run! Good luck!\" Youssef runs into the classroom and sits down. The teacher looks at him and says, \"Youssef, the exam is tomorrow.\""
+],
+"v": [
+[
+"as soon as",
+"بمجرد أن",
+"As soon as I get home, I call my mother."
+],
+[
+"in other words",
+"بعبارة أخرى",
+"He didn't study. In other words, he isn't ready."
+],
+[
+"be about to",
+"على وشك",
+"The train is about to leave."
+],
+[
+"I'll be right there",
+"سآتي حالاً",
+"Wait for me, I'll be right there."
+],
+[
+"right away",
+"فوراً",
+"Call the doctor right away."
+],
+[
+"on the way",
+"في الطريق",
+"I buy bread on the way home."
+],
+[
+"go ahead",
+"تفضّل، هيا",
+"Go ahead, ask your question."
+]
+],
+"q": [
+[
+"Does Youssef have an exam?",
+"Yes, he has an important exam at eight o'clock."
+],
+[
+"What does he do as soon as he wakes up?",
+"As soon as he wakes up, he looks at his phone."
+],
+[
+"Is the bus there?",
+"No, the bus is not there. He waits and waits."
+],
+[
+"Who does he call?",
+"He calls his neighbor Amina."
+],
+[
+"What does Amina say?",
+"She says, \"Don't worry, I'll be right there.\""
+],
+[
+"Is her car fast?",
+"No, it isn't. It's very slow."
+],
+[
+"Who passes them on the way?",
+"A man on a bicycle and a grandmother pass them."
+],
+[
+"When is the exam really?",
+"The exam is tomorrow!"
+]
+],
+"p": "Yesterday, Youssef had an important exam. As soon as he woke up, he looked at his phone. It was seven thirty! He jumped out of bed and ran to the bus stop.",
+"vb": [
+[
+"wakes up",
+"woke up"
+],
+[
+"runs",
+"ran"
+],
+[
+"calls",
+"called"
+],
+[
+"comes",
+"came"
+],
+[
+"says",
+"said"
+]
+]
+},
+{
+"t": "Pizza Night",
+"ar": "ليلة البيتزا",
+"s": [
+"Karim is very hungry. In fact, he is starving. He goes to a small pizza restaurant near his house. The waiter says, \"Hi. How many?\" Karim says, \"Just one.\" The restaurant is empty. No one else is there.",
+"Karim reads the menu and puts it down. He waits ten minutes. Nobody comes. He waves his hand to get the waiter's attention. At last, the waiter comes over. Karim says, \"I'd like a big pizza with cheese and olives, a salad and an orange juice.\" The waiter asks, \"Anything else?\" Karim says, \"No, that's it.\"",
+"Thirty minutes later, there is still no pizza. Karim calls the waiter over. \"Excuse me, can you check on my pizza, please?\" The waiter goes to the kitchen and comes back right away with a huge pizza. Karim eats everything. Then he smiles and says, \"I'm full. I couldn't eat another bite.\""
+],
+"v": [
+[
+"no one else",
+"لا أحد غيره",
+"No one else knows the answer."
+],
+[
+"put something down",
+"يضع الشيء جانباً",
+"Put down your phone and listen."
+],
+[
+"get someone's attention",
+"يلفت انتباه شخص",
+"She waves to get the teacher's attention."
+],
+[
+"I'd like…",
+"أريد… (بأدب)",
+"I'd like a coffee, please."
+],
+[
+"that's it",
+"هذا كل شيء",
+"Two tickets, and that's it."
+],
+[
+"call someone over",
+"يطلب من شخص أن يأتي",
+"He calls the waiter over."
+],
+[
+"check on",
+"يتفقّد",
+"Can you check on my order?"
+],
+[
+"I'm full",
+"شبعت",
+"No more, thanks. I'm full."
+],
+[
+"I couldn't eat another bite",
+"لا أستطيع أن آكل لقمة أخرى",
+"The couscous was great, but I couldn't eat another bite."
+]
+],
+"q": [
+[
+"Is Karim hungry?",
+"Yes, he's very hungry. In fact, he's starving."
+],
+[
+"Is the restaurant full?",
+"No, it's empty. No one else is there."
+],
+[
+"What does he do after he reads the menu?",
+"He puts the menu down and waits."
+],
+[
+"How does he get the waiter's attention?",
+"He waves his hand to get the waiter's attention."
+],
+[
+"What would he like?",
+"He'd like a big pizza, a salad and an orange juice."
+],
+[
+"Does he want anything else?",
+"No, that's it."
+],
+[
+"What does he ask the waiter to do?",
+"He asks the waiter to check on his pizza."
+],
+[
+"How does he feel at the end?",
+"He's full. He couldn't eat another bite."
+]
+],
+"p": "Last night, Karim was very hungry. In fact, he was starving. He went to a small pizza restaurant near his house. No one else was there.",
+"vb": [
+[
+"goes",
+"went"
+],
+[
+"reads",
+"read"
+],
+[
+"puts down",
+"put down"
+],
+[
+"waves",
+"waved"
+],
+[
+"eats",
+"ate"
+]
+],
+"r": [
+"A: I'm about to order. What do you want?",
+"B: I'd like the same as you, as well as a lemonade.",
+"A: As soon as the waiter comes, I'll order. It's up to you to choose the dessert.",
+"B: OK. Go ahead, call him. Tell him I'll be right there, I'm washing my hands.",
+"A: He looks at us as if we are very hungry!",
+"B: As far as I know, this is the best pizza in town."
+]
+},
+{
+"t": "The Football Goat",
+"ar": "الماعز لاعب كرة القدم",
+"s": [
+"There is a little goat. He wants to be a football player. Every day he practices on the beach. After five years, he tries out for a big club in Algiers. He takes a direct flight from Oran and goes to the stadium.",
+"The coach watches him and says, \"You are very good, but we can't hire a goat.\" The goat goes home and cries every day. He wants to give up. His friend says, \"Come on! Get a grip! Don't give up. Stick with your dream.\"",
+"One day, the goat finds out that a club in Constantine needs players. He goes there right away. The coach is very impressed with him. In his first match, he scores three goals! After one month, the club gives him a big raise. In other words, the goat is now a star."
+],
+"v": [
+[
+"try out for",
+"يجرّب حظه في (فريق، دور)",
+"She tries out for the school team."
+],
+[
+"direct flight",
+"رحلة مباشرة",
+"Is there a direct flight to Rome?"
+],
+[
+"give up",
+"يستسلم، يتوقف",
+"Don't give up! You can do it."
+],
+[
+"come on!",
+"هيا! (تشجيع)",
+"Come on, we're late!"
+],
+[
+"get a grip",
+"تمالك نفسك",
+"Get a grip! It's only one bad grade."
+],
+[
+"stick with",
+"يواصل، يتمسّك بـ",
+"Stick with your plan for one month."
+],
+[
+"find out",
+"يكتشف، يعرف",
+"I found out the exam is on Monday."
+],
+[
+"be impressed with",
+"معجب بـ",
+"The teacher is impressed with your work."
+],
+[
+"a raise",
+"زيادة في الراتب",
+"She works hard, so she gets a raise."
+]
+],
+"q": [
+[
+"What does the goat want to be?",
+"He wants to be a football player."
+],
+[
+"Where does he practice?",
+"He practices on the beach every day."
+],
+[
+"How does he go to Algiers?",
+"He takes a direct flight from Oran."
+],
+[
+"Does the club hire him?",
+"No. The coach says they can't hire a goat."
+],
+[
+"What does his friend say?",
+"He says, \"Come on! Get a grip! Don't give up.\""
+],
+[
+"What does the goat find out?",
+"He finds out that a club in Constantine needs players."
+],
+[
+"Is the new coach impressed with him?",
+"Yes, he's very impressed with him."
+],
+[
+"What does the club give him?",
+"The club gives him a big raise."
+]
+],
+"p": "Last year, a little goat wanted to be a football player. Every day he practiced on the beach. After five years, he tried out for a big club in Algiers.",
+"vb": [
+[
+"tries out",
+"tried out"
+],
+[
+"takes",
+"took"
+],
+[
+"gives up",
+"gave up"
+],
+[
+"finds out",
+"found out"
+],
+[
+"scores",
+"scored"
+]
+],
+"r": [
+"A: Did you eat at the new restaurant?",
+"B: Yes. No one else was there, so the waiter was fast. I put down the menu and said, \"I'd like the couscous.\"",
+"A: Was it good?",
+"B: Very good. I was full after ten minutes. I couldn't eat another bite!",
+"A: Did you have to call the waiter over?",
+"B: Only once, to get his attention for the bill. He checked on us every five minutes. That's it, nothing bad to say.",
+"A: It's up to you, but I want to go there as well. As far as I know, it's cheap.",
+"B: Go there. You'll talk about it as if it's your favorite place!"
+]
+},
+{
+"t": "New Habits",
+"ar": "عادات جديدة",
+"s": [
+"Rachid used to sleep very late and eat chips every night. He was always tired. In fact, he got tired after ten minutes of walking. One day he says, \"I'm sick of feeling tired. I want to change.\"",
+"First, he tries to change everything by himself. He stops eating bread and only drinks water. After one week he is hungry and angry. He wants to give up. His sister says, \"Come on! Don't change everything at once. Small habits make a big difference.\"",
+"So Rachid sticks with three small habits. He sleeps before eleven, he walks thirty minutes every day, and he gets rid of the chips in his kitchen. After two months, he feels great. He finds out that he can run five kilometers! He says, \"At last, I'm not tired anymore.\""
+],
+"v": [
+[
+"used to",
+"كان (في الماضي، عادةً)",
+"I used to play football every day."
+],
+[
+"in fact",
+"في الحقيقة، بل",
+"He isn't tired. In fact, he's full of energy."
+],
+[
+"get (tired, angry…)",
+"يصبح",
+"I get nervous before exams."
+],
+[
+"be sick of",
+"سئم من",
+"I'm sick of this noise."
+],
+[
+"by myself",
+"بمفردي",
+"I fixed the computer by myself."
+],
+[
+"make a difference",
+"يُحدث فرقاً",
+"Ten minutes a day can make a difference."
+],
+[
+"get rid of",
+"يتخلّص من",
+"I want to get rid of my old clothes."
+]
+],
+"q": [
+[
+"What did Rachid use to do?",
+"He used to sleep late and eat chips every night."
+],
+[
+"How did he feel?",
+"He was always tired."
+],
+[
+"What is he sick of?",
+"He's sick of feeling tired."
+],
+[
+"Does he try to change by himself?",
+"Yes, he tries to change everything by himself."
+],
+[
+"What does his sister say?",
+"She says small habits make a big difference."
+],
+[
+"Which habits does he stick with?",
+"He sleeps before eleven, walks every day and gets rid of the chips."
+],
+[
+"What does he find out after two months?",
+"He finds out that he can run five kilometers."
+],
+[
+"Is he tired now?",
+"No, at last he isn't tired anymore."
+]
+],
+"p": "Rachid used to sleep very late and eat chips every night. One day he said, \"I'm sick of feeling tired.\" He tried to change everything by himself.",
+"vb": [
+[
+"says",
+"said"
+],
+[
+"tries",
+"tried"
+],
+[
+"stops",
+"stopped"
+],
+[
+"feels",
+"felt"
+],
+[
+"gets rid of",
+"got rid of"
+]
+],
+"r": [
+"A: I want to try out for the school team.",
+"B: Come on, you can do it! But get a grip — you're nervous.",
+"A: I'll be right there at the stadium at four.",
+"B: As well as football, you need good food and sleep.",
+"A: As far as I know, the coach wants to hire two players.",
+"B: If you play well, maybe one day you'll take a direct flight to Europe and get a big raise!",
+"A: It's up to the coach. He talks as if he already knows the team."
+]
+},
+{
+"t": "The Brave Horse",
+"ar": "الحصان الشجاع",
+"s": [
+"Lina lives on a farm with her horse, Nour. One night there is a big storm. It rains for three days. The river near the farm gets bigger and bigger. Lina wants to move the animals to a higher place.",
+"She runs outside, but she slips and hits her head on a tree. It knocks her out for a moment or two. When she comes to, Nour is next to her. The water is now waist high. Lina is tired and scared. She puts her arms around Nour's neck and hangs on.",
+"Nour swims and pulls her out of the water. Rescuers find them right away. Two days later, Lina goes back to the farm. She burst into tears when she sees Nour. \"I owe my life to you after all,\" she says."
+],
+"v": [
+[
+"knock out",
+"يُفقِد الوعي",
+"The ball hit him and knocked him out."
+],
+[
+"a moment or two",
+"لحظة أو لحظتين",
+"Wait a moment or two, please."
+],
+[
+"come to",
+"يستعيد الوعي",
+"When he came to, he was in the hospital."
+],
+[
+"waist high",
+"يصل إلى الخصر",
+"The snow was waist high."
+],
+[
+"hang on",
+"يتشبّث؛ انتظر قليلاً",
+"Hang on, I'm coming!"
+],
+[
+"go back",
+"يعود",
+"I want to go back to Béjaïa next summer."
+],
+[
+"after all",
+"في النهاية، بعد كل شيء",
+"You were right after all."
+],
+[
+"burst into tears",
+"ينفجر بالبكاء",
+"She burst into tears when she heard the news."
+]
+],
+"q": [
+[
+"Who is Nour?",
+"Nour is Lina's horse."
+],
+[
+"What happens one night?",
+"There is a big storm and it rains for three days."
+],
+[
+"What happens when Lina runs outside?",
+"She slips and hits her head on a tree."
+],
+[
+"How long is she knocked out?",
+"She's knocked out for a moment or two."
+],
+[
+"Who is next to her when she comes to?",
+"Nour, her horse, is next to her."
+],
+[
+"How high is the water?",
+"The water is waist high."
+],
+[
+"What does Lina do?",
+"She puts her arms around Nour's neck and hangs on."
+],
+[
+"What does she say when she goes back?",
+"She says, \"I owe my life to you after all.\""
+]
+],
+"p": "Last winter, Lina lived on a farm with her horse, Nour. One night there was a big storm. She slipped and hit her head on a tree. It knocked her out for a moment or two.",
+"vb": [
+[
+"lives",
+"lived"
+],
+[
+"slips",
+"slipped"
+],
+[
+"hits",
+"hit"
+],
+[
+"comes to",
+"came to"
+],
+[
+"swims",
+"swam"
+]
+],
+"r": [
+"A: After the storm, no one else came to help.",
+"B: It's up to you, but I think you're a hero as well as a good neighbor.",
+"B: Really? So what did you do?",
+"A: I put down my bag and helped the old man next door. It made a big difference to him.",
+"B: Did you get his attention?",
+"A: I called him over and checked on his house. Then he said, \"I'd like to thank you. Come and eat with us.\"",
+"B: And?",
+"A: The food was great. I was full. I couldn't eat another bite. That's it, that's the story.",
+"B: You helped him get rid of his fear. Well done."
+]
+},
+{
+"t": "The Mint Tea Party",
+"ar": "حفلة الشاي بالنعناع",
+"s": [
+"Sami loves mint tea. As a matter of fact, he drinks ten cups a day. He decides to throw a party for his friends. He wants to stick with one idea: everything is made with mint! Mint tea, mint salad, mint cake. His friends will be happy as long as the tea is good.",
+"On the way to the market, there is a lot of traffic, but he gets through it fast. At the market, he finds a table loaded with fresh mint. He takes forty bunches. At the check-out line, the cashier rings up his bill: twenty thousand dinars! Sami is supposed to pay, but he only has fifteen thousand.",
+"He doesn't know how to deal with it. Then it turns out that the cashier is his old classmate, Yasmine. She smiles and says, \"Invite me to your party, and I'll make up the difference.\" Sami says, \"Deal! You're invited.\""
+],
+"v": [
+[
+"as a matter of fact",
+"في الواقع",
+"As a matter of fact, I live near your school."
+],
+[
+"throw a party",
+"يقيم حفلة",
+"We're throwing a party for Adam's birthday."
+],
+[
+"stick with",
+"يلتزم بـ",
+"Stick with your plan for one month."
+],
+[
+"as long as",
+"ما دام، بشرط أن",
+"You can go out as long as you finish your homework."
+],
+[
+"get through",
+"يجتاز، يعبر",
+"We got through the traffic in ten minutes."
+],
+[
+"loaded with",
+"مليء بـ",
+"The car is loaded with bags."
+],
+[
+"check-out line",
+"طابور الدفع",
+"The check-out line is very long today."
+],
+[
+"ring up",
+"يحسب الفاتورة (في الصندوق)",
+"The cashier rings up my bill."
+],
+[
+"be supposed to",
+"من المفروض أن",
+"I'm supposed to be home at six."
+],
+[
+"deal with",
+"يتعامل مع",
+"I can deal with this problem."
+],
+[
+"turn out",
+"يتبيّن أن",
+"It turned out that the shop was closed."
+],
+[
+"make up the difference",
+"يدفع الفرق",
+"I have 800 dinars. Can you make up the difference?"
+]
+],
+"q": [
+[
+"Does Sami like mint tea?",
+"Yes. As a matter of fact, he drinks ten cups a day."
+],
+[
+"What does he decide to do?",
+"He decides to throw a party for his friends."
+],
+[
+"What idea does he stick with?",
+"He sticks with one idea: everything is made with mint."
+],
+[
+"How does he get through the traffic?",
+"He gets through it fast."
+],
+[
+"What is the table loaded with?",
+"It's loaded with fresh mint."
+],
+[
+"How much does the cashier ring up?",
+"She rings up twenty thousand dinars."
+],
+[
+"Who does the cashier turn out to be?",
+"She turns out to be his old classmate, Yasmine."
+],
+[
+"What does Yasmine offer?",
+"She offers to make up the difference."
+]
+],
+"p": "Last month, Sami decided to throw a party for his friends. He stuck with one idea: everything was made with mint. On the way to the market, he got through the traffic fast.",
+"vb": [
+[
+"decides",
+"decided"
+],
+[
+"finds",
+"found"
+],
+[
+"takes",
+"took"
+],
+[
+"turns out",
+"turned out"
+],
+[
+"smiles",
+"smiled"
+]
+],
+"r": [
+"A: Did you hear about Lina?",
+"B: Yes! She hit her head and it knocked her out for a moment or two.",
+"A: When she came to, the water was waist high.",
+"B: She hung on to her horse. Then she went back to the farm and burst into tears.",
+"A: My cousin wants to try out for the rescue team after that story.",
+"B: Get a grip! He can't swim!",
+"A: Maybe he'll get a raise as a rescuer one day."
+]
+},
+{
+"t": "Growing Up",
+"ar": "حين يكبر الأخ",
+"s": [
+"Nadia's brother Walid is twenty-four. He has a job, but he still does nothing at home. He doesn't cook, he doesn't clean, and he leaves his clothes everywhere. Their mother used to do everything for him. Now she is tired. In fact, she is sick of it.",
+"One evening, Nadia says, \"Walid, it's time to grow up and take responsibility. From tomorrow, you wash your own dishes and you cook on Fridays.\" Walid rants and raves for an hour. \"It's not fair! I'm busy!\" But Nadia won't budge.",
+"On Friday, Walid cooks for the first time. The rice is burned and the soup is too salty. Everyone laughs. But he sticks with it. Three months later, he cooks the best couscous in the family. When he gets married and moves into his own apartment, his wife is very impressed with him. His mother says, \"At last, I raised a man!\""
+],
+"v": [
+[
+"grow up",
+"يكبر وينضج",
+"Grow up! You're not a child anymore."
+],
+[
+"take responsibility",
+"يتحمّل المسؤولية",
+"You need to take responsibility for your mistakes."
+],
+[
+"rant and rave",
+"يصرخ ويشتكي كثيراً",
+"He rants and raves when he loses a match."
+],
+[
+"won't budge",
+"لا يتراجع عن موقفه",
+"I asked my father, but he won't budge."
+],
+[
+"move in / move into",
+"ينتقل إلى (مسكن)",
+"They move into a new apartment next week."
+],
+[
+"raise (a child)",
+"يربّي",
+"My grandmother raised eight children."
+]
+],
+"q": [
+[
+"How old is Walid?",
+"He's twenty-four."
+],
+[
+"Does he help at home?",
+"No, he does nothing at home."
+],
+[
+"Is his mother happy?",
+"No, she's tired. In fact, she's sick of it."
+],
+[
+"What does Nadia tell him?",
+"She tells him to grow up and take responsibility."
+],
+[
+"What does Walid do?",
+"He rants and raves for an hour."
+],
+[
+"Does Nadia change her mind?",
+"No, she won't budge."
+],
+[
+"Is his first meal good?",
+"No, the rice is burned and the soup is too salty."
+],
+[
+"What does his mother say at the end?",
+"She says, \"At last, I raised a man!\""
+]
+],
+"p": "Nadia's brother Walid used to do nothing at home. One evening, Nadia told him to grow up and take responsibility. He ranted and raved for an hour, but she wouldn't budge.",
+"vb": [
+[
+"says",
+"said"
+],
+[
+"rants",
+"ranted"
+],
+[
+"cooks",
+"cooked"
+],
+[
+"laughs",
+"laughed"
+],
+[
+"moves in",
+"moved in"
+]
+],
+"r": [
+"A: You're supposed to help me with the party!",
+"B: Sorry! I'm stuck in traffic. I'm trying to get through.",
+"A: The kitchen is loaded with food. I need help to deal with it.",
+"B: Did you buy everything?",
+"A: Yes. The check-out line was long, and the cashier rang up a big bill.",
+"B: Did you have enough money?",
+"A: No, my brother made up the difference. As a matter of fact, he also threw a party last year."
+]
+},
+{
+"t": "A Holiday in Béjaïa",
+"ar": "عطلة في بجاية",
+"s": [
+"Meriem is a nurse. She works too much. Every day she gets up at five and usually ends up going to bed after midnight. She tells her friend, \"I can't go on like this. I want to hang out and do nothing.\" Her friend says, \"You need a holiday!\"",
+"So Meriem books a bus ticket to Béjaïa. When she arrives, she goes to a small hotel by the sea. But the receptionist says, \"I'm sorry, we're booked solid.\" Meriem grabs a cab and tries another hotel. It's booked solid too! She tries five hotels. She's exhausted.",
+"At last, at eleven at night, she finds a room with a view of the sea. The next day she sleeps in until noon. Then she hangs out on the beach all afternoon. Her holiday finally works out. As a matter of fact, it's the best week of her year."
+],
+"v": [
+[
+"end up",
+"ينتهي به الأمر إلى",
+"We ended up eating at home."
+],
+[
+"hang out",
+"يقضي الوقت (بلا شيء محدد)",
+"We hang out at the café after school."
+],
+[
+"book",
+"يحجز",
+"I booked a room for two nights."
+],
+[
+"booked solid",
+"محجوز بالكامل",
+"The hotel is booked solid in August."
+],
+[
+"grab a cab",
+"يأخذ سيارة أجرة",
+"Let's grab a cab to the station."
+],
+[
+"sleep in",
+"ينام حتى وقت متأخر",
+"On Fridays, I sleep in."
+],
+[
+"work out",
+"ينجح، يُحَلّ",
+"Don't worry, everything will work out."
+]
+],
+"q": [
+[
+"What does Meriem do?",
+"She's a nurse. She works too much."
+],
+[
+"When does she usually end up going to bed?",
+"She usually ends up going to bed after midnight."
+],
+[
+"What does she want to do?",
+"She wants to hang out and do nothing."
+],
+[
+"What does she book?",
+"She books a bus ticket to Béjaïa."
+],
+[
+"Is the first hotel free?",
+"No, it's booked solid."
+],
+[
+"What does she do then?",
+"She grabs a cab and tries another hotel."
+],
+[
+"What does she do the next day?",
+"She sleeps in until noon and hangs out on the beach."
+],
+[
+"Does her holiday work out?",
+"Yes, at last her holiday works out."
+]
+],
+"p": "Last summer, Meriem worked too much. She usually ended up going to bed after midnight. So she booked a bus ticket to Béjaïa. The first hotel was booked solid.",
+"vb": [
+[
+"ends up",
+"ended up"
+],
+[
+"books",
+"booked"
+],
+[
+"grabs",
+"grabbed"
+],
+[
+"sleeps in",
+"slept in"
+],
+[
+"works out",
+"worked out"
+]
+],
+"r": [
+"A: My son is twenty. He doesn't want to grow up.",
+"B: You need to tell him to take responsibility.",
+"A: I tried. He ranted and raved, but I won't budge.",
+"B: Good. When he moves into his own place, he'll thank you.",
+"A: I hope so. I raised him well, I think.",
+"B: Last week I slipped in the kitchen. It knocked me out for a moment or two!",
+"A: Really? When you came to, were you OK?",
+"B: Yes. I hung on to the table and got up. The water on the floor wasn't waist high, don't worry!"
+]
+},
+{
+"t": "My Favorite Place",
+"ar": "مكاني المفضّل",
+"s": [
+"My favorite place in Algiers is a small old café near the Casbah. It is more than a hundred years old. According to my grandfather, it served as a meeting place for writers, musicians and students. In particular, many famous chaabi singers used to play music there.",
+"The café made history in the 1950s, when young people met there to talk about the future of the country. Today it is still the focal point of the neighborhood. Old men play dominoes, students study, and tourists take photos as well.",
+"I go there every Friday. As soon as I sit down, the owner brings me a mint tea. I hang out for hours, read a book, and watch people. Once again, I feel at home."
+],
+"v": [
+[
+"according to",
+"حسب، وفقاً لـ",
+"According to the news, it will rain tomorrow."
+],
+[
+"serve as",
+"يُستعمل كـ، يؤدي دور",
+"This room serves as my office."
+],
+[
+"in particular",
+"خصوصاً",
+"I like fruit, in particular oranges."
+],
+[
+"make history",
+"يصنع التاريخ",
+"The team made history last year."
+],
+[
+"focal point",
+"نقطة الالتقاء، المحور",
+"The mosque is the focal point of the village."
+],
+[
+"as well as",
+"وكذلك، بالإضافة إلى",
+"She speaks Arabic as well as English."
+],
+[
+"once again",
+"مرة أخرى",
+"Once again, thank you for your help."
+]
+],
+"q": [
+[
+"Where is the writer's favorite place?",
+"It's a small old café near the Casbah."
+],
+[
+"How old is the café?",
+"It's more than a hundred years old."
+],
+[
+"What did the café serve as, according to his grandfather?",
+"It served as a meeting place for writers, musicians and students."
+],
+[
+"Who played music there in particular?",
+"Many famous chaabi singers played music there."
+],
+[
+"When did the café make history?",
+"It made history in the 1950s."
+],
+[
+"What is it today?",
+"Today it's still the focal point of the neighborhood."
+],
+[
+"What happens as soon as he sits down?",
+"The owner brings him a mint tea."
+],
+[
+"How does he feel there?",
+"Once again, he feels at home."
+]
+],
+"p": "My favorite place was a small old café near the Casbah. According to my grandfather, it served as a meeting place for writers and musicians.",
+"vb": [
+[
+"is",
+"was"
+],
+[
+"serves as",
+"served as"
+],
+[
+"meet",
+"met"
+],
+[
+"brings",
+"brought"
+],
+[
+"feel",
+"felt"
+]
+],
+"r": [
+"A: How was your holiday?",
+"B: The first hotel was booked solid, so we grabbed a cab and ended up in a small house by the sea.",
+"A: Did it work out?",
+"B: Yes! We slept in every day. We were supposed to visit the city, but we only hung out on the beach.",
+"A: Did you throw a party?",
+"B: A small one. We went to the market and the table was loaded with fish. The check-out line was long, but we got through it fast.",
+"A: Did the cashier ring up a big bill?",
+"B: Yes, so my friend made up the difference. I can deal with that!"
+]
+},
+{
+"t": "Sweet Dreams",
+"ar": "أحلام سعيدة",
+"s": [
+"Dear Ms. Salima, I have a problem with my little brother. We share a room. Every night I'm ready for bed at ten, because I have to wake up early. But he plays games on his phone until two in the morning. The light and the noise keep me awake. Needless to say, I'm always tired at school.",
+"I don't want to hurt his feelings, and I don't want to rant and rave. But I'm sick of it. How can we figure it out? — Tired Sister",
+"Dear Tired Sister, talk to him when you are both calm, not at bedtime. Agree on a time to retire for the night, for example eleven. As long as he puts his phone down at eleven, he can play in the living room before that. If that doesn't work out, ask your parents to help. Sweet dreams! — Salima"
+],
+"v": [
+[
+"ready for bed",
+"مستعد للنوم",
+"The kids are ready for bed."
+],
+[
+"needless to say",
+"غني عن القول",
+"Needless to say, I was very happy."
+],
+[
+"hurt someone's feelings",
+"يجرح مشاعر شخص",
+"I'm sorry, I didn't want to hurt your feelings."
+],
+[
+"figure it out",
+"يجد الحل",
+"I don't know the answer, but I'll figure it out."
+],
+[
+"bedtime",
+"وقت النوم",
+"Bedtime is at nine for the children."
+],
+[
+"retire for the night",
+"يذهب للنوم",
+"We retired for the night at ten."
+],
+[
+"sweet dreams",
+"أحلاماً سعيدة",
+"Good night, sweet dreams!"
+]
+],
+"q": [
+[
+"Who shares a room?",
+"The writer and her little brother share a room."
+],
+[
+"When is she ready for bed?",
+"She's ready for bed at ten."
+],
+[
+"What does her brother do?",
+"He plays games on his phone until two in the morning."
+],
+[
+"How does she feel at school?",
+"Needless to say, she's always tired."
+],
+[
+"Does she want to hurt his feelings?",
+"No, she doesn't want to hurt his feelings."
+],
+[
+"When should they talk?",
+"They should talk when they're calm, not at bedtime."
+],
+[
+"What time should he retire for the night?",
+"He should retire for the night at eleven."
+],
+[
+"What does Salima say at the end?",
+"She says, \"Sweet dreams!\""
+]
+],
+"p": "Last year, I shared a room with my little brother. Every night I was ready for bed at ten, but he played games until two. Needless to say, I was always tired.",
+"vb": [
+[
+"share",
+"shared"
+],
+[
+"plays",
+"played"
+],
+[
+"keep",
+"kept"
+],
+[
+"talk",
+"talked"
+],
+[
+"agree",
+"agreed"
+]
+],
+"r": [
+"A: My grandfather says this café served as a school in the past.",
+"B: Really? In particular, which years?",
+"A: In the 1960s. It made history once again in 1988, when students met there.",
+"B: It's the focal point of the street.",
+"A: My grandfather raised his children near here. My father grew up in this street.",
+"B: Did he take responsibility for the café?",
+"A: Yes, he moved in above it and worked there for thirty years."
+]
+},
+{
+"t": "Donkeys at Work",
+"ar": "حمير في العمل",
+"s": [
+"Donkeys are being hired to clean a park in a small town near Tizi Ouzou. Last summer, the grass in the park grew very tall. According to the town council, the dry grass posed a big fire risk once again this year.",
+"The council asked companies for prices. The cheapest company wanted two million dinars. The council said no. Then a young man found the story while surfing the web. He has twenty donkeys, and donkeys love to eat grass! He offered to do the job for half the price.",
+"The council was impressed with the idea. In two weeks, the donkeys ate all the grass. The park is clean and safe, and children come to see the donkeys every day. The young man ended up with a new business. \"As long as there is grass, my donkeys have a job,\" he says."
+],
+"v": [
+[
+"once again",
+"مرة أخرى",
+"Once again, the bus is late."
+],
+[
+"pose a risk",
+"يشكّل خطراً",
+"Smoking poses a risk to your health."
+],
+[
+"surf the web",
+"يتصفّح الإنترنت",
+"I surf the web for an hour every evening."
+],
+[
+"offer to",
+"يعرض أن يفعل",
+"My friend offered to help me."
+],
+[
+"end up with",
+"ينتهي به الأمر بامتلاك",
+"He ended up with a great job."
+],
+[
+"half the price",
+"نصف الثمن",
+"I bought it for half the price."
+]
+],
+"q": [
+[
+"What are donkeys hired to do?",
+"They're hired to clean a park."
+],
+[
+"What was the problem with the grass?",
+"It grew very tall and posed a fire risk."
+],
+[
+"How much did the cheapest company want?",
+"It wanted two million dinars."
+],
+[
+"How did the young man find the story?",
+"He found it while surfing the web."
+],
+[
+"How many donkeys does he have?",
+"He has twenty donkeys."
+],
+[
+"Was the council impressed with the idea?",
+"Yes, it was impressed with the idea."
+],
+[
+"How long did the donkeys take?",
+"They ate all the grass in two weeks."
+],
+[
+"What did the young man end up with?",
+"He ended up with a new business."
+]
+],
+"p": "Last year, donkeys were hired to clean a park near Tizi Ouzou. A young man found the story while surfing the web. He offered to do the job for half the price.",
+"vb": [
+[
+"grows",
+"grew"
+],
+[
+"asks",
+"asked"
+],
+[
+"finds",
+"found"
+],
+[
+"offers",
+"offered"
+],
+[
+"eats",
+"ate"
+]
+],
+"r": [
+"A: I can't sleep. My brother plays games until two.",
+"B: If I were you, I'd talk to him before bedtime.",
+"A: I don't want to hurt his feelings.",
+"B: Then figure it out together. Agree on a time to retire for the night.",
+"A: He's never ready for bed before midnight!",
+"B: Ask him to sleep in on Fridays, not on school days.",
+"A: Good idea. Sweet dreams to me!"
+]
+},
+{
+"t": "The Noisy Neighbor",
+"ar": "الجار المزعج",
+"s": [
+"Hakim has a problem. His new neighbor plays loud music every night. Hakim can't sleep. He needs to get rid of the noise. He calls his friend Bilal. \"I need to come up with a solution. Any ideas?\"",
+"Bilal says, \"You could call the police, or you could talk to him. I'd go with talking. If I were you, I'd bring him some cake.\" Hakim says, \"Cake? Are you crazy?\" Bilal says, \"Trust me. In order to solve a problem, start with a smile.\"",
+"The next evening, Hakim knocks on the door with a plate of makrout. The neighbor is surprised. They talk for an hour. It turns out that he is a musician and he didn't know the walls are so thin. He promises to play with headphones after ten. Hakim sleeps very well that night. He calls Bilal and says, \"You're a genius!\""
+],
+"v": [
+[
+"get rid of",
+"يتخلّص من",
+"I want to get rid of this noise."
+],
+[
+"come up with",
+"يبتكر (فكرة، حلاً)",
+"She came up with a great idea."
+],
+[
+"go with",
+"يختار",
+"I'll go with the blue one."
+],
+[
+"if I were you",
+"لو كنت مكانك",
+"If I were you, I'd study tonight."
+],
+[
+"are you crazy?",
+"هل جُننت؟",
+"Swim in winter? Are you crazy?"
+],
+[
+"in order to",
+"من أجل أن",
+"I wake up early in order to study."
+],
+[
+"a genius",
+"عبقري",
+"My little sister is a math genius."
+]
+],
+"q": [
+[
+"What is Hakim's problem?",
+"His new neighbor plays loud music every night."
+],
+[
+"What does he need to do?",
+"He needs to get rid of the noise."
+],
+[
+"What does he ask Bilal?",
+"He asks him to help him come up with a solution."
+],
+[
+"Which idea does Bilal go with?",
+"He goes with talking to the neighbor."
+],
+[
+"What would Bilal do if he were Hakim?",
+"He'd bring the neighbor some cake."
+],
+[
+"What does Hakim bring?",
+"He brings a plate of makrout."
+],
+[
+"What does it turn out?",
+"It turns out that the neighbor is a musician."
+],
+[
+"What does Hakim say to Bilal?",
+"He says, \"You're a genius!\""
+]
+],
+"p": "Last month, Hakim had a noisy neighbor. He called his friend Bilal to come up with a solution. Bilal said, \"If I were you, I'd bring him some cake.\"",
+"vb": [
+[
+"calls",
+"called"
+],
+[
+"comes up with",
+"came up with"
+],
+[
+"knocks",
+"knocked"
+],
+[
+"promises",
+"promised"
+],
+[
+"sleeps",
+"slept"
+]
+],
+"r": [
+"A: Did you read about the donkeys? I found it while surfing the web.",
+"B: Yes! The park served as a fire risk. In particular, the dry grass.",
+"A: The donkeys made history in that town.",
+"B: Ha! Maybe the park will be the focal point of the town once again."
+]
+},
+{
+"t": "Sick on a Trip",
+"ar": "مريض في السفر",
+"s": [
+"I'm traveling by myself in the south of Algeria. Ghardaïa is beautiful, and I love it. But on the third day, I eat something bad. I lose my appetite and I feel sort of weak.",
+"Still, I want to see the old city. I make my way up the hill to the top. The view is amazing. Suddenly, I get a sharp pain in my stomach. I sit down. My face is pale. A woman comes over and asks, \"Are you OK?\" I say, \"No, I think I need a doctor.\"",
+"She hails a cab and takes me to the clinic. The nurse gives me a form. \"Please fill out this form and fill in your phone number here.\" I write as fast as I can. The doctor examines me and says, \"Don't worry. Drink a lot of water and eat only rice and bananas for two days.\" On the way back to the hotel, I feel much better. Needless to say, I stay away from street food!"
+],
+"v": [
+[
+"by myself",
+"بمفردي",
+"I traveled to Oran by myself."
+],
+[
+"lose my appetite",
+"أفقد شهيتي",
+"When I'm sick, I lose my appetite."
+],
+[
+"sort of",
+"نوعاً ما",
+"I'm sort of tired today."
+],
+[
+"make my way",
+"أشقّ طريقي، أتّجه",
+"I made my way to the station."
+],
+[
+"a sharp pain",
+"ألم حاد",
+"I have a sharp pain in my back."
+],
+[
+"hail a cab",
+"يوقف سيارة أجرة",
+"We hailed a cab in front of the hotel."
+],
+[
+"fill out / fill in",
+"يملأ (استمارة / خانة)",
+"Fill out this form and fill in your name."
+],
+[
+"as if",
+"كأن",
+"He talks as if he knows everything."
+]
+],
+"q": [
+[
+"Is the writer traveling with friends?",
+"No, he's traveling by himself."
+],
+[
+"What happens on the third day?",
+"He eats something bad and loses his appetite."
+],
+[
+"Where does he make his way to?",
+"He makes his way up the hill to the top."
+],
+[
+"What does he feel suddenly?",
+"He gets a sharp pain in his stomach."
+],
+[
+"Who helps him?",
+"A woman comes over and helps him."
+],
+[
+"How do they go to the clinic?",
+"She hails a cab and takes him to the clinic."
+],
+[
+"What does the nurse ask him to do?",
+"She asks him to fill out a form."
+],
+[
+"What does the doctor say?",
+"He says, \"Drink a lot of water and eat only rice and bananas.\""
+]
+],
+"p": "Last spring, I traveled by myself to Ghardaïa. On the third day, I ate something bad. I made my way up the hill, and suddenly I got a sharp pain in my stomach.",
+"vb": [
+[
+"eat",
+"ate"
+],
+[
+"lose",
+"lost"
+],
+[
+"get",
+"got"
+],
+[
+"hails",
+"hailed"
+],
+[
+"examines",
+"examined"
+]
+],
+"r": [
+"A: I can't sleep at all. I'm never ready for bed.",
+"B: Are you crazy? You drink five coffees a day!",
+"A: OK, I need to figure it out.",
+"B: If I were you, I'd stop coffee after four.",
+"A: In order to sleep better, I'll also put my phone in the kitchen when I retire for the night.",
+"B: You're a genius! Sweet dreams."
+]
+},
+{
+"t": "The Coffee Dream",
+"ar": "حلم المقهى",
+"s": [
+"Amel loves coffee. In fact, she drinks five cups a day. She wants to open her own coffee shop in Sétif. But she doesn't have any money. She asks her father. He says, \"I want to help you, for sure, but I don't have the money. Why don't you start small?\"",
+"So Amel gets into a plan. Every morning she makes coffee at home and sells it in front of the university. At first, she sells ten cups a day. She wants to give up, but she sticks with it. After six months, she sells two hundred cups a day. She is more experienced now. She knows her customers by name.",
+"After two years, she has enough money. She opens a small shop near the university. On the first day, the line is very long. Her father drinks a cup and says, \"This is the best coffee I've ever had. You were better off starting small.\""
+],
+"v": [
+[
+"for sure",
+"بالتأكيد",
+"I'll call you tomorrow, for sure."
+],
+[
+"why don't you…?",
+"لماذا لا…؟ (اقتراح)",
+"Why don't you ask the teacher?"
+],
+[
+"get into",
+"يدخل في، يبدأ",
+"She got into sport last year."
+],
+[
+"more experienced",
+"أكثر خبرة",
+"He's more experienced than me."
+],
+[
+"better off",
+"في وضع أفضل",
+"You're better off taking the train."
+],
+[
+"the best … I've ever had",
+"أفضل … ذقتُه في حياتي",
+"This is the best pizza I've ever had."
+],
+[
+"a shop",
+"محل",
+"There's a shop near my house."
+]
+],
+"q": [
+[
+"What does Amel love?",
+"She loves coffee. In fact, she drinks five cups a day."
+],
+[
+"What does she want to open?",
+"She wants to open her own coffee shop in Sétif."
+],
+[
+"What does her father suggest?",
+"He says, \"Why don't you start small?\""
+],
+[
+"Where does she sell coffee?",
+"She sells it in front of the university."
+],
+[
+"Does she give up?",
+"No, she wants to give up, but she sticks with it."
+],
+[
+"How many cups does she sell after six months?",
+"She sells two hundred cups a day."
+],
+[
+"Is she more experienced now?",
+"Yes, she's more experienced now."
+],
+[
+"What does her father say at the end?",
+"He says it's the best coffee he's ever had."
+]
+],
+"p": "Amel loved coffee. She wanted to open her own coffee shop, but she didn't have any money. Her father said, \"Why don't you start small?\"",
+"vb": [
+[
+"asks",
+"asked"
+],
+[
+"sells",
+"sold"
+],
+[
+"knows",
+"knew"
+],
+[
+"opens",
+"opened"
+],
+[
+"drinks",
+"drank"
+]
+],
+"r": [
+"A: Last summer I was sick in Oran. I had a sharp pain in my stomach.",
+"B: What did you do?",
+"A: I made my way to the street and hailed a cab.",
+"B: Was the clinic far?",
+"A: Sort of. At the clinic, I filled out a form and filled in my address.",
+"B: I found a good doctor while surfing the web last year. I'll send you his number."
+]
+},
+{
+"t": "Stuck at the Airport",
+"ar": "عالق في المطار",
+"s": [
+"One day you are walking in Algiers. You bump into a famous movie star. He looks at you and says, \"You have a great face. Come with me to Paris. I want you in my next film.\"",
+"You go to the airport. But your flight is delayed for four hours. Then the agent says, \"I'm sorry, the flight is cancelled.\" You are angry. Your cell phone battery is almost dead. You ask, \"Can you book me on another flight?\" She finds a flight at nine and gives you a new boarding pass.",
+"You sit in a café near the gate and read a book. You forget the time! When you look up, the plane is about to leave. You run, but you can't catch your flight. You burst into tears. Then the movie star calls you. \"Don't worry,\" he says. \"That's where I come in. My private plane is waiting for you.\""
+],
+"v": [
+[
+"bump into",
+"يصادف (شخصاً)",
+"I bumped into my teacher at the market."
+],
+[
+"movie star",
+"نجم سينما",
+"She wants to be a movie star."
+],
+[
+"delayed / cancelled",
+"متأخرة / ملغاة",
+"Our flight is delayed. The next one is cancelled."
+],
+[
+"cell phone",
+"هاتف محمول",
+"My cell phone is dead."
+],
+[
+"boarding pass",
+"بطاقة الصعود",
+"Show your boarding pass at the gate."
+],
+[
+"catch a flight",
+"يلحق بالطائرة",
+"I have to catch a flight at seven."
+],
+[
+"that's where I come in",
+"هنا يأتي دوري",
+"You need help? That's where I come in."
+]
+],
+"q": [
+[
+"Who do you bump into?",
+"You bump into a famous movie star."
+],
+[
+"Where does he want you to go?",
+"He wants you to go to Paris with him."
+],
+[
+"Is your flight on time?",
+"No, it's delayed for four hours, then cancelled."
+],
+[
+"What's the problem with your cell phone?",
+"The battery is almost dead."
+],
+[
+"What does the agent give you?",
+"She gives you a new boarding pass."
+],
+[
+"What do you do near the gate?",
+"You sit in a café and read a book."
+],
+[
+"Can you catch your flight?",
+"No, you can't catch your flight."
+],
+[
+"What does the movie star say?",
+"He says, \"That's where I come in. My private plane is waiting.\""
+]
+],
+"p": "One day you were walking in Algiers. You bumped into a famous movie star. Your flight was delayed for four hours, then it was cancelled.",
+"vb": [
+[
+"bump into",
+"bumped into"
+],
+[
+"go",
+"went"
+],
+[
+"finds",
+"found"
+],
+[
+"forget",
+"forgot"
+],
+[
+"run",
+"ran"
+]
+],
+"r": [
+"A: I want to open a shop, but I'm not experienced.",
+"B: Why don't you work in a shop for one year first? You'll be more experienced.",
+"A: Are you crazy? One year?",
+"B: Yes. In order to succeed, you need to learn. You'll be better off.",
+"A: You're a genius. I'll do it, for sure."
+]
+},
+{
+"t": "The Opinion Page",
+"ar": "صفحة الرأي",
+"s": [
+"The town council wants to build a car park in the only green park in our town. The council says the town needs more parking. Most people, however, beg to differ.",
+"\"You must be joking,\" says Fatima, sixty. \"This park is the focal point of our neighborhood. Children play here, and old people walk here every evening. If they build a car park, we will no longer have any green space.\"",
+"Many young people say the council has lost touch with the people. \"They only listen to big companies,\" says one student. \"They yield to money, not to citizens.\" As to the parking problem, students came up with another idea: a car park under the new market. Needless to say, the debate is not over."
+],
+"v": [
+[
+"beg to differ",
+"أختلف معك (بأدب)",
+"You say it's easy. I beg to differ."
+],
+[
+"no longer",
+"لم يعد",
+"He no longer lives here."
+],
+[
+"lose touch with",
+"يفقد الصلة بـ",
+"Some politicians lose touch with ordinary people."
+],
+[
+"yield to",
+"يرضخ لـ",
+"The school yielded to the parents' request."
+],
+[
+"as to",
+"أما بالنسبة لـ",
+"As to the price, we can talk later."
+],
+[
+"you must be joking",
+"لا بد أنك تمزح",
+"Ten euros for a coffee? You must be joking!"
+]
+],
+"q": [
+[
+"What does the council want to build?",
+"It wants to build a car park in the only green park."
+],
+[
+"Do most people agree?",
+"No, most people beg to differ."
+],
+[
+"Why is the park important?",
+"It's the focal point of the neighborhood."
+],
+[
+"What will happen if they build the car park?",
+"They will no longer have any green space."
+],
+[
+"What do young people say about the council?",
+"They say it has lost touch with the people."
+],
+[
+"Who does the council yield to, according to the student?",
+"It yields to money, not to citizens."
+],
+[
+"What idea did students come up with?",
+"A car park under the new market."
+],
+[
+"Is the debate over?",
+"No. Needless to say, it's not over."
+]
+],
+"p": "Last year, the town council wanted to build a car park in the only green park. Most people begged to differ. They said the council had lost touch with the people.",
+"vb": [
+[
+"wants",
+"wanted"
+],
+[
+"says",
+"said"
+],
+[
+"play",
+"played"
+],
+[
+"listen",
+"listened"
+],
+[
+"come up with",
+"came up with"
+]
+],
+"r": [
+"A: I bumped into my teacher at the airport!",
+"B: Really? Where was she going?",
+"A: To Paris. She showed me her boarding pass. Her cell phone was dead, so I lent her mine.",
+"B: Was she on time?",
+"A: Almost not! She had a sharp pain in her back, so she walked slowly. I helped her make her way to the gate. I almost hailed a cab to the plane!",
+"B: Ha! Did she catch her flight in the end?",
+"A: Yes. She filled out a form and filled in her seat number. That's where I come in: I'm always there to help! It was sort of funny."
+]
+},
+{
+"t": "Aunt Zohra the Matchmaker",
+"ar": "الخالة زهرة الخاطبة",
+"s": [
+"Aunt Zohra thinks her nephew Anis needs a wife. Anis is twenty-nine and works as an engineer. \"I'm really into my career right now,\" he says. \"I need some space.\" But Aunt Zohra won't budge. She wants to be a matchmaker.",
+"Every Friday, she comes with a new photo. \"This girl is a doctor. That girl cooks the best couscous in Sétif.\" Anis doesn't want to hurt her feelings, so he smiles and says, \"Maybe later, Auntie.\" In other words, no.",
+"One day, Anis bumps into an old classmate, Sara, at a bookshop. They talk for hours. It turns out that Sara is the doctor in Aunt Zohra's photo! Anis laughs and says, \"OK, Auntie. You were right after all.\" Aunt Zohra says, \"I told you! You're better off listening to me.\""
+],
+"v": [
+[
+"be into",
+"مهتم جداً بـ",
+"I'm really into football."
+],
+[
+"need some space",
+"يحتاج وقتاً لنفسه",
+"After work, I need some space."
+],
+[
+"matchmaker",
+"الخاطبة، من يقرّب بين الناس للزواج",
+"My aunt is the family matchmaker."
+],
+[
+"it turns out that",
+"يتّضح أن",
+"It turns out that she lives near me."
+],
+[
+"you were right after all",
+"كنت على حق في النهاية",
+"You said it would rain. You were right after all."
+]
+],
+"q": [
+[
+"What does Aunt Zohra think?",
+"She thinks Anis needs a wife."
+],
+[
+"What does Anis say?",
+"He says he's into his career and needs some space."
+],
+[
+"Does Aunt Zohra change her mind?",
+"No, she won't budge."
+],
+[
+"What does she bring every Friday?",
+"She brings a new photo."
+],
+[
+"Why does Anis smile and say \"maybe later\"?",
+"Because he doesn't want to hurt her feelings."
+],
+[
+"Who does he bump into?",
+"He bumps into an old classmate, Sara."
+],
+[
+"What does it turn out?",
+"It turns out that Sara is the doctor in the photo."
+],
+[
+"What does Aunt Zohra say?",
+"She says, \"You're better off listening to me.\""
+]
+],
+"p": "Aunt Zohra thought her nephew Anis needed a wife. He said he was into his career, but she wouldn't budge. One day, he bumped into an old classmate at a bookshop.",
+"vb": [
+[
+"thinks",
+"thought"
+],
+[
+"comes",
+"came"
+],
+[
+"bumps into",
+"bumped into"
+],
+[
+"talk",
+"talked"
+],
+[
+"laughs",
+"laughed"
+]
+],
+"r": [
+"A: The council wants to close the old market.",
+"B: I beg to differ with them. The market is no longer clean, but it's important.",
+"A: Many people say the council has lost touch with the town.",
+"B: They always yield to big companies.",
+"A: Why don't you write to the newspaper?",
+"B: I will, for sure."
+]
+},
+{
+"t": "Adam's Big Year",
+"ar": "سنة آدم الكبيرة (مراجعة)",
+"s": [
+"Adam used to be a shy student. In fact, he was sick of being afraid to speak English. So he came up with a plan: fifteen minutes of English every day. He stuck with it, even when he wanted to give up.",
+"At first, he practiced by himself — at home. Then he started to hang out with English speakers online. He found out that people were impressed with his effort, not his mistakes. As long as he kept talking, he got better.",
+"In the summer, he booked a direct flight to London. On the way to his hotel, he grabbed a cab and talked with the driver for an hour. At the hotel, they were booked solid, but it turned out that his room was ready after all. He went back home more experienced and full of confidence.",
+"Now Adam is really into his career as a teacher, and he helps other students as well. When he needs some space, he reads English books. \"If I were you,\" he tells them, \"I'd start right away. Small habits make a big difference. Come on, go ahead!\""
+],
+"v": [
+[
+"(مراجعة)",
+"هذا الدرس يكرّر عبارات الدروس السابقة",
+"Try to find 20 chunks you know in the story!"
+]
+],
+"q": [
+[
+"What did Adam use to be?",
+"He used to be a shy student."
+],
+[
+"What was he sick of?",
+"He was sick of being afraid to speak English."
+],
+[
+"What plan did he come up with?",
+"Fifteen minutes of English every day."
+],
+[
+"Did he give up?",
+"No, he stuck with it."
+],
+[
+"What did he find out?",
+"People were impressed with his effort, not his mistakes."
+],
+[
+"How did he travel to London?",
+"He booked a direct flight to London."
+],
+[
+"What did he do on the way to his hotel?",
+"He grabbed a cab and talked with the driver."
+],
+[
+"What does he tell other students?",
+"\"If I were you, I'd start right away.\""
+]
+],
+"p": "Adam is a shy student. He is sick of being afraid to speak English. So he comes up with a plan: fifteen minutes of English every day.",
+"vb": [
+[
+"comes up with",
+"came up with"
+],
+[
+"sticks with",
+"stuck with"
+],
+[
+"finds out",
+"found out"
+],
+[
+"goes back",
+"went back"
+],
+[
+"grabs",
+"grabbed"
+]
+],
+"pl": "present",
+"r": [
+"A: My aunt wants to find me a wife. I told her I need some space.",
+"B: Ha! My mother says I'm too into my career.",
+"A: She called me on my cell phone five times today.",
+"B: Don't hurt her feelings. Why don't you meet one girl?",
+"A: I beg to differ! I no longer listen to matchmakers.",
+"B: Don't lose touch with your family. Don't yield to them, but listen.",
+"A: OK. If she finds the right person, that's where I come in.",
+"B: And remember: next month we fly to Istanbul. Don't forget your boarding pass, or you won't catch your flight!",
+"A: It's up to you. I need some space to think, but I'm coming!"
+]
+}
+]

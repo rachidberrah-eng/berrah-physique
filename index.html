@@ -1500,6 +1500,16 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 .e30-btn.has{border-color:var(--success)}
 @keyframes e30pulse{50%{opacity:.6}}
 .e30-mode{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0 0}
+.st-h{font-weight:800;font-size:1.1rem;margin:1.4rem 0 .6rem;color:var(--text-primary)}
+.st-box{padding:1rem 1.1rem;border-radius:14px;border:1px solid var(--border);background:var(--surface);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.08rem;line-height:1.85;color:var(--text-primary);text-align:left}
+.st-box p{margin:0 0 .8rem}
+.st-s,.st-r{cursor:pointer;border-radius:6px;transition:background .2s}
+.st-s:hover,.st-r:hover{background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.st-s.playing,.st-r.playing{background:color-mix(in srgb,var(--amber) 28%,transparent)}
+.st-r{padding:.25rem .4rem}
+.st-verbs{margin-top:.8rem;border-collapse:collapse;font-family:system-ui,sans-serif}
+.st-verbs th,.st-verbs td{border:1px solid var(--border);padding:.35rem .9rem;text-align:left}
+.st-verbs th{color:var(--text-muted);font-size:.85rem}
 .e30-status{font-size:.9rem;color:var(--amber);font-weight:700;min-height:1.4em}
 .zv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
 .zv-card{cursor:pointer;border-radius:20px;overflow:hidden;background:var(--dark-card,#0b132b);border:1px solid rgba(56,189,248,.18);transition:transform .2s,border-color .2s}
@@ -3035,7 +3045,7 @@ window.addEventListener('load', () => setTimeout(() => {
   trackVisit(vis ? vis.id.replace(/^page-/, '') : 'home');
 }, 3000));
 
-const VISIT_PAGE_NAMES = { home: 'الرئيسية', library: 'المكتبة', live: 'الحصص المباشرة', zoom: 'الزوم', courses: 'دورات الفيزياء', dashboard: 'لوحة التلميذ', store: 'المتجر', 'my-lessons': 'دروسي', player: 'مشاهدة درس', setup: 'اختيار الشعبة', register: 'نافذة التسجيل', login: 'نافذة الدخول', 'live-sessions': 'حصص الزوم', 'library-pdf': 'قراءة ملف من المكتبة', admin: 'الإدارة', 'zoom-videos': 'فيديوهات الزوم', 'zoom-video': 'مشاهدة فيديو زوم', english: 'الإنجليزية في 30 يوماً', 'english-day': 'يوم إنجليزية', other: 'أخرى' };
+const VISIT_PAGE_NAMES = { home: 'الرئيسية', library: 'المكتبة', live: 'الحصص المباشرة', zoom: 'الزوم', courses: 'دورات الفيزياء', dashboard: 'لوحة التلميذ', store: 'المتجر', 'my-lessons': 'دروسي', player: 'مشاهدة درس', setup: 'اختيار الشعبة', register: 'نافذة التسجيل', login: 'نافذة الدخول', 'live-sessions': 'حصص الزوم', 'library-pdf': 'قراءة ملف من المكتبة', admin: 'الإدارة', 'zoom-videos': 'فيديوهات الزوم', 'zoom-video': 'مشاهدة فيديو زوم', english: 'الإنجليزية في 30 يوماً', 'english-day': 'يوم إنجليزية', 'english-story': 'قصة إنجليزية', other: 'أخرى' };
 async function loadVisitStats(days) {
   days = days || 7; window._visDays = days;
   document.querySelectorAll('#visits-card [data-vdays]').forEach(b => b.classList.toggle('active', +b.dataset.vdays === days));
@@ -3186,16 +3196,85 @@ async function e30Compare(k) {
   await e30Wait(400); if (st) st.textContent = '🗣️ صوتك أنت — قارن النغمة والنطق';
   const a = new Audio(_e30Rec[k]); a.onended = () => { if (st && run === _e30Run) st.textContent = ''; }; a.play().catch(() => {});
 }
+
+// ===== English stories (story + chunks + Q&A + review dialogue) =====
+let _e30Tab = 'days', _stDays = null, _stCur = null;
+function stKey() { return 'bp_enst_' + (currentUser && currentUser.id ? currentUser.id : 'x'); }
+function stDone() { try { return JSON.parse(safeStorage.getItem(stKey()) || '[]'); } catch (e) { return []; } }
+function e30Tabs() {
+  return `<div class="e30-mode" style="margin:0 0 1rem"><button class="btn ${_e30Tab === 'days' ? 'btn-primary' : 'btn-ghost'}" onclick="e30SetTab('days')">🗓️ 30 يوماً: جمل</button><button class="btn ${_e30Tab === 'stories' ? 'btn-primary' : 'btn-ghost'}" onclick="e30SetTab('stories')">📖 القصص${_stDays ? ' (' + _stDays.length + ')' : ''}</button></div>`;
+}
+async function e30SetTab(t) {
+  e30Stop(); _e30Tab = t; _e30Cur = null; _stCur = null;
+  if (t === 'stories' && !_stDays) { try { const r = await fetch('/english/stories.json?v=1'); _stDays = r.ok ? await r.json() : []; } catch (e) { _stDays = []; } }
+  renderEnglish();
+}
+function stSentences(p) { return (p.match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g) || [p]).map(x => x.trim()).filter(Boolean); }
+async function stPlayList(items, opts) {
+  // items: [{text, el}] ; opts.pause = ms after each, opts.qa = true for question/answer mode
+  e30Stop(); const run = _e30Run; const st = document.getElementById('e30-status');
+  for (const it of items) {
+    if (run !== _e30Run) return;
+    if (it.el) { it.el.classList.add('playing'); it.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (it.q) {
+      if (st) st.textContent = '❓ السؤال…'; await e30Say(it.q); if (run !== _e30Run) return;
+      if (st) st.textContent = '🗣️ أجب بجملة كاملة بصوت عالٍ…'; await e30Wait(Math.max(3500, it.a.length * 70)); if (run !== _e30Run) return;
+      const ans = it.el && it.el.querySelector('.ans'); if (ans) ans.style.filter = 'none';
+      if (st) st.textContent = '✅ الإجابة:'; await e30Say(it.a);
+    } else {
+      if (st) st.textContent = opts && opts.label || '🎧 استمع…';
+      const t0 = Date.now(); await e30Say(it.text.replace(/^[AB]: /, ''));
+      if (opts && opts.repeat) { if (st) st.textContent = '🗣️ ردّد'; await e30Wait(Math.max(1500, (Date.now() - t0) * 1.2)); } else await e30Wait(350);
+    }
+    if (it.el) it.el.classList.remove('playing');
+    await e30Wait(400);
+  }
+  if (st && run === _e30Run) st.textContent = '✅ أحسنت!';
+}
+function stPlayStory() { const items = []; document.querySelectorAll('#st-story .st-s').forEach(el => items.push({ text: el.textContent, el })); stPlayList(items, { label: '🎧 القصة…' }); }
+function stPlayOne(id, rep) { const el = document.getElementById(id); if (el) stPlayList([{ text: el.dataset.t || el.textContent, el }], { repeat: rep }); }
+function stPlayQA() { const d = _stDays[_stCur]; const items = d.q.map((x, k) => ({ q: x[0], a: x[1], el: document.getElementById('st-q' + k) })); stPlayList(items); }
+function stPlayReview() { const items = []; document.querySelectorAll('#st-rev .st-r').forEach(el => items.push({ text: el.textContent, el })); stPlayList(items, { repeat: true }); }
+function stOpen(i) { e30Stop(); _stCur = i; renderEnglish(); window.scrollTo({ top: 0, behavior: 'smooth' }); try { trackVisit('english-story'); } catch (e) {} }
+function stFinish() { const d = stDone(); if (!d.includes(_stCur)) d.push(_stCur); try { safeStorage.setItem(stKey(), JSON.stringify(d)); } catch (e) {} showToast(`✅ أكملت قصة «${_stDays[_stCur].ar}»`, 'success'); e30Stop(); _stCur = null; renderEnglish(); }
+function renderStories(root) {
+  if (!_stDays) { root.innerHTML = e30Tabs() + '<div class="e30-tip">…</div>'; return; }
+  const done = stDone();
+  if (_stCur === null) {
+    root.innerHTML = e30Tabs() + `<div class="e30-tip">📖 <b>القصص:</b> كل قصة فيها عبارات جديدة، وتعود عبارات القصص السابقة في القصص اللاحقة حتى تثبت. الترتيب: اسمع القصة 3 مرات، ثم «القصة بالأسئلة» وأجب بصوت عالٍ، ثم حوار المراجعة.</div>
+    <div class="e30-days">${_stDays.map((d, k) => `<div class="e30-day ${done.includes(k) ? 'done' : ''}" role="button" tabindex="0" onclick="stOpen(${k})"><div class="n">القصة ${k + 1}</div><div class="ti">${escHtml(d.ar)}</div><div class="en">${escHtml(d.t)}</div></div>`).join('')}</div>`;
+    return;
+  }
+  const d = _stDays[_stCur]; let sid = 0;
+  root.innerHTML = e30Tabs() + `<button class="btn btn-ghost btn-sm mb-3" onclick="e30Stop();_stCur=null;renderEnglish()">➡ كل القصص</button>
+  <h2 class="text-2xl font-black mb-1">${_stCur + 1}. ${escHtml(d.ar)}</h2><div class="text-sm" style="color:var(--text-muted)"><bdi>${escHtml(d.t)}</bdi></div>
+  <div class="e30-tools"><button class="btn btn-primary" onclick="stPlayStory()">▶ اسمع القصة</button><button class="btn btn-secondary" onclick="stPlayQA()">🎤 القصة بالأسئلة</button><button class="btn btn-ghost" onclick="e30Stop()">⏹ إيقاف</button>
+  <span style="margin-inline-start:auto;display:flex;gap:.35rem;align-items:center"><span class="text-sm" style="color:var(--text-muted)">السرعة</span><button class="btn btn-sm e30-rate ${_e30Rate === 0.7 ? 'btn-primary' : 'btn-ghost'}" data-r="0.7" onclick="e30SetRate(0.7)">بطيء</button><button class="btn btn-sm e30-rate ${_e30Rate === 0.9 ? 'btn-primary' : 'btn-ghost'}" data-r="0.9" onclick="e30SetRate(0.9)">عادي</button></span></div>
+  <div class="e30-status" id="e30-status"></div>
+  <h3 class="st-h">1 · القصة</h3>
+  <div id="st-story" class="st-box" dir="ltr">${d.s.map(p => `<p>${stSentences(p).map(x => `<span class="st-s" id="st-s${sid++}" onclick="stPlayOne(this.id,false)">${escHtml(x)}</span> `).join('')}</p>`).join('')}</div>
+  <h3 class="st-h">2 · العبارات الجديدة</h3>
+  <div class="st-vocab">${d.v.map((x, k) => `<div class="e30-sent" id="st-v${k}" data-t="${escHtml(x[0] + '. ' + x[2])}"><button class="e30-btn" onclick="stPlayOne('st-v${k}',true)">🔁</button><div class="txt"><div class="en">${escHtml(x[0])}</div><div class="ar">${escHtml(x[1])}</div><div class="en" style="font-size:.95rem;font-weight:500;color:var(--text-secondary)">${escHtml(x[2])}</div></div></div>`).join('')}</div>
+  <h3 class="st-h">3 · القصة بالأسئلة <span class="text-sm" style="font-weight:600;color:var(--text-muted)">(اسمع السؤال، أجب بجملة كاملة، ثم اسمع الإجابة)</span></h3>
+  ${d.q.map((x, k) => `<div class="e30-sent" id="st-q${k}"><div class="txt"><div class="en">❓ ${escHtml(x[0])}</div><div class="en ans" style="filter:blur(6px);color:var(--success);font-weight:600;cursor:pointer" onclick="this.style.filter='none'">${escHtml(x[1])}</div></div></div>`).join('')}
+  ${d.r ? `<h3 class="st-h">4 · حوار المراجعة <span class="text-sm" style="font-weight:600;color:var(--text-muted)">(عبارات من القصص السابقة)</span></h3><div class="e30-tools"><button class="btn btn-secondary btn-sm" onclick="stPlayReview()">🔁 اسمع وردّد الحوار</button></div><div id="st-rev" class="st-box" dir="ltr">${d.r.map((x, k) => `<div class="st-r" id="st-r${k}" onclick="stPlayOne(this.id,false)">${escHtml(x)}</div>`).join('')}</div>` : ''}
+  <h3 class="st-h">5 · ${d.pl === 'present' ? 'نفس البداية بالحاضر' : 'نفس البداية بالماضي'}</h3>
+  <div class="st-box" dir="ltr"><span class="st-s" id="st-past" onclick="stPlayOne(this.id,true)">${escHtml(d.p)}</span></div>
+  <table class="st-verbs" dir="ltr"><tr><th>${d.pl === 'present' ? 'Past' : 'Present'}</th><th>${d.pl === 'present' ? 'Present' : 'Past'}</th></tr>${d.vb.map(x => `<tr><td>${escHtml(x[0])}</td><td>${escHtml(x[1])}</td></tr>`).join('')}</table>
+  <div class="e30-tip" style="margin-top:1rem">🗣️ <b>تحدّي الكلام:</b> احكِ القصة بكلامك في دقيقة واحدة، واستعمل 4 عبارات جديدة على الأقل. سجّل صوتك واسمعه.</div>
+  <div class="flex flex-wrap gap-2 justify-between"><button class="btn btn-primary btn-lg" onclick="stFinish()">✅ أنهيت القصة</button>${_stCur < _stDays.length - 1 ? `<button class="btn btn-ghost" onclick="stOpen(${_stCur + 1})">القصة التالية ⬅</button>` : ''}</div>`;
+}
 function renderEnglish() {
   const root = document.getElementById('e30-root'); if (!root || !_e30Days) return;
   if (!currentUser) {
     root.innerHTML = `<div class="lib-lock"><div class="lib-lock-ico">🔒</div><h3 class="lib-lock-title">30 يوماً · 240 جملة للمحادثة بالصوت</h3><p class="lib-lock-sub">البرنامج مجاني، يكفي أن تنشئ حساباً على المنصة ليُحفظ تقدّمك يوماً بعد يوم.</p><div class="flex flex-wrap gap-2 justify-center"><button class="btn btn-primary" onclick="showModal('register')">إنشاء حساب مجاني</button><button class="btn btn-ghost" onclick="showModal('login')">لدي حساب</button></div></div>`;
     return;
   }
+  if (_e30Tab === 'stories') { renderStories(root); return; }
   const done = e30Done(); const next = [...Array(_e30Days.length).keys()].find(k => !done.includes(k));
   if (_e30Cur === null) {
     const pct = Math.round(done.length / _e30Days.length * 100);
-    root.innerHTML = `<div class="e30-top"><div class="e30-prog"><b>تقدّمك: ${done.length} / ${_e30Days.length} يوماً</b><div class="e30-bar"><i style="width:${pct}%"></i></div></div>${next !== undefined ? `<button class="btn btn-primary" onclick="e30Open(${next})">▶ ابدأ اليوم ${next + 1}</button>` : ''}</div>
+    root.innerHTML = e30Tabs() + `<div class="e30-top"><div class="e30-prog"><b>تقدّمك: ${done.length} / ${_e30Days.length} يوماً</b><div class="e30-bar"><i style="width:${pct}%"></i></div></div>${next !== undefined ? `<button class="btn btn-primary" onclick="e30Open(${next})">▶ ابدأ اليوم ${next + 1}</button>` : ''}</div>
     <div class="e30-tip">💡 <b>الطريقة:</b> 15 دقيقة كل يوم. اسمع الجملة، ثم ردّدها بصوت عالٍ مقلّداً النطق والنغمة. ابدأ بمراجعة الأيام السابقة، ثم اسمع جولة اليوم 3 مرات. بعدها فعّل «اختبر نفسك» وقل كل جملة بالإنجليزية انطلاقاً من العربية، وسجّل صوتك 🎙️ لتقارنه بالنطق الصحيح. لا تحفظ القواعد، كرّر الجمل.</div>
     <div class="e30-days">${_e30Days.map((d, k) => `<div class="e30-day ${done.includes(k) ? 'done' : ''} ${k === next ? 'next' : ''}" role="button" tabindex="0" onclick="e30Open(${k})"><div class="n">اليوم ${k + 1}</div><div class="ti">${escHtml(d.ar)}</div><div class="en">${escHtml(d.t)}</div></div>`).join('')}</div>`;
     return;
