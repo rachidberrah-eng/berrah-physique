@@ -3122,7 +3122,7 @@ function e30Unlock() {
   } catch (x) {}
 }
 document.addEventListener('pointerdown', ev => { if (ev.target && ev.target.closest && ev.target.closest('#page-english')) e30Unlock(); }, true);
-function e30PlaySeg(seg, text) {
+function e30PlaySeg(seg, text, onTick) {
   return new Promise(res => {
     e30HaltAudio();
     const url = _e30Aud.p + _e30Aud.b[seg[0]], s = seg[1], e = seg[2];
@@ -3139,7 +3139,7 @@ function e30PlaySeg(seg, text) {
       a.playbackRate = _e30Rate < 0.8 ? 0.8 : 1;
       const p = a.play();
       if (p && p.catch) p.catch(() => { if (stopped) return; stopped = true; if (_e30Tick) { clearInterval(_e30Tick); _e30Tick = null; } if (_e30Done === finish) _e30Done = null; e30SayTTS(text).then(res); });
-      _e30Tick = setInterval(() => { if (a.currentTime >= e - 0.04 || a.ended) finish(); }, 30);
+      _e30Tick = setInterval(() => { if (onTick) onTick(a.currentTime); if (a.currentTime >= e - 0.04 || a.ended) finish(); }, 30);
     };
     // wait until the whole sentence is downloaded, so it never stops in the middle
     const waitBuf = () => {
@@ -3287,14 +3287,39 @@ async function stPlayList(items, opts) {
     } else {
       if (st) st.textContent = opts && opts.label || '🎧 استمع…';
       const t0 = Date.now(); await e30Say(it.text.replace(/^[AB]: /, ''));
-      if (opts && opts.repeat) { if (st) st.textContent = '🗣️ ردّد'; await e30Wait(Math.max(1500, (Date.now() - t0) * 1.2)); } else await e30Wait(350);
+      if (opts && opts.repeat) { if (st) st.textContent = '🗣️ ردّد'; await e30Wait(Math.max(1500, (Date.now() - t0) * 1.2)); } else await e30Wait(120);
     }
     if (it.el) it.el.classList.remove('playing');
-    await e30Wait(400);
+    if (it.q || (opts && opts.repeat)) await e30Wait(400);
   }
   if (st && run === _e30Run) st.textContent = '✅ أحسنت!';
 }
-function stPlayStory() { const items = []; document.querySelectorAll('#st-story .st-s').forEach(el => items.push({ text: el.textContent, el })); stPlayList(items, { label: '🎧 القصة…' }); }
+function stPlayStory() {
+  const items = []; document.querySelectorAll('#st-story .st-s').forEach(el => items.push({ text: el.textContent, el }));
+  const m = _e30Aud && _e30Aud.m;
+  if (!m || !items.every(it => m[it.text])) return stPlayList(items, { label: '🎧 القصة…' });
+  // group consecutive sentences that sit back-to-back in the same recording -> play them in one go (no gaps)
+  const groups = [];
+  for (const it of items) {
+    const g = m[it.text], last = groups[groups.length - 1];
+    if (last && last.b === g[0] && Math.abs(last.e - g[1]) < 0.02) { last.e = g[2]; last.its.push({ it, s: g[1], e: g[2] }); }
+    else groups.push({ b: g[0], s: g[1], e: g[2], its: [{ it, s: g[1], e: g[2] }] });
+  }
+  stPlayGroups(groups);
+}
+async function stPlayGroups(groups) {
+  e30Stop(); const run = _e30Run; const st = document.getElementById('e30-status');
+  if (st) st.textContent = '🎧 القصة…';
+  let cur = null;
+
+  for (const g of groups) {
+    if (run !== _e30Run) return;
+    let gi = null; const hl = t => { if (gi === null) gi = 0; const x = g.its.find(x => t >= x.s - 0.02 && t < x.e - 0.02); if (x && cur !== x.it.el) { if (cur) cur.classList.remove('playing'); cur = x.it.el; cur.classList.add('playing'); cur.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+    await e30PlaySeg([g.b, g.s, g.e], g.its.map(x => x.it.text).join(' '), hl);
+  }
+  if (cur) cur.classList.remove('playing');
+  if (st && run === _e30Run) st.textContent = '✅ أحسنت!';
+}
 function stPlayOne(id, rep) { const el = document.getElementById(id); if (el) stPlayList([{ text: el.dataset.t || el.textContent, el }], { repeat: rep }); }
 function stPlayQA() { const d = _stDays[_stCur]; const items = d.q.map((x, k) => ({ q: x[0], a: x[1], el: document.getElementById('st-q' + k) })); stPlayList(items); }
 function stPlayReview() { const items = []; document.querySelectorAll('#st-rev .st-r').forEach(el => items.push({ text: el.textContent, el })); stPlayList(items, { repeat: true }); }
