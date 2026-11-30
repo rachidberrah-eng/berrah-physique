@@ -90,8 +90,8 @@ window.safeStorage = (function(){
 (function(){
   try {
     var t = window.safeStorage.getItem('bp-theme');
-    // Cosmic dark is the default; light only if the student chose it
-    if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    // Paper (light) is the default; dark only if the student chose it
+    if (t !== 'dark') document.documentElement.setAttribute('data-theme', 'light');
   } catch (e) { /* بلا ضرر */ }
 })();
 </script>
@@ -505,19 +505,19 @@ if (window.__isInAppBrowser) {
   color-scheme: dark;
 }
 [data-theme="light"]{
-  --gold:#1d4ed8;--gold-light:#0284c7;--gold-dark:#1e40af;
-  --cyan:#0284c7;--cyan-dark:#0369a1;--amber:#d97706;--amber-light:#f59e0b;
-  --dark-bg:#f8fafc;--dark-bg-2:#eef4ff;--dark-card:#ffffff;--dark-elevated:#eef4ff;
-  --surface:rgba(255,255,255,0.82);--surface-hover:rgba(255,255,255,0.95);
-  --border:rgba(15,23,42,0.10);--border-hover:rgba(2,132,199,0.45);
-  --text-primary:#0f172a;--text-secondary:#334155;--text-muted:#64748b;
-  --success:#059669;--danger:#dc2626;--info:#1d4ed8;
-  --gradient-gold:linear-gradient(135deg,#0284c7 0%,#1d4ed8 100%);
-  --gradient-glow:linear-gradient(135deg,rgba(2,132,199,0.10) 0%,rgba(29,78,216,0.06) 100%);
-  --grid-line:rgba(29,78,216,0.06);
-  --glow-cyan:rgba(2,132,199,0.12);--glow-blue:rgba(29,78,216,0.10);--glow-amber:rgba(217,119,6,0.08);
-  --shadow-ambient:0 22px 48px -14px rgba(15,23,42,0.22);
-  --on-accent:#ffffff;
+  --gold:#8a5f0a;--gold-light:#b7800f;--gold-dark:#6f4c08;
+  --cyan:#1f3b66;--cyan-dark:#14213d;--amber:#b7800f;--amber-light:#d39b25;
+  --dark-bg:#f6f4ee;--dark-bg-2:#f6f4ee;--dark-card:#fffdf8;--dark-elevated:#efece4;
+  --surface:#fffdf8;--surface-hover:#ffffff;
+  --border:rgba(20,33,61,0.11);--border-hover:rgba(20,33,61,0.24);
+  --text-primary:#14213d;--text-secondary:#3e4a61;--text-muted:#6b7488;
+  --success:#2f7a55;--danger:#b23a3a;--info:#1f3b66;
+  --gradient-gold:linear-gradient(#14213d,#14213d);
+  --gradient-glow:linear-gradient(transparent,transparent);
+  --grid-line:rgba(20,33,61,0.05);
+  --glow-cyan:transparent;--glow-blue:transparent;--glow-amber:transparent;
+  --shadow-ambient:0 1px 2px rgba(20,33,61,0.06),0 8px 24px -14px rgba(20,33,61,0.18);
+  --on-accent:#fffdf8;
   color-scheme: light;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -891,6 +891,130 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,html.twa [onclick*="goToSubscribe"],html.twa [onclick*="showDashTab('wallet')"],html.twa [onclick*="showDashTab('coupon')"]{display:none!important}
 @media(max-width:640px){.whatsapp-float{bottom:1rem;left:1rem;padding:.7rem;font-size:1.05rem;box-shadow:0 6px 18px rgba(37,211,102,.35)}}
 </style>
+<style id="uh-css">
+/* ===== unslop — home page (paper & ink). Adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 ===== */
+#page-home.uh{--uh-ink:var(--text-primary);--uh-ink-2:var(--text-secondary);--uh-mute:var(--text-muted);--uh-line:var(--border);--uh-card:var(--dark-card);--uh-raised:var(--dark-elevated);--uh-accent:var(--amber);--uh-btn:#14213d;--uh-btn-ink:#fffdf8;--uh-ease:cubic-bezier(.2,.7,.2,1);color:var(--uh-ink);font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;letter-spacing:0}
+html:not([data-theme="light"]) #page-home.uh{--uh-btn:#f1ede3;--uh-btn-ink:#0b1220}
+#page-home.uh *{letter-spacing:0}
+.uh-wrap{max-width:1160px;margin-inline:auto;padding-inline:24px}
+.uh-hero{padding-block:56px 64px}
+.uh-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
+.uh-kicker{font-size:15px;color:var(--uh-mute);margin:0 0 16px}
+.uh-h1{font-size:52px;line-height:1.3;font-weight:600;margin:0 0 20px;color:var(--uh-ink)}
+.uh-mark{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M3 11 C 50 4, 120 3, 197 8' fill='none' stroke='%23c8901a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 14px;background-position:0 100%;padding-bottom:10px}
+.uh-lead{font-size:18px;line-height:1.8;color:var(--uh-ink-2);margin:0 0 28px;max-width:560px}
+.uh-levels{display:inline-flex;border:1px solid var(--uh-line);border-radius:12px;background:var(--uh-card);padding:4px;gap:4px;margin-bottom:28px}
+.uh-level{display:inline-flex;align-items:center;gap:8px;height:40px;padding-inline:16px;border-radius:8px;font-size:15px;font-weight:500;color:var(--uh-ink);background:transparent;border:0;cursor:pointer;font-family:inherit;transition:background-color .15s var(--uh-ease)}
+.uh-level:hover{background:var(--uh-raised)}
+.uh-num{font-variant-numeric:tabular-nums;color:var(--uh-mute);font-size:13px}
+.uh-cta{margin-bottom:32px}
+.uh-cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.uh-btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding-inline:24px;border-radius:10px;font-family:inherit;font-size:16px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:background-color .15s var(--uh-ease),border-color .15s var(--uh-ease),transform .1s var(--uh-ease)}
+.uh-btn:active{transform:scale(.98)}
+.uh-btn-primary{background:var(--uh-btn);color:var(--uh-btn-ink)}
+.uh-btn-primary:hover{filter:brightness(1.12)}
+.uh-btn-secondary{background:transparent;color:var(--uh-ink);border-color:var(--uh-line)}
+.uh-btn-secondary:hover{background:var(--uh-raised)}
+.uh-btn:focus-visible,.uh-level:focus-visible,.uh-link:focus-visible{outline:2px solid var(--uh-accent);outline-offset:2px}
+.uh-btn.hidden,.uh-cta.hidden{display:none}
+.uh-links{display:flex;align-items:center;gap:12px;margin-top:16px}
+.uh-link{background:none;border:0;padding:0;font-family:inherit;font-size:15px;color:var(--uh-ink-2);cursor:pointer;text-decoration:underline;text-decoration-color:var(--uh-line);text-underline-offset:5px}
+.uh-link:hover{color:var(--uh-ink);text-decoration-color:currentColor}
+.uh-dot{width:3px;height:3px;border-radius:50%;background:var(--uh-mute)}
+.uh-facts{list-style:none;margin:0;padding:20px 0 0;border-top:1px solid var(--uh-line);display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:14px;color:var(--uh-ink-2)}
+.uh-facts li{position:relative;padding-inline-start:16px}
+.uh-facts li::before{content:"";position:absolute;inset-inline-start:0;top:.75em;width:6px;height:1px;background:var(--uh-mute)}
+.uh-fig{font-variant-numeric:tabular-nums;font-weight:600;color:var(--uh-ink)}
+/* visual */
+.uh-hero-visual{position:relative;min-height:520px}
+.uh-portrait{margin:0;position:relative;width:78%;margin-inline-start:auto;border-radius:16px;overflow:hidden;background:var(--uh-raised);border:1px solid var(--uh-line);aspect-ratio:4/5;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:24px 24px}
+.uh-photo,.uh-photo-in{width:100%!important;height:100%!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;border:0!important;display:flex;align-items:flex-end;justify-content:center}
+.uh-photo-in img{object-fit:cover;object-position:top center}
+.uh-mono{font-size:120px;font-weight:500;color:var(--uh-mute);align-self:center}
+.uh-portrait figcaption{position:absolute;inset-inline-start:16px;bottom:16px;font-size:13px;color:var(--uh-ink);background:var(--uh-card);border:1px solid var(--uh-line);border-radius:8px;padding:4px 10px}
+.uh-lesson{position:absolute;inset-inline-end:0;bottom:-8px;width:min(400px,80%);background:var(--uh-card);border:1px solid var(--uh-line);border-radius:16px;box-shadow:0 1px 2px rgba(20,33,61,.06),0 16px 40px -20px rgba(20,33,61,.35);overflow:hidden}
+.uh-lesson-head{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--uh-line);font-size:13px;color:var(--uh-mute)}
+.uh-lesson-unit{color:var(--uh-ink);font-weight:500}
+.uh-lesson-body{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 16px 16px;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:16px 16px}
+.uh-fbd{width:150px;height:auto;direction:ltr}
+.uh-fbd text{font-family:'Times New Roman',serif;font-style:italic;font-size:20px}
+.uh-ax{stroke:var(--uh-ink-2);stroke-width:1.5}.uh-ax-dot{fill:var(--uh-ink-2)}.uh-ax-t{fill:var(--uh-ink-2)}
+.uh-k{stroke:#2f7a55;stroke-width:2.5}.uh-k-t{fill:#2f7a55}.uh-k-f{fill:#2f7a55}
+.uh-P{stroke:#b23a3a;stroke-width:3}.uh-P-t,.uh-P-f{fill:#b23a3a}
+.uh-f{stroke:#1f4f8f;stroke-width:3}.uh-f-t,.uh-f-f{fill:#1f4f8f}
+.uh-Pi{stroke:#b7800f;stroke-width:4}.uh-Pi-t,.uh-Pi-f{fill:#b7800f}
+.uh-pt{fill:var(--uh-ink)}
+.uh-eqs{min-width:0}
+.uh-eq-l{font-size:12px;color:var(--uh-mute);margin:0 0 4px;line-height:1.6}
+.uh-eq{font-family:'Times New Roman',serif;font-size:20px;color:var(--uh-ink);margin:0 0 12px;text-align:end;white-space:nowrap}
+.uh-eq i{font-style:italic}
+/* sections */
+.uh-sec{padding-block:72px;border-top:1px solid var(--uh-line)}
+.uh-sec-head{margin-bottom:32px;max-width:640px}
+.uh-label{font-size:14px;color:var(--uh-accent);margin:0 0 8px;font-weight:500}
+html[data-theme="light"] .uh-label{color:#8a5f0a}
+.uh-h2{font-size:34px;line-height:1.35;font-weight:600;margin:0 0 8px;color:var(--uh-ink)}
+.uh-sub{font-size:16px;line-height:1.8;color:var(--uh-ink-2);margin:0}
+.uh-center{margin-top:24px}
+.uh-text{font-size:17px;line-height:1.9;color:var(--uh-ink-2);margin:0 0 24px}
+.uh-about{display:grid;grid-template-columns:1fr 1.6fr;gap:48px}
+.uh-dl{margin:0;display:grid;gap:0;border-top:1px solid var(--uh-line)}
+.uh-dl div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding-block:12px;border-bottom:1px solid var(--uh-line);font-size:15px}
+.uh-dl dt{color:var(--uh-mute)}.uh-dl dd{margin:0;color:var(--uh-ink)}
+.uh-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--uh-line)}
+.uh-steps li{padding:24px 24px 24px 0;border-inline-start:1px solid var(--uh-line);padding-inline:24px}
+.uh-steps li:first-child{border-inline-start:0;padding-inline-start:0}
+.uh-step-n{font-family:ui-monospace,monospace;font-size:13px;color:var(--uh-mute)}
+.uh-steps h3,.uh-feats h3{font-size:18px;font-weight:600;margin:8px 0 8px;color:var(--uh-ink)}
+.uh-steps p,.uh-feats p{font-size:15px;line-height:1.8;color:var(--uh-ink-2);margin:0}
+.uh-feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:32px 48px}
+.uh-feats li{display:flex;gap:16px;align-items:flex-start}
+.uh-ic{width:20px;height:20px;flex:none;margin-top:6px;fill:none;stroke:var(--uh-ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.uh-plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+.uh-plan{background:var(--uh-card);border:1px solid var(--uh-line);border-radius:16px;padding:28px}
+.uh-plan-paid{border-color:color-mix(in srgb,var(--uh-accent) 45%,transparent)}
+.uh-plan-t{font-size:18px;font-weight:600;margin:0 0 16px;color:var(--uh-ink)}
+.uh-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;line-height:1.7}
+.uh-list li{position:relative;padding-inline-start:24px;color:var(--uh-ink)}
+.uh-list li::before{content:"";position:absolute;inset-inline-start:0;top:.55em;width:12px;height:7px;border-inline-start:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);color:#2f7a55}
+.uh-plan-paid .uh-list li::before{color:var(--uh-accent)}
+.uh-list li.no{color:var(--uh-mute)}
+.uh-list li.no::before{width:10px;height:1.5px;border:0;background:var(--uh-mute);transform:none;top:.85em}
+.uh-prices{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.uh-price{border:1px solid var(--uh-line);border-radius:16px;padding:24px;background:var(--uh-card)}
+.uh-price-main{border-color:color-mix(in srgb,var(--uh-accent) 45%,transparent)}
+.uh-price-t{font-size:16px;font-weight:600;color:var(--uh-ink);display:flex;gap:12px;align-items:baseline}
+.uh-save{font-size:13px;font-weight:500;color:var(--uh-accent)}
+html[data-theme="light"] .uh-save{color:#8a5f0a}
+.uh-price-s{font-size:14px;color:var(--uh-mute);margin:4px 0 16px}
+.uh-price-v{font-size:32px;color:var(--uh-ink)}
+.uh-note{font-size:14px;color:var(--uh-mute);margin:24px 0 0}
+.uh-count{margin:0;padding:0}
+.uh-count-in{background:transparent!important;box-shadow:none!important;color:var(--uh-ink-2)!important;font-weight:400!important;font-size:15px!important;border-top:1px solid var(--uh-line);border-radius:0!important;padding:16px 0!important;justify-content:flex-start!important}
+.uh-count-in strong{color:var(--uh-ink)}
+#page-home.uh #bac-days-left{color:var(--uh-accent);font-size:17px}
+html[data-theme="light"] #page-home.uh #bac-days-left{color:#8a5f0a}
+@media (max-width:900px){
+  .uh-hero{padding-block:32px 48px}
+  .uh-hero-grid{grid-template-columns:1fr;gap:40px}
+  .uh-h1{font-size:36px}
+  .uh-lead{font-size:16px}
+  .uh-hero-visual{min-height:0}
+  .uh-portrait{width:100%;aspect-ratio:4/4}
+  .uh-lesson{position:relative;width:100%;margin-top:-48px;bottom:auto}
+  .uh-facts,.uh-feats,.uh-plans,.uh-prices,.uh-about{grid-template-columns:1fr}
+  .uh-steps{grid-template-columns:1fr}
+  .uh-steps li{border-inline-start:0;padding-inline:0;border-bottom:1px solid var(--uh-line)}
+  .uh-h2{font-size:28px}
+  .uh-sec{padding-block:48px}
+  .uh-levels{display:flex;width:100%}.uh-level{flex:1;justify-content:center;padding-inline:8px}
+  .uh-cta-row .uh-btn{flex:1 1 auto}
+}
+/* quiet floating contact */
+.whatsapp-float{box-shadow:0 1px 2px rgba(20,33,61,.08),0 8px 20px -10px rgba(20,33,61,.4)!important;animation:none!important}
+.mobile-nav:not(.open){box-shadow:none!important}
+[data-theme="light"] .btn-primary{box-shadow:0 1px 2px rgba(20,33,61,.12)!important}
+</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -935,135 +1059,171 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
   <div id="notif-panel-list" class="notif-panel-list"><div class="text-center text-gray-500 py-6 text-sm">لا توجد إشعارات</div></div>
 </div>
 <main id="main-container">
-<div id="page-home">
-<section class="hero-section">
-<div class="hero-glow-a"></div>
-<div class="hero-glow-b"></div>
-<svg class="hero-orbit" width="640" height="640" viewBox="0 0 640 640" fill="none" style="">
-  <ellipse cx="320" cy="320" rx="300" ry="120" stroke="var(--cyan)" stroke-opacity="0.18" stroke-width="1.5"/>
-</svg>
-<svg class="hero-orbit" width="640" height="640" viewBox="0 0 640 640" fill="none" style="">
-  <ellipse cx="320" cy="320" rx="300" ry="120" stroke="var(--gold)" stroke-opacity="0.14" stroke-width="1.5" transform="rotate(60 320 320)"/>
-</svg>
-<div class="hero-grid">
-<div class="hero-portrait-col animate-fade-in">
-  <div class="photo-bleed">
-    <span class="photo-tag">A. BERRAH — PHYSICS</span>
-    <div class="photo-bleed-inner">
-      <div class="teacher-avatar"><div class="teacher-avatar-placeholder" id="hero-photo">👨‍🏫</div></div>
+<div id="page-home" class="uh">
+<section class="uh-hero">
+  <div class="uh-wrap uh-hero-grid">
+    <div class="uh-hero-copy">
+      <p class="uh-kicker">أستاذ الفيزياء · لتلاميذ كل ولايات الوطن</p>
+      <h1 class="uh-h1">الفيزياء تصبح <span class="uh-mark">واضحة</span><br>مع الأستاذ براح</h1>
+      <p class="uh-lead">دروس فيديو مطابقة للبرنامج الرسمي الجزائري، من الجذع المشترك إلى البكالوريا، بشرح مبسّط خطوة بخطوة وتمارين وتصحيح مباشر من الأستاذ.</p>
+
+      <div class="uh-levels" role="group" aria-label="المستوى">
+        <button type="button" class="uh-level" onclick="scrollToFreeOrRegister('1as')"><span class="uh-num">1</span>أولى ثانوي</button>
+        <button type="button" class="uh-level" onclick="scrollToFreeOrRegister('2as')"><span class="uh-num">2</span>ثانية ثانوي</button>
+        <button type="button" class="uh-level" onclick="scrollToFreeOrRegister('3as')"><span class="uh-num">3</span>بكالوريا</button>
+      </div>
+
+      <div id="hero-cta-guest" class="uh-cta">
+        <div class="uh-cta-row">
+          <button onclick="showModal('register')" class="uh-btn uh-btn-primary">أنشئ حسابك مجاناً</button>
+          <button onclick="goToFreeLibrary()" class="uh-btn uh-btn-secondary">دروس مجانية الآن</button>
+        </div>
+        <div class="uh-links">
+          <button onclick="openLiveSessionsModal()" class="uh-link">حصص الزوم</button>
+          <span class="uh-dot" aria-hidden="true"></span>
+          <button onclick="showModal('login')" class="uh-link hero-login-link">لدي حساب، تسجيل الدخول</button>
+        </div>
+      </div>
+      <div id="hero-cta-user" class="hidden uh-cta">
+        <div class="uh-cta-row">
+          <button id="hero-continue-btn" onclick="continueLastLesson()" class="uh-btn uh-btn-primary hidden">أكمل آخر درس</button>
+          <button id="hero-mylessons-btn" onclick="heroMyLessons()" class="uh-btn uh-btn-primary">دروسي</button>
+          <button onclick="goToFreeLibrary()" class="uh-btn uh-btn-secondary">المكتبة المجانية</button>
+        </div>
+      </div>
+
+      <ul class="uh-facts">
+        <li>أستاذ تعليم ثانوي</li>
+        <li>باحث دكتوراه في الفيزياء</li>
+        <li><b id="stat-free-pdfs" class="uh-fig">8</b> دروس PDF مجانية بالحلول</li>
+        <li>تصحيح فوري للاختبارات</li>
+        <li>يغطي البرنامج الرسمي كاملاً</li>
+        <li>متابعة شخصية من الأستاذ</li>
+      </ul>
+      <span id="stat-real-students" hidden></span><span id="stat-real-lessons" hidden></span>
+    </div>
+
+    <div class="uh-hero-visual" aria-hidden="false">
+      <figure class="uh-portrait">
+        <div class="teacher-avatar uh-photo"><div class="teacher-avatar-placeholder uh-photo-in" id="hero-photo"><span class="uh-mono">ب</span></div></div>
+        <figcaption>الأستاذ براح عبد الرشيد</figcaption>
+      </figure>
+      <article class="uh-lesson">
+        <header class="uh-lesson-head"><span>من دروس المنصة</span><span class="uh-lesson-unit">السقوط الشاقولي · تمثيل القوى</span></header>
+        <div class="uh-lesson-body">
+          <svg class="uh-fbd" viewBox="0 0 220 230" width="220" height="230" direction="ltr" role="img" aria-label="تمثيل القوى المطبقة على الجسم">
+            <defs>
+              <marker id="uhA" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14z" fill="context-stroke"/></marker>
+            </defs>
+            <line x1="40" y1="20" x2="40" y2="212" class="uh-ax" marker-end="url(#uhA)"/>
+            <circle cx="40" cy="20" r="3" class="uh-ax-dot"/>
+            <text x="22" y="26" class="uh-ax-t">O</text>
+            <text x="22" y="214" class="uh-ax-t">z</text>
+            <line x1="40" y1="20" x2="40" y2="62" class="uh-k" marker-end="url(#uhA)"/>
+            <text x="50" y="56" class="uh-k-t">k</text><line x1="50" y1="38" x2="60" y2="38" class="uh-k"/><path d="M58,34.5 L64,38 L58,41.5z" class="uh-k-f"/>
+            <line x1="130" y1="100" x2="130" y2="196" class="uh-P" marker-end="url(#uhA)"/>
+            <line x1="130" y1="100" x2="130" y2="52" class="uh-f" marker-end="url(#uhA)"/>
+            <line x1="130" y1="100" x2="130" y2="78" class="uh-Pi" marker-end="url(#uhA)"/>
+            <circle cx="130" cy="100" r="5" class="uh-pt"/>
+            <text x="146" y="178" class="uh-P-t">P</text><line x1="147" y1="156" x2="161" y2="156" class="uh-P"/><path d="M159,152.5 L165,156 L159,159.5z" class="uh-P-f"/>
+            <text x="146" y="66" class="uh-f-t">f</text><line x1="147" y1="44" x2="157" y2="44" class="uh-f"/><path d="M155,40.5 L161,44 L155,47.5z" class="uh-f-f"/>
+            <text x="98" y="88" class="uh-Pi-t">Π</text><line x1="99" y1="66" x2="113" y2="66" class="uh-Pi"/><path d="M111,62.5 L117,66 L111,69.5z" class="uh-Pi-f"/>
+          </svg>
+          <div class="uh-eqs">
+            <p class="uh-eq-l">القانون الثاني لنيوتن، بالإسقاط على المحور (Oz)</p>
+            <p class="uh-eq" dir="ltr"><i>P</i> − <i>Π</i> − <i>f</i> = <i>m</i>·<i>a</i></p>
+            <p class="uh-eq-l">مع شدة قوة الاحتكاك</p>
+            <p class="uh-eq" dir="ltr"><i>f</i> = <i>k</i>·<i>v</i></p>
+          </div>
+        </div>
+      </article>
     </div>
   </div>
-</div>
-<div class="hero-copy">
-<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-sm font-semibold mb-6 animate-fade-in"><span class="w-2 h-2 bg-gold-500 rounded-full animate-pulse"></span>أستاذ الفيزياء — لتلاميذ كل ولايات الوطن 🇩🇿</div>
-<h1 class="font-black text-4xl sm:text-5xl lg:text-6xl mb-6 leading-tight animate-slide-up">الفيزياء تصبح <span class="text-gradient-gold">واضحة</span><br>مع الأستاذ <span class="text-gradient-gold">براح</span></h1>
-<p class="text-base sm:text-lg lg:text-xl text-gray-400 max-w-3xl mb-8 leading-relaxed animate-slide-up">دروس فيديو مطابقة للبرنامج الرسمي الجزائري، من الجذع المشترك إلى البكالوريا، بشرح مبسّط خطوة بخطوة وتمارين وتصحيح مباشر من الأستاذ.</p>
-
-<div class="flex flex-wrap items-center justify-center gap-3 mb-8 animate-slide-up">
-  <div class="level-nav-pill" onclick="scrollToFreeOrRegister('1as')"><span class="num">1</span><span class="lbl">أولى ثانوي</span></div>
-  <div class="level-nav-pill" onclick="scrollToFreeOrRegister('2as')"><span class="num">2</span><span class="lbl">ثانية ثانوي</span></div>
-  <div class="level-nav-pill" onclick="scrollToFreeOrRegister('3as')"><span class="num">3</span><span class="lbl">بكالوريا</span></div>
-</div>
-
-<div class="trust-badges mb-8 animate-slide-up">
-  <div class="trust-badge"><b>🎓</b><span>أستاذ تعليم ثانوي</span></div>
-  <div class="trust-badge"><b>🔬</b><span>باحث دكتوراه في الفيزياء</span></div>
-  <div class="trust-badge"><b id="stat-free-pdfs">8</b><span>دروس PDF مجانية بالحلول</span></div>
-  <div class="trust-badge"><b>⚡</b><span>تصحيح فوري للاختبارات</span></div>
-</div>
-<div class="trust-strip mb-8 animate-slide-up">
-  <span class="trust-item"><span class="ic">📚</span>يغطي البرنامج الرسمي كاملاً</span>
-  <span class="trust-item"><span class="ic">🤝</span>متابعة شخصية من الأستاذ</span>
-  <span id="stat-real-students" hidden></span><span id="stat-real-lessons" hidden></span>
-</div>
-
-<div id="hero-cta-guest" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 animate-slide-up">
-<button onclick="showModal('register')" class="btn btn-primary btn-lg group">أنشئ حسابك مجاناً<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="group-hover:-translate-x-1 transition-transform"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-<button onclick="goToFreeLibrary()" class="btn btn-secondary btn-lg">📚 دروس مجانية الآن</button>
-<button onclick="openLiveSessionsModal()" class="btn btn-secondary btn-lg">🎥 حصص الزوم</button>
-<div class="w-full text-center lg:text-right mt-1"><button onclick="showModal('login')" class="hero-login-link">لدي حساب — تسجيل الدخول</button></div>
-</div>
-<div id="hero-cta-user" class="hidden flex flex-wrap items-center justify-center gap-3 sm:gap-4 animate-slide-up">
-<button id="hero-continue-btn" onclick="continueLastLesson()" class="btn btn-primary btn-lg hidden">▶ أكمل آخر درس</button>
-<button id="hero-mylessons-btn" onclick="heroMyLessons()" class="btn btn-primary btn-lg">📚 دروسي</button>
-<button onclick="goToFreeLibrary()" class="btn btn-secondary btn-lg">📖 المكتبة المجانية</button>
-</div>
-</div>
-</div>
 </section>
-<section class="py-12 sm:py-16 px-4" id="home-library-section" style="display:none"><div class="max-w-5xl mx-auto"><div class="text-center mb-8"><div class="inline-block px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-xs font-bold mb-4">📚 مكتبة مجانية — بدون تسجيل</div><h2 class="font-black text-3xl sm:text-4xl mb-3">ابدأ <span class="text-gradient-gold">مجاناً</span>: دروس كاملة مع الحلول</h2><p class="text-gray-400 max-w-xl mx-auto">دروس PDF مكتوبة بعناية مع التمارين وحلولها المفصّلة — اقرأها مباشرة داخل الموقع.</p></div><div id="home-library-grid" class="lib-grid"></div><div class="text-center mt-6"><button onclick="showPage('courses')" class="btn btn-secondary">تصفّح كل الدروس ←</button></div></div></section>
-<div id="bac-countdown-banner" class="bac-countdown hidden"><div class="max-w-4xl mx-auto px-4"><div class="bac-countdown-inner"><span class="ic">🎯</span><span>باقي <strong id="bac-days-left" class="font-mono">--</strong> يوماً على بكالوريا <strong>2027</strong></span></div></div></div>
-<section class="py-16 sm:py-20 px-4" id="free-section"><div class="max-w-6xl mx-auto"><div class="text-center mb-12"><div class="inline-block px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold mb-4">🎁 مجاني - جرّب بدون تسجيل</div><h2 class="font-black text-3xl sm:text-4xl lg:text-5xl mb-3">شاهد <span class="text-gradient-gold">مجاناً</span> الآن</h2><p class="text-gray-400 max-w-xl mx-auto">دروس مجانية بعرض كامل - اضغط لمشاهدتها فوراً!</p></div><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="free-lessons"></div></div></section>
 
-<section class="py-16 sm:py-20 px-4"><div class="max-w-4xl mx-auto"><div class="card p-6 sm:p-10 text-center">
-<div>
-  <div class="inline-block px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-xs font-bold mb-3">عن الأستاذ</div>
-  <h2 class="font-black text-2xl sm:text-3xl text-white mb-3">الأستاذ براح عبد الرشيد</h2>
-  <div class="flex flex-wrap gap-2 justify-center mb-4">
-    <span class="badge badge-gold">🎓 دكتوراه في الفيزياء</span>
-    <span class="badge badge-info">🏫 أستاذ في ثانوية رسمية حالياً</span>
-    <span class="badge badge-success">⏳ +10 سنوات خبرة في التدريس</span>
-  </div>
-  <p class="text-sm text-gray-400 leading-relaxed">أدرّس الفيزياء في الثانوي منذ أكثر من عشر سنوات، وما زلت أستاذاً رسمياً حتى اليوم — لست منصة يديرها فريق تسويق، بل أستاذ يعرف فعلاً كيف يفكر التلميذ الجزائري ويواجه صعوبات البرنامج، لأنني أدرّسه يومياً على أرض الواقع.</p>
-</div>
-</div></div></section>
-<section class="py-16 sm:py-20 px-4"><div class="max-w-6xl mx-auto"><div class="text-center mb-12"><div class="inline-block px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-xs font-bold mb-4">كيف تشترك؟</div><h2 class="font-black text-3xl sm:text-4xl lg:text-5xl mb-3">ثلاث خطوات <span class="text-gradient-gold">بسيطة</span></h2><p class="text-gray-400 max-w-xl mx-auto">انضم للمنصة في أقل من دقيقة</p></div><div class="grid sm:grid-cols-3 gap-4 sm:gap-6">
-<div class="card p-6 text-center"><div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-500 to-gold-700 flex items-center justify-center text-2xl font-black text-dark-950 mb-4 shadow-lg shadow-gold-500/30">1</div><h3 class="text-lg font-bold mb-2 text-white">أنشئ حسابك</h3><p class="text-sm text-gray-400 leading-relaxed">سجّل اسمك ورقم هاتفك، واختر مستواك الدراسي وشعبتك</p></div>
-<div class="card p-6 text-center pay-only"><div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-500 to-gold-700 flex items-center justify-center text-2xl font-black text-dark-950 mb-4 shadow-lg shadow-gold-500/30">2</div><h3 class="text-lg font-bold mb-2 text-white">اشحن رصيدك</h3><p class="text-sm text-gray-400 leading-relaxed">حوّل عبر CCP أو بريدي موب وارفع صورة الوصل من الموقع — تأكيد سريع من الأستاذ</p></div>
-<div class="card p-6 text-center"><div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-500 to-gold-700 flex items-center justify-center text-2xl font-black text-dark-950 mb-4 shadow-lg shadow-gold-500/30">3</div><h3 class="text-lg font-bold mb-2 text-white">شاهد وتعلّم</h3><p class="text-sm text-gray-400 leading-relaxed">درس واحد مجاناً كل يوم لتجربة المنصة، أو اشترك لفتح كل شيء بلا حدود</p></div>
-</div></div></section>
-<section class="py-16 sm:py-20 px-4"><div class="max-w-6xl mx-auto"><div class="text-center mb-12"><div class="inline-block px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-xs font-bold mb-4">المميزات</div><h2 class="font-black text-3xl sm:text-4xl lg:text-5xl mb-3">لماذا <span class="text-gradient-gold">BERRAH PHYSICS</span>؟</h2></div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-<div class="feature-card card p-6 text-center group cursor-default"><div class="feature-icon-wrap">🎓</div><h3 class="text-lg font-bold mb-2 text-white">مطابق للبرنامج الرسمي</h3><p class="text-sm text-gray-400 leading-relaxed">كل درس مرتبط مباشرة بوحدة ومحور من البرنامج الجزائري</p></div>
-<div class="feature-card card p-6 text-center group cursor-default"><div class="feature-icon-wrap">📝</div><h3 class="text-lg font-bold mb-2 text-white">اختبارات بعد كل درس</h3><p class="text-sm text-gray-400 leading-relaxed">قيّم فهمك فوراً، واحصل على توجيهات مخصصة حسب نتيجتك</p></div>
-<div class="feature-card card p-6 text-center group cursor-default"><div class="feature-icon-wrap">📹</div><h3 class="text-lg font-bold mb-2 text-white">مشاهدة داخل الموقع فقط</h3><p class="text-sm text-gray-400 leading-relaxed">بدون إعلانات ولا تحويل لمواقع أخرى، تركيزك على الدرس فقط</p></div>
-<div class="feature-card card p-6 text-center group cursor-default"><div class="feature-icon-wrap">🎁</div><h3 class="text-lg font-bold mb-2 text-white">جرّب قبل الاشتراك</h3><p class="text-sm text-gray-400 leading-relaxed">درس واحد مجاناً كل يوم، مع الكويز — بلا أي رسوم</p></div>
-</div></div></section>
-
-<section class="py-16 sm:py-20 px-4" id="pricing-compare-section"><div class="max-w-6xl mx-auto">
-  <div class="text-center mb-12"><div class="inline-block px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-xs font-bold mb-4">الخطط</div><h2 class="font-black text-3xl sm:text-4xl lg:text-5xl mb-3">مجاني <span class="text-gradient-gold">أو</span> مشترك؟</h2><p class="text-gray-400 max-w-xl mx-auto">جرّب المنصة مجاناً، وانتقل للاشتراك في أي وقت لفتح كل شيء بلا حدود</p></div>
-  <div class="grid lg:grid-cols-2 gap-6 mb-10">
-    <div class="card p-6 sm:p-8">
-      <div class="inline-block px-3 py-1 rounded-full bg-white/5 text-gray-300 text-xs font-bold mb-4">🎁 الخطة المجانية</div>
-      <ul class="space-y-3 text-sm text-gray-300">
-        <li class="flex items-start gap-2"><span class="text-emerald-400">✓</span> دخول مجاني للمنصة بلا رسوم اشتراك</li>
-        <li class="flex items-start gap-2"><span class="text-emerald-400">✓</span> درس واحد جديد مجاناً كل يوم (يتجدد بعد منتصف الليل)</li>
-        <li class="flex items-start gap-2"><span class="text-emerald-400">✓</span> الفيديو + الكويز الخاص بالدرس اليومي</li>
-        <li class="flex items-start gap-2"><span class="text-emerald-400">✓</span> مكتبة دروس PDF مجانية مع التمارين والحلول (قراءة داخل الموقع)</li>
-        <li class="flex items-start gap-2 text-gray-500"><span class="text-red-400">✕</span> بدون تحميل مرفقات الدروس المسجّلة (PDF)</li>
-        <li class="flex items-start gap-2 text-gray-500"><span class="text-red-400">✕</span> بدون سلسلة التمارين التفاعلية وتصحيحها</li>
-        <li class="flex items-start gap-2 text-gray-500"><span class="text-red-400">✕</span> بدون تقييم دوري من الأستاذ</li>
-        <li class="flex items-start gap-2 text-gray-500"><span class="text-red-400">✕</span> بدون اختبارات وفروض الفصول</li>
-        <li class="flex items-start gap-2 text-gray-500"><span class="text-red-400">✕</span> بدون حصص الزوم المباشرة</li>
-      </ul>
-    </div>
-    <div class="card p-6 sm:p-8" style="background:linear-gradient(135deg,color-mix(in srgb, var(--gold) 12%, transparent),transparent);border-color:rgba(232,162,61,0.3);border-color:color-mix(in srgb, var(--gold) 30%, transparent)">
-      <div class="inline-block px-3 py-1 rounded-full bg-gold-500/15 text-gold-500 text-xs font-bold mb-4">🎓 الخطة المدفوعة (الاشتراك)</div>
-      <ul class="space-y-3 text-sm text-gray-200">
-        <li class="flex items-start gap-2"><span class="text-gold-500">★</span> كل الدروس مفتوحة بلا حد يومي</li>
-        <li class="flex items-start gap-2"><span class="text-gold-500">★</span> تحميل كل ملفات ومرفقات الدروس (PDF)</li>
-        <li class="flex items-start gap-2"><span class="text-gold-500">★</span> سلسلة تمارين وحلولها — مع إمكانية المحاولة في حلها بنفسك</li>
-        <li class="flex items-start gap-2"><span class="text-gold-500">★</span> تصحيح فوري وتقييم دوري من الأستاذ لمستواك</li>
-        <li class="flex items-start gap-2"><span class="text-gold-500">★</span> دخول كامل للاختبارات والفروض بتصحيح آلي فوري</li>
-        <li class="flex items-start gap-2"><span class="text-gold-500">★</span> حصص مباشرة عبر الزوم مع الأستاذ</li>
-        <li class="flex items-start gap-2"><span class="text-gold-500">★</span> المتابعة الذكية: أهداف، نشاط يومي، وخطة دراسية</li>
-      </ul>
-    </div>
-  </div>
-  <div class="grid sm:grid-cols-2 gap-6">
-    <div class="p-6 rounded-2xl text-center" style="background:rgba(255,255,255,0.05);border:1px solid var(--border)">
-      <div class="font-bold text-white mb-1">📘 اشتراك فصلي</div>
-      <p class="text-xs text-gray-500 mb-3">يغطي فصلاً دراسياً واحداً</p>
-      <div class="text-3xl font-black text-gold-500" id="pricing-trimester-display">—</div>
-    </div>
-    <div class="p-6 rounded-2xl text-center" style="background:linear-gradient(135deg,color-mix(in srgb, var(--gold) 12%, transparent),transparent);border:1px solid var(--border-hover)">
-      <div class="flex items-center justify-center gap-2 mb-1"><div class="font-bold text-white">🎓 موسم دراسي كامل</div><span class="badge badge-gold" style="white-space:nowrap">وفّر 30%</span></div>
-      <p class="text-xs text-gray-500 mb-3">3 فصول بسعر واحد مخفّض</p>
-      <div class="text-3xl font-black text-gold-500" id="pricing-yearly-display">—</div>
-    </div>
-  </div>
-  <p class="text-center text-sm text-gray-500 mt-6">سجّل حساباً مجاناً أولاً، بعدها تقدر تختار الخطة المناسبة لك من صفحة المحفظة.</p>
+<section class="uh-sec" id="home-library-section" style="display:none"><div class="uh-wrap">
+  <div class="uh-sec-head"><p class="uh-label">مكتبة مجانية، بدون تسجيل</p><h2 class="uh-h2">ابدأ مجاناً: دروس كاملة مع الحلول</h2><p class="uh-sub">دروس PDF مكتوبة بعناية مع التمارين وحلولها المفصّلة، اقرأها مباشرة داخل الموقع</p></div>
+  <div id="home-library-grid" class="lib-grid"></div>
+  <div class="uh-center"><button onclick="showPage('courses')" class="uh-btn uh-btn-secondary">تصفّح كل الدروس</button></div>
 </div></section>
 
+<div id="bac-countdown-banner" class="bac-countdown uh-count hidden"><div class="uh-wrap"><div class="bac-countdown-inner uh-count-in"><span>باقي <strong id="bac-days-left" class="uh-fig">--</strong> يوماً على بكالوريا <bdi class="uh-fig">2027</bdi></span></div></div></div>
+
+<section class="uh-sec" id="free-section"><div class="uh-wrap">
+  <div class="uh-sec-head"><p class="uh-label">مجاني، جرّب بدون تسجيل</p><h2 class="uh-h2">شاهد مجاناً الآن</h2><p class="uh-sub">دروس مجانية بعرض كامل، اضغط على الدرس لمشاهدته</p></div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="free-lessons"></div>
+</div></section>
+
+<section class="uh-sec"><div class="uh-wrap uh-about">
+  <div>
+    <p class="uh-label">عن الأستاذ</p>
+    <h2 class="uh-h2">الأستاذ براح عبد الرشيد</h2>
+  </div>
+  <div>
+    <p class="uh-text">أدرّس الفيزياء في الثانوي منذ أكثر من عشر سنوات، وما زلت أستاذاً رسمياً حتى اليوم. لست منصة يديرها فريق تسويق، بل أستاذ يعرف فعلاً كيف يفكر التلميذ الجزائري ويواجه صعوبات البرنامج، لأنني أدرّسه يومياً على أرض الواقع.</p>
+    <dl class="uh-dl">
+      <div><dt>التكوين</dt><dd>باحث دكتوراه في الفيزياء</dd></div>
+      <div><dt>المنصب</dt><dd>أستاذ في ثانوية رسمية حالياً</dd></div>
+      <div><dt>الخبرة</dt><dd>أكثر من 10 سنوات في التدريس</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="uh-sec"><div class="uh-wrap">
+  <div class="uh-sec-head"><p class="uh-label">كيف تشترك</p><h2 class="uh-h2">ثلاث خطوات</h2><p class="uh-sub">انضم للمنصة في أقل من دقيقة</p></div>
+  <ol class="uh-steps">
+    <li><span class="uh-step-n">01</span><h3>أنشئ حسابك</h3><p>سجّل اسمك ورقم هاتفك، واختر مستواك الدراسي وشعبتك</p></li>
+    <li class="pay-only"><span class="uh-step-n">02</span><h3>اشحن رصيدك</h3><p>حوّل عبر CCP أو بريدي موب وارفع صورة الوصل من الموقع، والأستاذ يؤكد بسرعة</p></li>
+    <li><span class="uh-step-n">03</span><h3>شاهد وتعلّم</h3><p>درس واحد مجاناً كل يوم لتجربة المنصة، أو اشترك لفتح كل شيء بلا حدود</p></li>
+  </ol>
+</div></section>
+
+<section class="uh-sec"><div class="uh-wrap">
+  <div class="uh-sec-head"><p class="uh-label">المميزات</p><h2 class="uh-h2">لماذا <bdi>BERRAH PHYSICS</bdi></h2></div>
+  <ul class="uh-feats">
+    <li><svg class="uh-ic" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"/><path d="M8 7h6M8 11h6"/></svg><div><h3>مطابق للبرنامج الرسمي</h3><p>كل درس مرتبط مباشرة بوحدة ومحور من البرنامج الجزائري</p></div></li>
+    <li><svg class="uh-ic" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><div><h3>اختبارات بعد كل درس</h3><p>قيّم فهمك فوراً، واحصل على توجيهات مخصصة حسب نتيجتك</p></div></li>
+    <li><svg class="uh-ic" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><div><h3>مشاهدة داخل الموقع فقط</h3><p>بدون إعلانات ولا تحويل لمواقع أخرى، تركيزك على الدرس فقط</p></div></li>
+    <li><svg class="uh-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h3>جرّب قبل الاشتراك</h3><p>درس واحد مجاناً كل يوم، مع الكويز، بلا أي رسوم</p></div></li>
+  </ul>
+</div></section>
+
+<section class="uh-sec" id="pricing-compare-section"><div class="uh-wrap">
+  <div class="uh-sec-head"><p class="uh-label">الخطط</p><h2 class="uh-h2">مجاني أو مشترك</h2><p class="uh-sub">جرّب المنصة مجاناً، وانتقل للاشتراك في أي وقت لفتح كل شيء بلا حدود</p></div>
+  <div class="uh-plans">
+    <div class="uh-plan">
+      <h3 class="uh-plan-t">الخطة المجانية</h3>
+      <ul class="uh-list">
+        <li class="yes">دخول مجاني للمنصة بلا رسوم اشتراك</li>
+        <li class="yes">درس واحد جديد مجاناً كل يوم (يتجدد بعد منتصف الليل)</li>
+        <li class="yes">الفيديو والكويز الخاص بالدرس اليومي</li>
+        <li class="yes">مكتبة دروس PDF مجانية مع التمارين والحلول (قراءة داخل الموقع)</li>
+        <li class="no">بدون تحميل مرفقات الدروس المسجّلة (PDF)</li>
+        <li class="no">بدون سلسلة التمارين التفاعلية وتصحيحها</li>
+        <li class="no">بدون تقييم دوري من الأستاذ</li>
+        <li class="no">بدون اختبارات وفروض الفصول</li>
+        <li class="no">بدون حصص الزوم المباشرة</li>
+      </ul>
+    </div>
+    <div class="uh-plan uh-plan-paid">
+      <h3 class="uh-plan-t">الخطة المدفوعة (الاشتراك)</h3>
+      <ul class="uh-list">
+        <li class="yes">كل الدروس مفتوحة بلا حد يومي</li>
+        <li class="yes">تحميل كل ملفات ومرفقات الدروس (PDF)</li>
+        <li class="yes">سلسلة تمارين وحلولها، مع إمكانية المحاولة في حلها بنفسك</li>
+        <li class="yes">تصحيح فوري وتقييم دوري من الأستاذ لمستواك</li>
+        <li class="yes">دخول كامل للاختبارات والفروض بتصحيح آلي فوري</li>
+        <li class="yes">حصص مباشرة عبر الزوم مع الأستاذ</li>
+        <li class="yes">المتابعة الذكية: أهداف، نشاط يومي، وخطة دراسية</li>
+      </ul>
+    </div>
+  </div>
+  <div class="uh-prices">
+    <div class="uh-price"><div class="uh-price-t">اشتراك فصلي</div><p class="uh-price-s">يغطي فصلاً دراسياً واحداً</p><div class="uh-price-v uh-fig" id="pricing-trimester-display">—</div></div>
+    <div class="uh-price uh-price-main"><div class="uh-price-t">موسم دراسي كامل <span class="uh-save">وفّر <bdi>30%</bdi></span></div><p class="uh-price-s">3 فصول بسعر واحد مخفّض</p><div class="uh-price-v uh-fig" id="pricing-yearly-display">—</div></div>
+  </div>
+  <p class="uh-note">سجّل حساباً مجاناً أولاً، بعدها تقدر تختار الخطة المناسبة لك من صفحة المحفظة</p>
+</div></section>
 </div>
 <div id="page-zoom-videos" class="hidden">
   <section class="pt-28 sm:pt-32 pb-6 px-4"><div class="max-w-4xl mx-auto text-center">
@@ -1484,8 +1644,8 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 [data-theme="light"] .zv-card{background:#fff}
 [data-theme="light"] .zv-title{color:#0f172a}
 </style>
-<footer class="app-footer"><div class="max-w-6xl mx-auto"><div class="flex items-center justify-center gap-2 mb-3"><div class="w-8 h-8 flex items-center justify-center"><div class="brand-logo-img" role="img" aria-label="BERRAH PHYSICS" style="width:18px;height:18px"></div></div><span class="text-lg font-black logo-text">BERRAH PHYSICS</span></div><p class="text-sm text-gray-400 mb-3">دروس الفيزياء للتعليم الثانوي لتلاميذ كل ولايات الوطن 🇩🇿</p><p class="text-xs text-gray-500 mb-3">الأستاذ براح • دروس حضورية في برج بوعريريج</p><div class="flex flex-wrap items-center justify-center gap-4 text-sm"><a href="tel:0770032735" dir="ltr" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">📞 0770 03 27 35</a><span class="text-gray-700">•</span><a href="https://instagram.com/berrah_phys_34" target="_blank" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg> @berrah_phys_34</a><span class="text-gray-700">•</span><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">🏫 دروس الدعم الحضورية</a><span class="text-gray-700">•</span><a href="#" onclick="showPage('courses');return false;" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">📚 دورات في الفيزياء</a><span class="text-gray-700">•</span><a href="#" onclick="showModal('terms');return false;" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">📜 الشروط والأحكام</a><span class="text-gray-700">•</span><a href="/privacy.html" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">🔒 سياسة الخصوصية</a></div><p class="text-xs text-gray-600 mt-4">© 2026 جميع الحقوق محفوظة للأستاذ براح</p></div></footer>
-<a href="https://wa.me/213770032735?text=السلام%20عليكم%20أستاذ%20براح،%0Aأرغب%20في%20الاستفسار%20عن%20منصة%20BERRAH%20PHYSICS" class="whatsapp-float" target="_blank" title="تواصل معنا عبر واتساب">💬<span>تواصل معنا</span></a>
+<footer class="app-footer"><div class="max-w-6xl mx-auto"><div class="flex items-center justify-center gap-2 mb-3"><div class="w-8 h-8 flex items-center justify-center"><div class="brand-logo-img" role="img" aria-label="BERRAH PHYSICS" style="width:18px;height:18px"></div></div><span class="text-lg font-black logo-text">BERRAH PHYSICS</span></div><p class="text-sm text-gray-400 mb-3">دروس الفيزياء للتعليم الثانوي لتلاميذ كل ولايات الوطن 🇩🇿</p><p class="text-xs text-gray-500 mb-3">الأستاذ براح • دروس حضورية في برج بوعريريج</p><div class="flex flex-wrap items-center justify-center gap-4 text-sm"><a href="tel:0770032735" dir="ltr" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">📞 0770 03 27 35</a><span class="text-gray-700">•</span><a href="https://instagram.com/berrah_phys_34" target="_blank" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg> @berrah_phys_34</a><span class="text-gray-700">•</span><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">دروس الدعم الحضورية</a><span class="text-gray-700">•</span><a href="#" onclick="showPage('courses');return false;" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">دورات في الفيزياء</a><span class="text-gray-700">•</span><a href="#" onclick="showModal('terms');return false;" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">📜 الشروط والأحكام</a><span class="text-gray-700">•</span><a href="/privacy.html" class="flex items-center gap-1.5 text-gray-400 hover:text-gold-500 transition">🔒 سياسة الخصوصية</a></div><p class="text-xs text-gray-600 mt-4">© 2026 جميع الحقوق محفوظة للأستاذ براح</p></div></footer>
+<a href="https://wa.me/213770032735?text=السلام%20عليكم%20أستاذ%20براح،%0Aأرغب%20في%20الاستفسار%20عن%20منصة%20BERRAH%20PHYSICS" class="whatsapp-float" target="_blank" title="تواصل معنا عبر واتساب"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>تواصل معنا</span></a>
 <div class="lib-viewer" id="lib-viewer" role="dialog" aria-modal="true"><div class="lib-viewer-bar"><button onclick="closeLibViewer()" title="إغلاق">✕</button><div class="t" id="lib-viewer-title"></div></div><div class="lib-viewer-frame"><div class="lib-viewer-loading">⏳ جارِ تحميل الدرس...</div><iframe id="lib-viewer-iframe" title="عرض الدرس" allow="autoplay"></iframe></div><div class="lib-viewer-note">© الأستاذ براح عبد الرشيد — للقراءة فقط</div></div>
 <div class="modal-backdrop" id="modal-login"><div class="modal-content p-6 sm:p-8"><button onclick="hideModal('login')" class="absolute top-4 left-4 w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition">✕</button><div class="text-center mb-6"><div class="w-16 h-16 mx-auto flex items-center justify-center mb-4"><div class="brand-logo-img" role="img" aria-label="BERRAH PHYSICS" style="width:38px;height:38px"></div></div><h2 class="text-2xl font-black text-white mb-1">مرحباً بعودتك</h2><p class="text-sm text-gray-400">سجّل دخولك للوصول إلى حسابك</p></div><div id="login-error" class="mb-4"></div><div class="space-y-4"><button type="button" onclick="signInWithGoogle()" class="btn btn-block btn-lg" style="background:#fff;color:#1f1f1f;border:1px solid #c7ccd1;display:flex;align-items:center;justify-content:center;gap:10px"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>الدخول بحساب Google</button><div class="flex items-center gap-3 text-xs text-gray-500"><span class="flex-1 h-px bg-white/10"></span>أو<span class="flex-1 h-px bg-white/10"></span></div><div><label class="form-label">رقم الهاتف أو البريد الإلكتروني</label><input type="text" id="login-phone" placeholder="07xxxxxxxx" class="form-input" dir="ltr" autocomplete="username"></div><div><label class="form-label">الرقم السري</label><div class="pw-wrap"><input type="password" id="login-password" placeholder="••••••••" class="form-input"><button type="button" class="pw-toggle" onclick="togglePwVisibility('login-password', this)" tabindex="-1">👁</button></div></div><div class="text-left"><a href="#" onclick="hideModal('login');showModal('forgot-password');return false;" class="text-xs text-gold-500 hover:underline">نسيت كلمة السر؟</a></div><button onclick="doLogin()" id="login-submit-btn" class="btn btn-primary btn-block btn-lg">تسجيل الدخول</button></div><div class="mt-6 pt-6 border-t border-white/5 text-center"><p class="text-sm text-gray-400">ليس لديك حساب؟ <a href="#" onclick="hideModal('login');showModal('register'); return false;" class="text-gold-500 font-bold hover:underline">أنشئ حساباً جديداً</a></p></div></div></div>
 <div class="modal-backdrop" id="modal-complete-profile"><div class="modal-content p-6 sm:p-8"><div class="text-center mb-5"><h2 class="text-xl font-black text-white mb-1">أكمل معلومات حسابك</h2><p class="text-xs text-gray-400">خطوة واحدة فقط بعد الدخول بحساب Google</p></div><div id="cp-error" class="mb-3"></div><div class="space-y-3">
@@ -2907,7 +3067,7 @@ function updateHeaderUI() {
     subscribeToRealtimeUpdates();
     renderStreakBadge();
   } else {
-    nav.innerHTML = `<button onclick="showPage('home')" class="btn btn-ghost text-sm">🏠 الرئيسية</button><a href="https://berrah-phys.netlify.app/" target="_blank" class="btn btn-ghost text-sm">🏫 دروس الدعم الحضورية</a><button onclick="showPage('courses')" class="btn btn-ghost text-sm">📚 دورات في الفيزياء</button><button onclick="openLiveSessionsModal()" class="btn btn-ghost text-sm">🎥 حصص الزوم</button><button onclick="showPage('zoom-videos')" class="btn btn-ghost text-sm">🎬 فيديوهات الزوم</button><button onclick="showModal('login')" class="btn btn-primary text-sm">تسجيل الدخول</button>`;
+    nav.innerHTML = `<button onclick="showPage('home')" class="btn btn-ghost text-sm">الرئيسية</button><a href="https://berrah-phys.netlify.app/" target="_blank" class="btn btn-ghost text-sm">دروس الدعم الحضورية</a><button onclick="showPage('courses')" class="btn btn-ghost text-sm">دورات في الفيزياء</button><button onclick="openLiveSessionsModal()" class="btn btn-ghost text-sm">حصص الزوم</button><button onclick="showPage('zoom-videos')" class="btn btn-ghost text-sm">فيديوهات الزوم</button><button onclick="showModal('login')" class="btn btn-primary text-sm">تسجيل الدخول</button>`;
   }
   updateMobileNav();
   toggleAssistantFab();
@@ -2919,10 +3079,10 @@ function updateMobileNav() {
     // SAFETY: define locally — not visible from updateHeaderUI()'s scope
     const nameInitial = (currentUser.name && currentUser.name[0]) ? currentUser.name[0] : '?';
     let html = `<div class="mb-6 p-4 rounded-2xl bg-gradient-to-br from-gold-500/10 to-transparent border border-gold-500/20"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 flex items-center justify-center text-lg font-black text-dark-950">${nameInitial}</div><div><div class="font-bold text-white">${currentUser.name || 'مستخدم'} ${currentUser.lastname||''}</div><div class="text-xs text-gold-500">${currentUser.isTeacher ? 'الأستاذ' : (currentUser.streamName || 'تلميذ')}</div></div></div>${!currentUser.isTeacher ? `<div class="mt-3 pt-3 border-t border-white/5 flex items-center justify-between"><span class="text-xs text-gray-400">الرصيد</span><span class="font-black text-gold-500">${currentUser.balance || 0} دج</span></div>${currentUser.streakCount > 0 ? `<div class="mt-2 flex items-center justify-between"><span class="text-xs text-gray-400">النشاط اليومي</span><span class="text-sm font-bold text-gold-500">🔥 ${currentUser.streakCount} ${currentUser.streakCount === 1 ? 'يوم' : 'أيام'}</span></div>` : ''}` : ''}</div>`;
-    html += `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a>`;
-    html += `<a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a>`;
-    html += `<a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a>`;
-    html += `<a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a>`;
+    html += `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">الرئيسية</a>`;
+    html += `<a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">دروس الدعم الحضورية</a>`;
+    html += `<a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">دورات في الفيزياء</a>`;
+    html += `<a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">فيديوهات الزوم</a>`;
     // Student navigation only for non-teachers
     if (!currentUser.isTeacher && currentUser.stream) {
       html += `<a href="#" onclick="showPage('my-lessons');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition"><svg class="icon"><use href="#icon-video"/></svg> دروسي</a>`;
@@ -2934,7 +3094,7 @@ function updateMobileNav() {
     html += `<a href="#" onclick="logout();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 transition mt-4">🚪 تسجيل الخروج</a>`;
     links.innerHTML = html;
   } else {
-    links.innerHTML = `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a><a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a><a href="#" onclick="openLiveSessionsModal();toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎥 حصص الزوم</a><a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a><a href="#" onclick="showModal('login');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gold-500 bg-gold-500/10 mt-2">🔐 تسجيل الدخول</a><a href="#" onclick="showModal('register');toggleMobileNav();return false;" class="btn btn-primary btn-block mt-2">📝 إنشاء حساب</a>`;
+    links.innerHTML = `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">الرئيسية</a><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">دروس الدعم الحضورية</a><a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">دورات في الفيزياء</a><a href="#" onclick="openLiveSessionsModal();toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">حصص الزوم</a><a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">فيديوهات الزوم</a><a href="#" onclick="showModal('login');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gold-500 bg-gold-500/10 mt-2">تسجيل الدخول</a><a href="#" onclick="showModal('register');toggleMobileNav();return false;" class="btn btn-primary btn-block mt-2">إنشاء حساب</a>`;
   }
 }
 
