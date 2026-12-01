@@ -8691,7 +8691,7 @@ function deletePackage(id) {
 function loadTeacherPhoto() {
   const photo = safeStorage.getItem('bp_teacher_photo');
   if (photo) {
-    document.getElementById('hero-photo').innerHTML = `<img src="${photo}" alt="الأستاذ براح" style="width:100%;height:100%;object-fit:cover;object-position:top center">`;
+    document.getElementById('hero-photo').innerHTML = `<img src="${photo}" alt="الأستاذ براح" decoding="async" style="width:100%;height:100%;object-fit:cover;object-position:top center">`;
     const preview = document.getElementById('teacher-photo-preview');
     if (preview) preview.innerHTML = `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`;
   }
@@ -8702,7 +8702,7 @@ async function loadTeacherPhotoAsync() {
     const profile = await DB.getTeacherProfile();
     if (profile && profile.photo) {
       safeStorage.setItem('bp_teacher_photo', profile.photo);
-      document.getElementById('hero-photo').innerHTML = `<img src="${profile.photo}" alt="الأستاذ براح" style="width:100%;height:100%;object-fit:cover;object-position:top center">`;
+      document.getElementById('hero-photo').innerHTML = `<img src="${profile.photo}" alt="الأستاذ براح" decoding="async" style="width:100%;height:100%;object-fit:cover;object-position:top center">`;
       const preview = document.getElementById('teacher-photo-preview');
       if (preview) preview.innerHTML = `<img src="${profile.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`;
     }
@@ -8714,14 +8714,24 @@ async function loadTeacherPhotoAsync() {
 async function uploadTeacherPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
-  if (file.size > 2 * 1024 * 1024) { showToast('الصورة كبيرة جداً (الحد الأقصى 2 ميجا)', 'error'); return; }
+  if (file.size > 8 * 1024 * 1024) { showToast('الصورة كبيرة جداً (الحد الأقصى 8 ميجا)', 'error'); return; }
 
   if (supabaseClient) {
     // Preferred path: upload to Storage (fast, reliable, no payload-size limits)
     try {
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      // Shrink to a light WebP (max 800px wide, transparency kept) so every home-page visit stays fast.
+      let blob = file, ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      try {
+        const bm = await createImageBitmap(file);
+        const scale = Math.min(1, 800 / bm.width);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(bm.width * scale); cv.height = Math.round(bm.height * scale);
+        cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
+        const webp = await new Promise(res => cv.toBlob(res, 'image/webp', 0.8));
+        if (webp && webp.size < file.size) { blob = webp; ext = 'webp'; }
+      } catch (e) { console.warn('photo compress skipped', e); }
       const path = `teacher.${ext}`;
-      const { error: upErr } = await supabaseClient.storage.from('teacher-photos').upload(path, file, { upsert: true });
+      const { error: upErr } = await supabaseClient.storage.from('teacher-photos').upload(path, blob, { upsert: true, contentType: blob.type || undefined });
       if (upErr) throw upErr;
       const { data: pub } = supabaseClient.storage.from('teacher-photos').getPublicUrl(path);
       const url = pub.publicUrl + '?t=' + Date.now(); // cache-bust
