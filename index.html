@@ -8456,12 +8456,19 @@ function closeLibViewer() {
   document.body.style.overflow = '';
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('lib-viewer')?.classList.contains('open')) closeLibViewer(); });
+let _activeCoursesP = null, _activeCoursesAt = 0;
 async function fetchActiveCourses() {
   if (!supabaseClient) return null;
-  const { data, error } = await supabaseClient.from('courses').select('*').eq('is_active', true).order('created_at', { ascending: false });
-  if (error || !data) return null;
-  _libraryItems = data.filter(isLibraryItem);
-  return data;
+  // Reuse one in-flight/recent request (60s) instead of querying Supabase twice per visit.
+  if (_activeCoursesP && Date.now() - _activeCoursesAt < 60000) return _activeCoursesP;
+  _activeCoursesAt = Date.now();
+  _activeCoursesP = (async () => {
+    const { data, error } = await supabaseClient.from('courses').select('*').eq('is_active', true).order('created_at', { ascending: false });
+    if (error || !data) { _activeCoursesP = null; return null; }
+    _libraryItems = data.filter(isLibraryItem);
+    return data;
+  })();
+  return _activeCoursesP;
 }
 async function loadHomeLibrary(retry) {
   const sec = document.getElementById('home-library-section');
