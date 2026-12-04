@@ -6929,7 +6929,7 @@ function renderAdminStudentsTable() {
       <td>${lastActiveBadgeHtml(s)}</td>
       <td style="color:#10b981;font-weight:700">${s.balance||0} دج</td>
       <td>${purchases}</td>
-      <td><button onclick="quickTopup('${s.phone}')" class="btn btn-secondary btn-sm">💰 شحن</button> <button onclick="openEvaluateStudent('${s.phone}')" class="btn btn-ghost btn-sm text-gold-500" title="تقييم التلميذ (يظهر له إذا كان مشتركاً)">⭐ تقييم</button> <button onclick="viewMissingObjectives('${s.phone}')" class="btn btn-ghost btn-sm text-blue-400" title="عرض الأهداف الناقصة">🎯</button> <button onclick="printStudentReport('${s.phone}')" class="btn btn-ghost btn-sm" title="طباعة تقرير التلميذ">🖨️</button> <button onclick="openEditStudent('${s.phone}')" class="btn btn-ghost btn-sm" title="تعديل بيانات التلميذ">✏️</button> <button onclick="deleteStudentConfirm('${s.id}')" class="btn btn-ghost btn-sm text-red-400" title="حذف التلميذ نهائياً">🗑️</button></td>
+      <td><button onclick="quickTopup('${s.phone}')" class="btn btn-secondary btn-sm">💰 شحن</button> <button onclick="openEvaluateStudent('${s.phone}')" class="btn btn-ghost btn-sm text-gold-500" title="تقييم التلميذ (يظهر له إذا كان مشتركاً)">⭐ تقييم</button> <button onclick="viewMissingObjectives('${s.phone}')" class="btn btn-ghost btn-sm text-blue-400" title="عرض الأهداف الناقصة">🎯</button> <button onclick="printStudentReport('${s.phone}')" class="btn btn-ghost btn-sm" title="طباعة تقرير التلميذ">🖨️</button> <button onclick="openEditStudent('${s.phone}')" class="btn btn-ghost btn-sm" title="تعديل بيانات التلميذ">✏️</button><button onclick="adminSetStudentPassword('${s.phone}')" class="btn btn-ghost btn-sm" title="تعيين كلمة سر جديدة للتلميذ">🔑</button> <button onclick="deleteStudentConfirm('${s.id}')" class="btn btn-ghost btn-sm text-red-400" title="حذف التلميذ نهائياً">🗑️</button></td>
     </tr>`;
   }).join('');
 }
@@ -7208,6 +7208,32 @@ async function deleteStudentConfirm(studentId) {
   loadAdminStudents();
 }
 
+async function adminSetStudentPassword(phone) {
+  const s = (allStudents || []).find(st => st.phone === phone);
+  const who = s ? ((s.name || '') + ' ' + (s.lastname || '')).trim() : phone;
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let suggestion = '';
+  const rnd = new Uint32Array(6); crypto.getRandomValues(rnd);
+  rnd.forEach(n => { suggestion += alphabet[n % alphabet.length]; });
+  const pw = prompt('كلمة السر الجديدة لـ ' + who + ' (6 أحرف على الأقل):', suggestion);
+  if (pw === null) return;
+  const clean = pw.trim();
+  if (clean.length < 6) { showToast('كلمة السر قصيرة: 6 أحرف على الأقل', 'error'); return; }
+  try {
+    const { error } = await supabaseClient.rpc('admin_set_password', { p_phone: phone, p_password: clean });
+    if (error) throw error;
+    try { await navigator.clipboard.writeText(clean); } catch (e) {}
+    showToast('✅ تم تغيير كلمة السر — نُسخت إلى الحافظة', 'success');
+    prompt('كلمة السر الجديدة لـ ' + who + ' — أرسلها له (الهاتف: ' + phone + '):', clean);
+  } catch (e) {
+    const m = (e && e.message) || '';
+    const ar = /not allowed/.test(m) ? 'هذه العملية للأستاذ فقط'
+      : /not found/.test(m) ? 'هذا الحساب غير مربوط بحساب دخول'
+      : /function|schema cache/i.test(m) ? 'شغّل ملف sql/admin_set_password.sql في Supabase أولاً'
+      : 'تعذّر تغيير كلمة السر';
+    showToast(ar, 'error');
+  }
+}
 function openEditStudent(phone) {
   const s = allStudents.find(st => st.phone === phone);
   if (!s) { showToast('لم يتم العثور على التلميذ', 'error'); return; }
