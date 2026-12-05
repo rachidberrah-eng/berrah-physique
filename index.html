@@ -1466,7 +1466,7 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 </div>
 </div>
 </main>
-<div class="zv-player" id="zv-player" role="dialog" aria-modal="true"><div class="zv-player-box"><div class="zv-player-bar"><button onclick="closeZoomVideo()" title="إغلاق">✕</button><div class="t" id="zv-player-title"></div></div><div class="zv-player-body"><div class="zv-video-wrap"><video id="zv-video" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video></div><div class="zv-chapters" id="zv-chapters"></div></div><div class="zv-note">© الأستاذ براح عبد الرشيد — للمشاهدة على المنصة فقط</div></div></div>
+<div class="zv-player" id="zv-player" role="dialog" aria-modal="true"><div class="zv-player-box"><div class="zv-player-bar"><button onclick="closeZoomVideo()" title="إغلاق">✕</button><div class="t" id="zv-player-title"></div></div><div class="zv-player-body"><div class="zv-video-wrap"><iframe id="zv-yt" style="display:none;width:100%;aspect-ratio:16/9;border:0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><video id="zv-video" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video></div><div class="zv-chapters" id="zv-chapters"></div></div><div class="zv-note">© الأستاذ براح عبد الرشيد — للمشاهدة على المنصة فقط</div></div></div>
 <style id="zv-style">
 
 .e30-wrap{max-width:860px;margin:0 auto}
@@ -3431,8 +3431,18 @@ function openZoomVideo(id) {
   trackVisit('zoom-video');
   const vid = document.getElementById('zv-video');
   document.getElementById('zv-player-title').textContent = v.title;
-  vid.poster = v.poster || ''; vid.src = v.src;
+  const yt = document.getElementById('zv-yt');
+  _zvYt = v.youtube || null;
+  if (_zvYt) {
+    vid.style.display = 'none'; vid.removeAttribute('src');
+    yt.style.display = ''; yt.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(_zvYt) + '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&origin=' + encodeURIComponent(location.origin);
+    yt.onload = () => { try { yt.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'zv' }), '*'); } catch (e) {} };
+  } else {
+    yt.style.display = 'none'; yt.removeAttribute('src');
+    vid.style.display = ''; vid.poster = v.poster || ''; vid.src = v.src;
+  }
   const chs = v.chapters || [];
+  _zvChs = chs;
   const box = document.getElementById('zv-chapters');
   box.style.display = chs.length ? '' : 'none';
   box.innerHTML = chs.map((c, i) => `<button class="zv-ch" data-t="${c.t}" onclick="zvSeek(${c.t})"><span class="n">${zvFmt(c.t)}</span><span>${String(i + 1).padStart(2, '0')} — ${escHtml(c.title)}</span></button>`).join('');
@@ -3440,10 +3450,24 @@ function openZoomVideo(id) {
   document.getElementById('zv-player').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
-function zvSeek(t) { const vid = document.getElementById('zv-video'); vid.currentTime = t + 0.05; vid.play().catch(() => {}); }
+let _zvYt = null, _zvChs = [];
+function zvMark(t) { let k = -1; _zvChs.forEach((c, i) => { if (t >= c.t) k = i; }); document.querySelectorAll('#zv-chapters .zv-ch').forEach((b, i) => b.classList.toggle('active', i === k)); }
+function zvSeek(t) {
+  if (_zvYt) {
+    const yt = document.getElementById('zv-yt');
+    const cmd = (func, args) => yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*');
+    cmd('seekTo', [t, true]); cmd('playVideo'); zvMark(t + 0.1); return;
+  }
+  const vid = document.getElementById('zv-video'); vid.currentTime = t + 0.05; vid.play().catch(() => {});
+}
+window.addEventListener('message', e => {
+  if (!_zvYt || !/youtube/.test(e.origin)) return;
+  try { const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; const t = d && d.info && d.info.currentTime; if (typeof t === 'number') zvMark(t); } catch (err) {}
+});
 function closeZoomVideo() {
   const vid = document.getElementById('zv-video'); try { vid.pause(); } catch (e) {}
   vid.removeAttribute('src'); vid.load();
+  const yt = document.getElementById('zv-yt'); yt.removeAttribute('src'); yt.style.display = 'none'; _zvYt = null;
   document.getElementById('zv-player').classList.remove('open');
   document.body.style.overflow = '';
 }
