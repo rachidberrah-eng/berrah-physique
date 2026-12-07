@@ -132,7 +132,7 @@ function draw(){
   const fy=cv.height-(th?26:70);
   ctx.lineWidth=th?1:2;ctx.beginPath();ctx.moveTo(M,fy-(th?24:44));ctx.lineTo(W-M,fy-(th?24:44));ctx.stroke();
   ctx.font='700 '+(th?16:26)+'px CairoJ';ctx.textAlign='center';
-  ctx.fillText(th?'ذكرى سنة البكالوريا 2027 · berrah.app':'@berrah_phys_34 · berrah.app · الأستاذ براح عبد الرشيد',W/2,fy);
+  ctx.fillText(th?'ذكرى سنة البكالوريا 2027 · berrah.app':'الأستاذ براح عبد الرشيد · berrah.app · \u200E@berrah_phys_34\u200E',W/2,fy);
 }
 $('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{img=i;draw();};i.src=r.result;};r.readAsDataURL(f);};
 ['h','c','num'].forEach(id=>$(id).addEventListener('input',draw));
