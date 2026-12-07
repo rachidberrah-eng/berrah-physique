@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>جريدة Berrah School</title>
+<style>
+@font-face{font-family:AmiriJ;font-weight:700;src:url(amiri-bold.woff2) format('woff2')}
+@font-face{font-family:AmiriJ;font-weight:400;src:url(amiri.woff2) format('woff2')}
+@font-face{font-family:CairoJ;font-weight:700;src:url(cairo-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:CairoJ;font-weight:700;src:url(cairo-700.woff2) format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;font-family:CairoJ,sans-serif;background:#eef1f5;color:#0D1B2A}
+header{background:#0D1B2A;color:#E8B54A;padding:14px 18px;font-size:20px;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.panel{background:#fff;border-radius:14px;padding:16px;display:grid;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label{font-size:15px;font-weight:700}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid #c9d3de;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:#0D1B2A;color:#fff;flex:1;text-align:center}
+.btn.gold,button.gold{background:#E8B54A;color:#0D1B2A}
+button.ghost{background:#eef1f5;color:#0D1B2A}
+.seg{display:flex;gap:8px}.seg button{background:#eef1f5;color:#0D1B2A}.seg button.on{background:#0D1B2A;color:#fff}
+#photo{display:none}
+.hint{font-size:13px;color:#5b6b7c}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{flex:0 0 auto;font-size:13px;padding:6px 10px;background:#f5ecd6;color:#5a4410;border-radius:20px}
+#preview{width:100%;background:#fff;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#printimg{display:none}
+@media print{
+  @page{margin:0}
+  body{background:#fff}
+  header,main{display:none!important}
+  #printimg{display:block;width:100%;height:auto}
+  body.thermal #printimg{width:100%}
+}
+</style>
+</head>
+<body>
+<header>جريدة Berrah School — ورقة ذكريات فورية</header>
+<main>
+  <div class="panel">
+    <label>1. الصورة</label>
+    <div class="row">
+      <label class="btn gold" for="photo">التقاط صورة / اختيار صورة</label>
+      <input id="photo" type="file" accept="image/*" capture="environment">
+    </div>
+    <div class="hint">الصورة تبقى في هاتفك فقط، لا تُرفع إلى أي خادم. اسأل التلميذ قبل الطبع.</div>
+  </div>
+  <div class="panel">
+    <label for="h">2. العنوان الرئيسي</label>
+    <input id="h" type="text" maxlength="90" value="عاجل: تلميذ يحلّ تمرين القذيفة في دقيقتين!">
+    <div class="chips" id="sugg"></div>
+    <label for="c">3. سطر تحت الصورة (اختياري)</label>
+    <input id="c" type="text" maxlength="120" placeholder="مثلا: الفوج الأول بعد حصة السقوط الشاقولي">
+  </div>
+  <div class="panel">
+    <label>4. نوع الطابعة</label>
+    <div class="seg">
+      <button id="mA4" class="on" type="button">عادية A4 / A5</button>
+      <button id="mTh" type="button">حرارية صغيرة</button>
+    </div>
+    <div class="row">
+      <label style="flex:0 0 auto;align-self:center" for="num">رقم العدد</label>
+      <input id="num" type="text" inputmode="numeric" style="max-width:110px">
+    </div>
+  </div>
+  <canvas id="preview"></canvas>
+  <div class="row">
+    <button class="gold" id="print" type="button">طباعة</button>
+    <button id="save" type="button">حفظ كصورة</button>
+    <button class="ghost" id="next" type="button">عدد جديد</button>
+  </div>
+  <div class="hint">الطابعة الحرارية: اضغط «حفظ كصورة» ثم افتح الصورة من تطبيق الطابعة. الطابعة العادية: اضغط «طباعة».</div>
+</main>
+<img id="printimg" alt="">
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('preview'),ctx=cv.getContext('2d');
+let img=null,mode='a4';
+const HEAD=['عاجل: تلميذ يحلّ تمرين القذيفة في دقيقتين!','خبر سارّ: الفوج كله فهم المتابعة الزمنية','اكتشاف علمي: الضحك يرفع العلامة بنقطتين','حصري: أوّل من وصل إلى الحصة اليوم','بالصورة: لحظة فهم قانون نيوتن الثاني','عاجل: البكالوريا تقترب والأبطال جاهزون'];
+HEAD.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('h').value=t;draw();};$('sugg').appendChild(b);});
+function getNum(){try{return parseInt(localStorage.getItem('jarida_num')||'1',10)||1}catch(e){return 1}}
+function setNum(n){try{localStorage.setItem('jarida_num',String(n))}catch(e){}}
+$('num').value=getNum();
+const AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const MONTHS=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function dateStr(){const d=new Date();return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();}
+function wrap(text,maxW){const words=text.split(/\s+/).filter(Boolean),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines;}
+function photoInto(x,y,w,h,dither){
+  const off=document.createElement('canvas');off.width=w;off.height=h;const o=off.getContext('2d');
+  if(img){const r=Math.max(w/img.width,h/img.height),sw=w/r,sh=h/r;o.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,w,h);}
+  else{o.fillStyle='#ddd';o.fillRect(0,0,w,h);o.fillStyle='#777';o.font='700 '+Math.round(w/16)+'px CairoJ';o.textAlign='center';o.textBaseline='middle';o.direction='rtl';o.fillText('ضع الصورة هنا',w/2,h/2);}
+  const id=o.getImageData(0,0,w,h),p=id.data,g=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){let v=0.299*p[4*i]+0.587*p[4*i+1]+0.114*p[4*i+2];v=(v-128)*1.25+128+6;g[i]=Math.max(0,Math.min(255,v));}
+  if(dither){for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=yy*w+xx,old=g[i],nw=old<128?0:255,e=old-nw;g[i]=nw;if(xx+1<w)g[i+1]+=e*7/16;if(yy+1<h){if(xx>0)g[i+w-1]+=e*3/16;g[i+w]+=e*5/16;if(xx+1<w)g[i+w+1]+=e/16;}}}
+  else{for(let i=0;i<w*h;i++){g[i]=Math.max(0,Math.min(255,g[i]+(Math.random()-0.5)*14));}}
+  for(let i=0;i<w*h;i++){p[4*i]=p[4*i+1]=p[4*i+2]=g[i];p[4*i+3]=255;}
+  o.putImageData(id,0,0);ctx.drawImage(off,x,y);
+  ctx.strokeStyle='#111';ctx.lineWidth=Math.max(2,w/400);ctx.strokeRect(x,y,w,h);
+}
+function draw(){
+  const th=mode==='th',W=th?576:1240,M=th?22:80,cw=W-2*M,s=W/1240;
+  const head=$('h').value.trim()||'جريدة الذكريات',cap=$('c').value.trim(),num=parseInt($('num').value,10)||1;
+  ctx.font='700 '+Math.round((th?64:86)*s/(th?0.62:1))+'px AmiriJ';
+  const hf=th?50:86;ctx.font='700 '+hf+'px AmiriJ';const hl=wrap(head,cw);
+  const cf=th?24:40;ctx.font='400 '+cf+'px AmiriJ';const cl=cap?wrap(cap,cw):[];
+  const photoH=th?Math.round(cw*0.8):820;
+  const H=(th?40:90)+(th?66:130)+(th?16:30)+(th?34:56)+(th?20:40)+hl.length*hf*1.35+(th?14:30)+photoH+(cl.length?(th?10:24)+cl.length*cf*1.5:0)+(th?30:60)+(th?40:70);
+  cv.width=W;cv.height=Math.max(Math.round(H),th?400:1754);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#111';ctx.strokeStyle='#111';ctx.direction='rtl';ctx.textBaseline='alphabetic';
+  let y=th?40:90;
+  ctx.textAlign='center';ctx.font='700 '+(th?58:120)+'px AmiriJ';
+  ctx.fillText('جريدة Berrah School',W/2,y+(th?50:100));y+=th?66:130;
+  ctx.lineWidth=th?3:6;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();
+  ctx.lineWidth=th?1:2;ctx.beginPath();ctx.moveTo(M,y+(th?6:12));ctx.lineTo(W-M,y+(th?6:12));ctx.stroke();
+  y+=th?16:30;
+  ctx.font='700 '+(th?17:28)+'px CairoJ';
+  ctx.textAlign='right';ctx.fillText(dateStr(),W-M,y+(th?20:34));
+  ctx.textAlign='left';ctx.fillText('العدد '+num,M,y+(th?20:34));
+  if(!th){ctx.textAlign='center';ctx.fillText('ذكرى سنة البكالوريا 2027',W/2,y+34);}
+  y+=th?34:56;
+  ctx.lineWidth=th?1:2;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();
+  y+=th?20:40;
+  ctx.textAlign='center';ctx.font='700 '+hf+'px AmiriJ';
+  for(const l of hl){y+=hf*1.2;ctx.fillText(l,W/2,y);y+=hf*0.15;}
+  y+=th?14:30;
+  photoInto(M,Math.round(y),cw,photoH,th);y+=photoH;
+  if(cl.length){y+=th?10:24;ctx.font='400 '+cf+'px AmiriJ';ctx.textAlign='center';for(const l of cl){y+=cf*1.35;ctx.fillText(l,W/2,y);y+=cf*0.15;}}
+  const fy=cv.height-(th?26:70);
+  ctx.lineWidth=th?1:2;ctx.beginPath();ctx.moveTo(M,fy-(th?24:44));ctx.lineTo(W-M,fy-(th?24:44));ctx.stroke();
+  ctx.font='700 '+(th?16:26)+'px CairoJ';ctx.textAlign='center';
+  ctx.fillText(th?'ذكرى سنة البكالوريا 2027 · berrah.app':'@berrah_phys_34 · berrah.app · الأستاذ براح عبد الرشيد',W/2,fy);
+}
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{img=i;draw();};i.src=r.result;};r.readAsDataURL(f);};
+['h','c','num'].forEach(id=>$(id).addEventListener('input',draw));
+$('mA4').onclick=()=>{mode='a4';$('mA4').classList.add('on');$('mTh').classList.remove('on');document.body.classList.remove('thermal');draw();};
+$('mTh').onclick=()=>{mode='th';$('mTh').classList.add('on');$('mA4').classList.remove('on');document.body.classList.add('thermal');draw();};
+$('print').onclick=()=>{draw();$('printimg').src=cv.toDataURL('image/png');setTimeout(()=>window.print(),300);};
+$('save').onclick=()=>{draw();const a=document.createElement('a');a.download='jarida-berrah-'+($('num').value||1)+'.png';a.href=cv.toDataURL('image/png');a.click();};
+$('next').onclick=()=>{const n=(parseInt($('num').value,10)||1)+1;$('num').value=n;setNum(n);img=null;$('photo').value='';$('c').value='';draw();};
+$('num').addEventListener('change',()=>setNum(parseInt($('num').value,10)||1));
+document.fonts.load('700 40px AmiriJ').then(()=>document.fonts.load('700 20px CairoJ')).then(draw,draw);
+draw();
+</script>
+</body>
+</html>
