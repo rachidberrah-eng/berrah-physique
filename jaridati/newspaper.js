@@ -92,7 +92,7 @@
   }
 
   function fontsReady() {
-    const list = ['700 80px AmiriJ', '400 40px AmiriJ', '700 40px CairoJ'];
+    const list = ['700 80px AmiriJ', '400 40px AmiriJ', '700 40px CairoJ', '900 40px CairoJ'];
     return Promise.all(list.map(function (f) { return document.fonts.load(f, 'جريدة براح Berrah'); })).then(function () { return document.fonts.ready; });
   }
 
@@ -182,118 +182,114 @@
   /* ---------- NewspaperRenderer ---------- */
   function NewspaperRenderer() {}
   NewspaperRenderer.prototype.render = function (opts) {
-    const W = 2480, H = 3508, s = 1, M = 150;
+    const W = 2480, H = 3508, M = 120;
+    const RED = '#C8102E', NAVY = '#0D1B2A', GOLD = '#E8B54A', TXT = '#16181d', GREY = '#5a6270';
     const cv = opts.canvas || document.createElement('canvas'); cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d'); const T = NewspaperTemplate; const sel = opts.variant || 0;
-    const art = opts.art;
-    paper(ctx, W, H, 11 + sel);
-    ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.direction = 'rtl'; ctx.textBaseline = 'alphabetic';
+    const ctx = cv.getContext('2d'); const T = NewspaperTemplate; const sel = opts.variant || 0, art = opts.art || {};
+    const name = (opts.name || '').trim(), d = opts.date || new Date();
+    // ورق الجرائد: أبيض مائل قليلا + حبيبات خفيفة
+    ctx.fillStyle = '#f8f6f1'; ctx.fillRect(0, 0, W, H);
+    (function grain() { const nw = 620, nh = 877, n = document.createElement('canvas'); n.width = nw; n.height = nh; const g = n.getContext('2d'), id = g.createImageData(nw, nh), p = id.data;
+      for (let i = 0; i < nw * nh; i++) { const v = Math.random() < 0.5 ? 0 : 255; p[4 * i] = p[4 * i + 1] = p[4 * i + 2] = v; p[4 * i + 3] = Math.random() * 14; }
+      g.putImageData(id, 0, 0); ctx.drawImage(n, 0, 0, W, H); })();
+    ctx.direction = 'rtl'; ctx.textBaseline = 'alphabetic';
+    const F = function (w, s, f) { return w + ' ' + s + 'px ' + (f || 'CairoJ'); };
+    function txt(t, x, y, font, color, align) { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'right'; ctx.fillText(t, x, y); }
+    function box(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+    function paraC(t, xR, y, w, size, lh, color, maxY, font) { ctx.fillStyle = color; ctx.font = font || F('400', size, 'AmiriJ'); const L = wrap(ctx, t, w);
+      for (let i = 0; i < L.length; i++) { if (maxY && y + size * lh > maxY) break; y += size * lh; const cut = maxY && i < L.length - 1 && y + size * lh > maxY; if (cut) { ctx.textAlign = 'right'; ctx.fillText(L[i].replace(/[،,.؛]?$/, '') + '…', xR, y); break; } if (i < L.length - 1) justifyLine(ctx, L[i], xR, y, w); else { ctx.textAlign = 'right'; ctx.fillText(L[i], xR, y); } } return y; }
+    function icon(k, cx, cy, r) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fill(); const im = art[k]; if (!im) return; const vb = im.width / im.height, s = r * 1.3, w = vb >= 1 ? s : s * vb, h = vb >= 1 ? s / vb : s; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 
-    // شريط علوي
-    let y = 120;
-    ctx.font = '700 40px CairoJ'; ctx.textAlign = 'right'; ctx.fillText(T.subtitle, W - M, y + 20);
-    ctx.textAlign = 'left'; ctx.fillText('العدد التذكاري', M, y + 20);
-    y += 50; rule(ctx, M, W - M, y, 3);
+    // 1) شريط العناوين العلوية
+    const teas = [[RED, '#ffffff', '#ffd9de', 'ملف خاص', 'كيف تحضّر للبكالوريا بثقة؟', 'books'], [NAVY, '#ffffff', GOLD, 'علوم', 'الفيزياء لغة الكون', 'atom'], [GOLD, NAVY, '#7a4f06', 'حكمة العدد', 'العلماء يتكلّمون إليك', 'telescope']];
+    const tw = (W - 2 * M - 60) / 3, ty = 80, th = 250;
+    teas.forEach(function (t, i) { const xR = W - M - i * (tw + 30); box(xR - tw, ty, tw, th, t[0]);
+      icon(t[5], xR - tw + 135, ty + th / 2, 100);
+      txt(t[3], xR - 35, ty + 75, F('700', 40), t[2]);
+      ctx.font = F('900', 56); const L = wrap(ctx, t[4], tw - 300); L.slice(0, 2).forEach(function (l, j) { txt(l, xR - 35, ty + 150 + j * 70, F('900', 56), t[1]); }); });
 
-    // الأذنان + اسم الجريدة
-    y += 30;
-    const earW = 330, earH = 230;
-    ctx.lineWidth = 4; ctx.strokeRect(W - M - earW, y + 20, earW, earH); ctx.lineWidth = 1.5; ctx.strokeRect(W - M - earW + 12, y + 32, earW - 24, earH - 24);
-    ctx.strokeRect(M, y + 20, earW, earH); ctx.lineWidth = 4; ctx.strokeRect(M, y + 20, earW, earH);
-    ctx.lineWidth = 1.5; ctx.strokeRect(M + 12, y + 32, earW - 24, earH - 24);
-    ctx.textAlign = 'center'; ctx.font = '700 58px AmiriJ'; ctx.fillText(T.edition, W - M - earW / 2, y + 125);
-    ctx.font = '700 34px CairoJ'; ctx.fillText('★ ★ ★', W - M - earW / 2, y + 195);
-    ctx.save(); ctx.direction = 'ltr'; ctx.font = '700 40px CairoJ'; ctx.fillText('BERRAH', M + earW / 2, y + 115); ctx.fillText('SCHOOL', M + earW / 2, y + 165);
-    ctx.font = '700 26px CairoJ'; ctx.fillText('berrah.app', M + earW / 2, y + 215); ctx.restore(); ctx.direction = 'rtl';
-    ctx.font = '700 270px AmiriJ'; ctx.textAlign = 'center'; ctx.fillText(T.masthead, W / 2, y + 215);
-    y += 330;
+    // 2) الترويسة
+    const my = 380, mh = 330, bw = 1080;
+    box(W - M - bw, my, bw, mh, RED);
+    txt('جريدة', W - M - bw + 50, my + 95, F('900', 72), '#ffffff', 'left');
+    txt('براح', W - M - 60, my + 250, F('900', 250), '#ffffff');
+    box(W - M - bw, my + mh - 18, bw, 18, NAVY);
+    const lx = W - M - bw - 60;
+    txt('يومية تعليمية · إصدار تذكاري خاص', lx, my + 70, F('900', 54), NAVY);
+    txt(DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ' م', lx, my + 150, F('700', 46), TXT);
+    let hij = ''; try { hij = new Intl.DateTimeFormat('ar-DZ-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) {}
+    if (hij) txt(hij, lx, my + 215, F('700', 40), GREY);
+    txt('العدد التذكاري · الثمن: 20 دج', lx, my + 285, F('700', 40), TXT);
+    ctx.save(); ctx.translate(M + 170, my + 165); ctx.rotate(-0.12); ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.strokeRect(-150, -70, 300, 140); ctx.lineWidth = 3; ctx.strokeRect(-136, -56, 272, 112);
+    ctx.textAlign = 'center'; ctx.fillStyle = RED; ctx.font = F('900', 52); ctx.fillText('طبعة خاصة', 0, 20); ctx.restore();
 
-    // خط التاريخ
-    dbl(ctx, M, W - M, y, 1);
-    y += 24;
-    ctx.font = '700 40px CairoJ'; ctx.textAlign = 'right'; ctx.fillText(dateStr(opts.date || new Date()), W - M, y + 50);
-    ctx.textAlign = 'center'; ctx.fillText('ذكرى سنة الدراسة · BERRAH SCHOOL', W / 2, y + 50);
-    ctx.textAlign = 'left'; ctx.fillText('الثمن: ابتسامة', M, y + 50);
-    y += 78; rule(ctx, M, W - M, y, 2.5); rule(ctx, M, W - M, y + 10, 7);
-    y += 40;
+    // 3) شريط الأقسام
+    const ny = my + mh + 25; box(M, ny, W - 2 * M, 80, NAVY);
+    const secs = ['الصفحة الأولى', 'تعليم', 'علوم', 'بكالوريا', 'مجتمع', 'تكنولوجيا', 'ثقافة'];
+    const sw = (W - 2 * M) / secs.length;
+    secs.forEach(function (s, i) { const cx = W - M - sw * i - sw / 2; txt(s, cx, ny + 55, F('700', 38), i === 0 ? GOLD : '#ffffff', 'center'); if (i) { box(W - M - sw * i - 1, ny + 18, 2, 44, 'rgba(232,181,74,0.6)'); } });
 
-    // العنوان الرئيسي
+    // 4) العنوان الرئيسي
+    let y = ny + 120;
+    ctx.font = F('900', 46); const kw = ctx.measureText('ملف خاص').width + 60;
+    box(W - M - kw, y, kw, 76, RED); txt('ملف خاص', W - M - 30, y + 55, F('900', 46), '#ffffff');
     const hl = T.headlines[sel % T.headlines.length];
-    ctx.textAlign = 'center'; ctx.font = '700 180px AmiriJ'; ctx.fillText(hl[0], W / 2, y + 175);
-    ctx.font = '700 140px AmiriJ'; ctx.fillText(hl[1], W / 2, y + 385);
-    y += 450;
-    const name = (opts.name || '').trim();
-    ctx.font = '400 54px AmiriJ';
-    ctx.fillText(name ? '«' + name + '» في صورة تذكارية من أيام الدراسة' : 'صورة تذكارية من أيام الدراسة في BERRAH SCHOOL', W / 2, y + 40);
-    y += 80; rule(ctx, M + 400, W - M - 400, y, 2.5);
-    y += 40;
+    txt('عدد تذكاري خاص بطلبة BERRAH SCHOOL', W - M - kw - 30, y + 58, F('700', 46), GREY);
+    y += 76;
+    [hl[0], hl[1]].forEach(function (l, j) { ctx.font = F('900', 170); let fs = 170; while (ctx.measureText(l).width > W - 2 * M && fs > 100) { fs -= 10; ctx.font = F('900', fs); } y += 200; txt(l, W - M, y, F('900', fs), j ? RED : TXT); });
+    y += 30; box(W - M - 300, y, 300, 10, RED); y += 20;
+    y = paraC(name ? '«' + name + '» على الصفحة الأولى في عدد تذكاري خاص من أيام الدراسة في BERRAH SCHOOL.' : 'عدد تذكاري خاص من أيام الدراسة في BERRAH SCHOOL، يحتفي بطالب العلم وبالمثابرة على طريق النجاح.', W - M, y, W - 2 * M, 54, 1.5, GREY);
+    y += 50;
 
-    // الأعمدة + الصورة
-    const top = y, gut = 50, colW = 520, photoW = W - 2 * M - 2 * colW - 4 * gut, photoX = M + colW + 2 * gut, photoH = Math.round(photoW * 1.12);
-    const photo = newsPhoto(opts.photo, opts.crop, photoW, photoH, 12);
-    ctx.lineWidth = 8; ctx.strokeRect(photoX - 22, top - 22, photoW + 44, photoH + 44);
-    ctx.lineWidth = 2.5; ctx.strokeRect(photoX - 10, top - 10, photoW + 20, photoH + 20);
-    ctx.drawImage(photo, photoX, top);
-    ctx.font = '400 40px AmiriJ'; ctx.textAlign = 'center';
-    ctx.fillText(name ? name + ' — صورة تذكارية' : 'صورة تذكارية — BERRAH SCHOOL', photoX + photoW / 2, top + photoH + 85);
-    const bottomCols = top + photoH + 110;
-    vrule(ctx, photoX - gut - 2, top, bottomCols, 2);
-    vrule(ctx, photoX + photoW + gut + 2, top, bottomCols, 2);
+    // 5) الصورة + العمود الجانبي
+    const pw = 1300, ph = 1240, px = W - M - pw, top = y;
+    const ph0 = document.createElement('canvas'); ph0.width = pw; ph0.height = ph; const pg = ph0.getContext('2d');
+    pg.fillStyle = '#ccd'; pg.fillRect(0, 0, pw, ph);
+    if (opts.photo) { const src = opts.photo, cr = opts.crop, base = Math.max(pw / src.width, ph / src.height) * (cr ? cr.scale : 1), dw = src.width * base, dh = src.height * base;
+      pg.drawImage(src, (pw - dw) / 2 + (cr ? cr.x * pw : 0), (ph - dh) / 2 + (cr ? cr.y * ph : 0), dw, dh); }
+    const pid = pg.getImageData(0, 0, pw, ph), pp = pid.data;
+    for (let i = 0; i < pw * ph; i++) { for (let c = 0; c < 3; c++) { let v = pp[4 * i + c]; v = (v - 128) * 1.06 + 128 + (Math.random() - 0.5) * 10; pp[4 * i + c] = v < 0 ? 0 : v > 255 ? 255 : v; } }
+    pg.putImageData(pid, 0, 0);
+    ctx.drawImage(ph0, px, top);
+    if (name) { ctx.font = F('900', 52); const nw = ctx.measureText(name).width + 70; box(px + pw - nw - 30, top + ph - 120, nw, 86, RED); txt(name, px + pw - 65, top + ph - 58, F('900', 52), '#ffffff'); }
+    box(px, top + ph, pw, 90, NAVY);
+    txt(name ? name + ' — صورة تذكارية من أيام الدراسة' : 'صورة تذكارية من أيام الدراسة — BERRAH SCHOOL', W - M - 30, top + ph + 60, F('700', 40), '#ffffff');
+    const colR = px - 50, colW = colR - M, colBottom = top + ph + 90;
+    box(M, top, colW, 90, RED); txt('أخبار قصيرة', colR - 30, top + 63, F('900', 52), '#ffffff');
+    const briefs = [['المراجعة المنتظمة', 'ساعة كل يوم أنفع من سهرة طويلة قبل الامتحان.'], ['النوم والتركيز', 'النوم الكافي يقوّي الذاكرة ويرفع التركيز في القسم.'], ['تمرين اليوم', 'حلّ تمرينا واحدا كل يوم، ثم صحّحه بنفسك.'], ['اسأل دائما', 'السؤال نصف العلم؛ لا تتردّد في طرح ما لم تفهمه.']];
+    let sy = top + 110;
+    briefs.forEach(function (b, i) { box(colR - 22, sy + 22, 22, 22, RED); txt(b[0], colR - 45, sy + 46, F('900', 46), TXT);
+      sy = paraC(b[1], colR - 45, sy + 50, colW - 45, 42, 1.5, GREY); sy += 26; if (i < briefs.length - 1) { box(M, sy, colW, 2, '#d6d2c8'); sy += 20; } });
+    const q = T.quotes[sel % T.quotes.length], qy = Math.max(sy + 20, colBottom - 430);
+    box(M, qy, colW, colBottom - qy, NAVY);
+    txt('حكمة العدد', colR - 40, qy + 70, F('900', 44), GOLD);
+    let qe = paraC('«' + q[0] + '»', colR - 40, qy + 90, colW - 80, 52, 1.5, '#ffffff', colBottom - 80, F('700', 52, 'AmiriJ'));
+    txt('— ' + q[1], colR - 40, Math.min(qe + 70, colBottom - 30), F('700', 38), GOLD);
 
-    const A = T.articles, order = [sel % A.length, (sel + 1) % A.length, (sel + 2) % A.length, (sel + 3) % A.length];
-    function article(a, xR, yy, maxY) {
-      ctx.font = '700 66px AmiriJ'; ctx.textAlign = 'right';
-      const tl = wrap(ctx, a.t, colW); for (const l of tl) { yy += 76; ctx.fillText(l, xR, yy); }
-      yy += 18; rule(ctx, xR - colW, xR, yy, 2.5); yy += 6;
-      return para(ctx, a.b, xR, yy, colW, 44, 1.6, maxY);
-    }
-    const rX = W - M, lX = M + colW;
-    let ry = article(A[order[0]], rX, top - 30, bottomCols);
-    ry += 40; rule(ctx, rX - colW + 80, rX - 80, ry, 1.5); ry += 10;
-    article(A[order[1]], rX, ry, bottomCols);
-    let ly = article(A[order[2]], lX, top - 30, bottomCols);
-    ly += 40; rule(ctx, lX - colW + 80, lX - 80, ly, 1.5); ly += 10;
-    // صندوق اقتباس في العمود الأيسر
-    const q = T.quotes[sel % T.quotes.length];
-    ly += 30; const qTop = ly;
-    ctx.font = '700 150px AmiriJ'; ctx.textAlign = 'center'; ctx.fillText('»', lX - colW / 2, ly + 120);
-    ly = para(ctx, q[0], lX - 20, ly + 140, colW - 40, 50, 1.55, bottomCols - 80);
-    ctx.font = '700 38px CairoJ'; ctx.textAlign = 'center'; ly += 70; ctx.fillText('— ' + q[1], lX - colW / 2, ly);
-    ctx.lineWidth = 3; ctx.strokeRect(lX - colW, qTop, colW, ly - qTop + 40);
+    // 6) الصف السفلي: مقالان + الطقس في القسم
+    y = colBottom + 60;
+    const footY = H - 170, cw3 = (W - 2 * M - 100) / 3;
+    const A = T.articles, arts = [A[sel % A.length], A[(sel + 2) % A.length]], cols = [[RED, 'تعليم'], [NAVY, 'علوم']];
+    arts.forEach(function (a, i) { const xR = W - M - i * (cw3 + 50); box(xR - cw3, y, cw3, 10, cols[i][0]);
+      txt(cols[i][1], xR, y + 70, F('900', 38), cols[i][0]); txt(a.t, xR, y + 145, F('900', 58), TXT);
+      paraC(a.b, xR, y + 160, cw3, 40, 1.55, '#2b2f36', footY - 30);
+      if (i === 0) box(xR - cw3 - 26, y + 30, 2, footY - y - 70, '#d6d2c8'); });
+    const wx = M, wy = y, ww = cw3, wh = footY - y - 40;
+    box(wx, wy, ww, wh, '#fff3d6'); box(wx, wy, ww, 10, GOLD);
+    txt('الطقس في القسم', wx + ww - 40, wy + 80, F('900', 50), NAVY);
+    const scx = wx + 170, scy = wy + 250; ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(scx, scy, 70, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 12; ctx.lineCap = 'round'; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(scx + Math.cos(a) * 95, scy + Math.sin(a) * 95); ctx.lineTo(scx + Math.cos(a) * 125, scy + Math.sin(a) * 125); ctx.stroke(); }
+    txt('100°', wx + ww - 40, wy + 290, F('900', 120), RED);
+    txt('درجة الحماس', wx + ww - 40, wy + 350, F('700', 38), NAVY);
+    paraC('سماء صافية بالمعرفة، ورياح خفيفة من التمارين، واحتمال نجاح مرتفع جدا.', wx + ww - 40, wy + 400, ww - 80, 40, 1.55, '#2b2f36', wy + wh - 20);
 
-    // شريط الرسوم المنقوشة
-    y = bottomCols + 30; dbl(ctx, M, W - M, y, 1); y += 40;
-    const bandH = 250, keys = ['books', 'globe', 'flask', 'atom', 'telescope', 'pendulum'];
-    const slot = (W - 2 * M) / keys.length;
-    keys.forEach(function (k, i) {
-      const im = art && art[k]; if (!im) return;
-      const vb = im.width / im.height, hh = bandH - 40, ww = Math.min(slot - 40, hh * vb);
-      const cx = W - M - slot * i - slot / 2;
-      ctx.drawImage(im, cx - ww / 2, y + 10, ww, ww / vb);
-    });
-    ctx.save(); ctx.direction = 'ltr'; ctx.font = 'italic 400 44px AmiriJ'; ctx.globalAlpha = 0.85; ctx.textAlign = 'center';
-    T.equations.forEach(function (e, i) { ctx.fillText(e, M + (W - 2 * M) * (i + 0.5) / T.equations.length, y + bandH + 20); });
-    ctx.restore(); ctx.direction = 'rtl';
-    y += bandH + 55; rule(ctx, M, W - M, y, 2.5);
-
-    // صف سفلي: مقال + اقتباسان
-    y += 30;
-    const bW = (W - 2 * M - 2 * gut) / 3, bot = H - 250;
-    const a4 = A[order[3]];
-    ctx.font = '700 60px AmiriJ'; ctx.textAlign = 'right'; ctx.fillText(a4.t, W - M, y + 70);
-    rule(ctx, W - M - bW, W - M, y + 92, 2.5);
-    para(ctx, a4.b, W - M, y + 100, bW, 38, 1.55, bot);
-    [T.quotes[(sel + 1) % T.quotes.length], T.quotes[(sel + 2) % T.quotes.length]].forEach(function (qq, i) {
-      const xR = W - M - (bW + gut) * (i + 1);
-      vrule(ctx, xR + gut / 2, y + 10, bot, 2);
-      ctx.font = '700 46px CairoJ'; ctx.textAlign = 'center'; ctx.fillText(i ? 'من أقوال العلماء' : 'حكمة العدد', xR - bW / 2, y + 66);
-      const yy = para(ctx, '«' + qq[0] + '»', xR - 30, y + 110, bW - 60, 46, 1.55, bot - 60);
-      ctx.font = '700 38px CairoJ'; ctx.textAlign = 'center'; ctx.fillText('— ' + qq[1], xR - bW / 2, Math.min(yy + 70, bot - 10));
-    });
-
-    // التذييل
-    dbl(ctx, M, W - M, H - 220, 1);
-    ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = 'center'; ctx.font = '700 58px CairoJ'; ctx.fillText(T.footer, W / 2, H - 120); ctx.restore();
+    // 7) التذييل
+    box(0, footY, W, H - footY, NAVY);
+    ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = F('900', 60); ctx.fillText(T.footer, W / 2, footY + 105); ctx.restore();
+    box(M, footY + 30, 330, 110, '#ffffff'); let bx = M + 20; let s2 = 9 + sel;
+    while (bx < M + 310) { s2 = (s2 * 9301 + 49297) % 233280; const bw2 = 3 + (s2 % 4) * 3; box(bx, footY + 42, bw2, 70, '#000'); bx += bw2 + 4 + (s2 % 3) * 3; }
+    ctx.save(); ctx.direction = 'ltr'; ctx.font = F('700', 20); ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.fillText('BERRAH · 2027', M + 165, footY + 132); ctx.restore();
+    txt('ص 1', W - M, footY + 105, F('900', 52), GOLD);
     return cv;
   };
 
