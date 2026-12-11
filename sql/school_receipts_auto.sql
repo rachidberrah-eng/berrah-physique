@@ -25,42 +25,35 @@ begin
 end $$;
 
 drop function if exists public.submit_school_receipt(text,text,int,text);
-create or replace function public.submit_school_receipt(p_receipt_no text, p_group text, p_amount int, p_receipt_url text, p_rounds int default 1)
+drop function if exists public.submit_school_receipt(text,text,int,text,int);
+-- The student types the round number written on the receipt: that round (and the following
+-- ones if he paid several) of his group opens at once. An ended round is refused.
+create or replace function public.submit_school_receipt(p_receipt_no text, p_group text, p_amount int, p_receipt_url text, p_round_no int, p_rounds int default 1)
 returns json language plpgsql security definer set search_path = public as $$
-declare u record; rid uuid; n int; today date; cov date; cur uuid; cur_r record; ids uuid[]; i int; last_end date; exp timestamptz;
+declare u record; rid uuid; n int; today date; cur uuid; r record; ids uuid[]; i int; last_end date; exp timestamptz;
 begin
   if auth.uid() is null then return json_build_object('ok',false,'error','not_logged_in'); end if;
   select * into u from public.users where auth_user_id::text = auth.uid()::text limit 1;
   if not found then return json_build_object('ok',false,'error','no_profile'); end if;
   if coalesce(trim(p_receipt_no),'') = '' then return json_build_object('ok',false,'error','no_receipt_no'); end if;
+  if p_round_no is null or p_round_no < 1 then return json_build_object('ok',false,'error','no_round_no'); end if;
   if exists(select 1 from public.school_receipts where receipt_no = trim(p_receipt_no) and status <> 'rejected') then
     return json_build_object('ok',false,'error','duplicate');
   end if;
   n := least(greatest(coalesce(p_rounds,1),1),6);
   today := (now() at time zone 'Africa/Algiers')::date;
-  -- last day already covered by an active subscription (a new receipt pays the following round)
-  if coalesce(u.has_active_subscription,false) and u.subscription_expires_at > now() then
-    cov := (u.subscription_expires_at at time zone 'Africa/Algiers')::date - 1;
-  end if;
 
-  select id into cur from public.school_rounds
-   where group_name = p_group and ends_on >= today and (cov is null or ends_on > cov)
-   order by starts_on limit 1;
+  select id into cur from public.school_rounds where group_name = p_group and round_no = p_round_no order by starts_on limit 1;
   if cur is null then
-    select id into cur from public.school_rounds where group_name = p_group order by starts_on desc limit 1;
-    if cur is null then
-      -- group has no rounds yet: keep it for the teacher
-      insert into public.school_receipts(auth_uid, phone, student_name, receipt_no, group_name, amount, receipt_url)
-      values (auth.uid(), u.phone, trim(coalesce(u.name,'')||' '||coalesce(u.lastname,'')), trim(p_receipt_no), p_group, p_amount, p_receipt_url)
-      returning id into rid;
-      return json_build_object('ok',true,'id',rid,'auto',false);
-    end if;
-    for i in 1..60 loop
-      select * into cur_r from public.school_rounds where id = cur;
-      exit when cur_r.ends_on >= today and (cov is null or cur_r.ends_on > cov);
-      cur := public.bs_next_round(cur);
-    end loop;
+    -- a future round not created yet: build the consecutive rounds up to it (at most 6 ahead)
+    select * into r from public.school_rounds where group_name = p_group and round_no is not null order by round_no desc limit 1;
+    if not found then return json_build_object('ok',false,'error','no_rounds_for_group'); end if;
+    if p_round_no < r.round_no or p_round_no > r.round_no + 6 then return json_build_object('ok',false,'error','round_not_found'); end if;
+    cur := r.id;
+    for i in 1..(p_round_no - r.round_no) loop cur := public.bs_next_round(cur); end loop;
   end if;
+  select * into r from public.school_rounds where id = cur;
+  if r.ends_on < today then return json_build_object('ok',false,'error','round_ended','ends_on',r.ends_on); end if;
 
   ids := array[cur];
   for i in 2..n loop
@@ -76,11 +69,11 @@ begin
   insert into public.school_receipts(auth_uid, phone, student_name, receipt_no, group_name, amount, receipt_url,
          status, round_id, round_ids, expires_at, admin_note, reviewed_at)
   values (auth.uid(), u.phone, trim(coalesce(u.name,'')||' '||coalesce(u.lastname,'')), trim(p_receipt_no), p_group, p_amount, p_receipt_url,
-         'approved', ids[1], ids, exp, 'تأكيد آلي', now())
+         'approved', ids[1], ids, exp, 'تأكيد آلي — الجولة ' || p_round_no, now())
   returning id into rid;
-  return json_build_object('ok',true,'id',rid,'auto',true,'expires_at',exp,'rounds',n);
+  return json_build_object('ok',true,'id',rid,'auto',true,'expires_at',exp,'rounds',n,'round_no',p_round_no);
 end $$;
-grant execute on function public.submit_school_receipt(text,text,int,text,int) to authenticated;
+grant execute on function public.submit_school_receipt(text,text,int,text,int,int) to authenticated;
 grant execute on function public.bs_next_round(uuid) to authenticated;
 
 -- Teacher cancels a receipt that was confirmed automatically (fake / wrong photo)

@@ -1190,8 +1190,9 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
     <input type="text" id="sr-no" placeholder="رقم الوصل (مثال: 21389)" class="form-input" dir="ltr">
     <select id="sr-group" class="form-input"><option value="">اختر فوجك</option></select>
     <input type="number" id="sr-amount" placeholder="المبلغ (دج)" class="form-input">
+    <input type="number" id="sr-round-no" min="1" placeholder="رقم الجولة المكتوب في الوصل" class="form-input">
     <select id="sr-rounds" class="form-input"><option value="1">جولة واحدة (8 حصص)</option><option value="2">جولتان مدفوعتان مسبقاً</option><option value="3">3 جولات</option><option value="4">4 جولات</option></select>
-    <input type="file" id="sr-photo" accept="image/*" capture="environment" class="form-input sm:col-span-2">
+    <input type="file" id="sr-photo" accept="image/*" capture="environment" class="form-input">
   </div>
   <button onclick="submitSchoolReceipt()" id="sr-btn" class="btn btn-primary btn-block mt-3">📸 أرسل صورة الوصل</button>
   <div id="sr-result" class="mt-2"></div>
@@ -6896,6 +6897,8 @@ async function submitSchoolReceipt() {
   const res = document.getElementById('sr-result'), btn = document.getElementById('sr-btn');
   if (!no) return showToast('أدخل رقم الوصل', 'error');
   if (!grp) return showToast('اختر فوجك', 'error');
+  const rno = parseInt((document.getElementById('sr-round-no') || {}).value);
+  if (!rno) return showToast('أدخل رقم الجولة المكتوب في الوصل', 'error');
   if (!file) return showToast('صوّر الوصل أولاً', 'error');
   btn.disabled = true; res.innerHTML = '<div class="text-center text-gold-500 text-sm py-2">جارِ الرفع...</div>';
   try {
@@ -6904,17 +6907,18 @@ async function submitSchoolReceipt() {
     const { error: upErr } = await supabaseClient.storage.from('receipts').upload(path, file);
     if (upErr) throw upErr;
     const nr = parseInt((document.getElementById('sr-rounds') || {}).value) || 1;
-    const { data, error } = await supabaseClient.rpc('submit_school_receipt', { p_receipt_no: no, p_group: grp, p_amount: amount, p_receipt_url: path, p_rounds: nr });
+    const { data, error } = await supabaseClient.rpc('submit_school_receipt', { p_receipt_no: no, p_group: grp, p_amount: amount, p_receipt_url: path, p_round_no: rno, p_rounds: nr });
     if (error) throw error;
-    if (!data || data.ok !== true) throw new Error(data && data.error === 'duplicate' ? 'هذا الوصل أُرسل من قبل' : ((data && data.error) || 'فشل الإرسال'));
+    const errMap = { duplicate: 'هذا الوصل أُرسل من قبل', round_ended: 'هذه الجولة انتهت، الوصل لا يفتح الاشتراك', round_not_found: 'رقم الجولة غير موجود لفوجك، تحقق من الرقم المكتوب في الوصل', no_rounds_for_group: 'لا توجد جولات مسجلة لفوجك، اتصل بالأستاذ', no_round_no: 'أدخل رقم الجولة' };
+    if (!data || data.ok !== true) throw new Error((data && errMap[data.error]) || (data && data.error) || 'فشل الإرسال');
     if (data.auto) {
       currentUser.hasActiveSubscription = true;
       if (!currentUser.subscriptionExpiresAt || new Date(data.expires_at) > new Date(currentUser.subscriptionExpiresAt)) currentUser.subscriptionExpiresAt = data.expires_at;
       if (typeof updateHeaderUI === 'function') updateHeaderUI();
-      res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ فُتح اشتراكك حتى ' + new Date(new Date(data.expires_at) - 1).toLocaleDateString('ar-DZ') + ' — كل محتوى المنصة متاح لك الآن</div>';
+      res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ الجولة ' + data.round_no + ': فُتح اشتراكك حتى ' + new Date(new Date(data.expires_at) - 1).toLocaleDateString('ar-DZ') + ' — كل محتوى المنصة متاح لك الآن</div>';
       showToast('🎉 فُتح اشتراكك', 'success');
     } else res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ تم الإرسال، بانتظار تأكيد الأستاذ (لا توجد جولات مسجلة لفوجك بعد)</div>';
-    document.getElementById('sr-no').value = ''; document.getElementById('sr-photo').value = '';
+    document.getElementById('sr-no').value = ''; document.getElementById('sr-photo').value = ''; document.getElementById('sr-round-no').value = '';
     loadMySchoolReceipts();
   } catch (e) {
     res.innerHTML = '<div class="p-3 rounded-xl bg-red-500/10 text-red-400 text-sm text-center">فشل الإرسال: ' + escHtml(e.message || 'خطأ') + '</div>';
@@ -6966,7 +6970,7 @@ async function loadAdminSchoolReceipts() {
       ${r.status === 'pending' ? `<div class="mt-3 space-y-2"><div class="text-xs text-gray-400">الجولات المدفوعة بهذا الوصل (يمكن اختيار عدة جولات مسبقة):</div><div class="p-2 rounded-lg bg-white/5">${opts || '<div class="text-xs text-red-400">أضف جولات هذا الفوج أولاً</div>'}</div><div class="flex items-center gap-2 text-sm text-gray-300"><span>➕ جولات قادمة مدفوعة مسبقا:</span><input type="number" min="0" max="12" value="0" id="rx-${r.id}" class="form-input" style="width:80px"><span class="text-xs text-gray-500">(تُنشأ تلقائيا متتالية)</span></div>
         <div class="flex gap-2"><button onclick="reviewSchoolReceipt('${r.id}','approve')" class="btn btn-success btn-sm flex-1">✅ قبول وفتح الاشتراك</button>
         <button onclick="reviewSchoolReceipt('${r.id}','reject')" class="btn btn-ghost btn-sm flex-1 text-red-400">❌ رفض</button></div></div>` : ''}
-      ${r.status === 'approved' ? `<div class="mt-3 flex items-center gap-2 flex-wrap">${r.admin_note === 'تأكيد آلي' ? '<span class="badge badge-gold">🤖 تأكيد آلي</span>' : ''}<button onclick="revokeSchoolReceipt('${r.id}')" class="btn btn-ghost btn-sm text-red-400">🚫 إلغاء الوصل وغلق الاشتراك</button></div>` : ''}
+      ${r.status === 'approved' ? `<div class="mt-3 flex items-center gap-2 flex-wrap">${(r.admin_note || '').startsWith('تأكيد آلي') ? '<span class="badge badge-gold">🤖 ' + escHtml(r.admin_note) + '</span>' : ''}<button onclick="revokeSchoolReceipt('${r.id}')" class="btn btn-ghost btn-sm text-red-400">🚫 إلغاء الوصل وغلق الاشتراك</button></div>` : ''}
     </div>`;
   }));
   el.innerHTML = rows.join('');
