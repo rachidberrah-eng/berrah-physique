@@ -1184,13 +1184,14 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 <div id="dash-wallet" class="hidden"><div class="grid lg:grid-cols-2 gap-6">
 <div class="card p-6 lg:col-span-2" style="border:1px solid rgba(232,181,74,.45)">
   <h2 class="text-xl font-black text-white mb-1">🧾 وصل Berrah School = اشتراك في المنصة</h2>
-  <p class="text-sm text-gray-400 mb-4">دفعت في المدرسة؟ صوّر الوصل وأرسله. بعد تأكيد الأستاذ يُفتح لك كل محتوى المنصة إلى نهاية جولتك (8 حصص).</p>
+  <p class="text-sm text-gray-400 mb-4">دفعت في المدرسة؟ صوّر الوصل وأرسله، فيُفتح لك كل محتوى المنصة فوراً إلى نهاية جولتك (8 حصص). كل وصل يُراجَع بعد ذلك، والوصل غير الصحيح يُلغى.</p>
   <div id="sub-status-line" class="mb-3 text-sm"></div>
   <div class="grid sm:grid-cols-2 gap-3">
     <input type="text" id="sr-no" placeholder="رقم الوصل (مثال: 21389)" class="form-input" dir="ltr">
     <select id="sr-group" class="form-input"><option value="">اختر فوجك</option></select>
     <input type="number" id="sr-amount" placeholder="المبلغ (دج)" class="form-input">
-    <input type="file" id="sr-photo" accept="image/*" capture="environment" class="form-input">
+    <select id="sr-rounds" class="form-input"><option value="1">جولة واحدة (8 حصص)</option><option value="2">جولتان مدفوعتان مسبقاً</option><option value="3">3 جولات</option><option value="4">4 جولات</option></select>
+    <input type="file" id="sr-photo" accept="image/*" capture="environment" class="form-input sm:col-span-2">
   </div>
   <button onclick="submitSchoolReceipt()" id="sr-btn" class="btn btn-primary btn-block mt-3">📸 أرسل صورة الوصل</button>
   <div id="sr-result" class="mt-2"></div>
@@ -6902,10 +6903,17 @@ async function submitSchoolReceipt() {
     const path = `${currentUser.phone}/school-${no.replace(/[^0-9A-Za-z]/g,'')}-${Date.now()}.${ext}`;
     const { error: upErr } = await supabaseClient.storage.from('receipts').upload(path, file);
     if (upErr) throw upErr;
-    const { data, error } = await supabaseClient.rpc('submit_school_receipt', { p_receipt_no: no, p_group: grp, p_amount: amount, p_receipt_url: path });
+    const nr = parseInt((document.getElementById('sr-rounds') || {}).value) || 1;
+    const { data, error } = await supabaseClient.rpc('submit_school_receipt', { p_receipt_no: no, p_group: grp, p_amount: amount, p_receipt_url: path, p_rounds: nr });
     if (error) throw error;
     if (!data || data.ok !== true) throw new Error(data && data.error === 'duplicate' ? 'هذا الوصل أُرسل من قبل' : ((data && data.error) || 'فشل الإرسال'));
-    res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ تم الإرسال، بانتظار تأكيد الأستاذ</div>';
+    if (data.auto) {
+      currentUser.hasActiveSubscription = true;
+      if (!currentUser.subscriptionExpiresAt || new Date(data.expires_at) > new Date(currentUser.subscriptionExpiresAt)) currentUser.subscriptionExpiresAt = data.expires_at;
+      if (typeof updateHeaderUI === 'function') updateHeaderUI();
+      res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ فُتح اشتراكك حتى ' + new Date(new Date(data.expires_at) - 1).toLocaleDateString('ar-DZ') + ' — كل محتوى المنصة متاح لك الآن</div>';
+      showToast('🎉 فُتح اشتراكك', 'success');
+    } else res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ تم الإرسال، بانتظار تأكيد الأستاذ (لا توجد جولات مسجلة لفوجك بعد)</div>';
     document.getElementById('sr-no').value = ''; document.getElementById('sr-photo').value = '';
     loadMySchoolReceipts();
   } catch (e) {
@@ -6958,6 +6966,7 @@ async function loadAdminSchoolReceipts() {
       ${r.status === 'pending' ? `<div class="mt-3 space-y-2"><div class="text-xs text-gray-400">الجولات المدفوعة بهذا الوصل (يمكن اختيار عدة جولات مسبقة):</div><div class="p-2 rounded-lg bg-white/5">${opts || '<div class="text-xs text-red-400">أضف جولات هذا الفوج أولاً</div>'}</div><div class="flex items-center gap-2 text-sm text-gray-300"><span>➕ جولات قادمة مدفوعة مسبقا:</span><input type="number" min="0" max="12" value="0" id="rx-${r.id}" class="form-input" style="width:80px"><span class="text-xs text-gray-500">(تُنشأ تلقائيا متتالية)</span></div>
         <div class="flex gap-2"><button onclick="reviewSchoolReceipt('${r.id}','approve')" class="btn btn-success btn-sm flex-1">✅ قبول وفتح الاشتراك</button>
         <button onclick="reviewSchoolReceipt('${r.id}','reject')" class="btn btn-ghost btn-sm flex-1 text-red-400">❌ رفض</button></div></div>` : ''}
+      ${r.status === 'approved' ? `<div class="mt-3 flex items-center gap-2 flex-wrap">${r.admin_note === 'تأكيد آلي' ? '<span class="badge badge-gold">🤖 تأكيد آلي</span>' : ''}<button onclick="revokeSchoolReceipt('${r.id}')" class="btn btn-ghost btn-sm text-red-400">🚫 إلغاء الوصل وغلق الاشتراك</button></div>` : ''}
     </div>`;
   }));
   el.innerHTML = rows.join('');
@@ -6969,7 +6978,8 @@ async function ensureNextRounds(selectedIds, extra) {
   const sel = _schoolRounds.filter(x => selectedIds.includes(x.id)).sort((a, b) => a.ends_on.localeCompare(b.ends_on));
   let last = sel[sel.length - 1]; const ids = [];
   for (let k = 0; k < extra; k++) {
-    const start = addDaysStr(last.ends_on, 6), end = addDaysStr(start, 22);
+    let start = addDaysStr(last.ends_on, 1); while (new Date(start + 'T12:00:00').getDay() !== new Date(last.starts_on + 'T12:00:00').getDay()) start = addDaysStr(start, 1);
+    const end = addDaysStr(start, Math.round((new Date(last.ends_on) - new Date(last.starts_on)) / 864e5));
     let nx = _schoolRounds.find(x => x.group_name === last.group_name && x.starts_on === start);
     if (!nx) {
       const { data, error } = await supabaseClient.from('school_rounds').insert({ group_name: last.group_name, round_no: last.round_no ? last.round_no + 1 : null, starts_on: start, ends_on: end }).select().single();
@@ -6997,6 +7007,14 @@ async function reviewSchoolReceipt(id, action) {
   if (error || !data || data.ok !== true) return showToast('فشلت العملية: ' + ((data && data.error) || (error && error.message) || 'خطأ'), 'error');
   showToast(action === 'approve' ? `✅ فُتح الاشتراك لـ ${data.rounds} جولة حتى ${new Date(new Date(data.expires_at) - 1).toLocaleDateString('ar-DZ')}` : '❌ رُفض الوصل', 'success');
   loadAdminSchoolReceipts();
+}
+
+async function revokeSchoolReceipt(id) {
+  if (!confirm('إلغاء هذا الوصل؟ يُغلق اشتراك التلميذ إن لم يكن له وصل آخر.')) return;
+  const note = prompt('سبب الإلغاء (يظهر للتلميذ):') || '';
+  const { data, error } = await supabaseClient.rpc('revoke_school_receipt', { p_id: id, p_note: note });
+  if (error || !data || data.ok !== true) return showToast('فشلت العملية: ' + ((data && data.error) || (error && error.message) || 'خطأ'), 'error');
+  showToast('🚫 أُلغي الوصل', 'success'); loadAdminSchoolReceipts();
 }
 
 let quizResultsRawCache = [];
