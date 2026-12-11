@@ -1298,7 +1298,7 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 <div id="admin-students" class="hidden"><div class="card p-4 sm:p-6 mb-4"><div class="flex flex-col sm:flex-row gap-3"><input type="text" id="search-student" placeholder="🔍 ابحث بالاسم أو الهاتف..." oninput="renderAdminStudentsTable()" class="form-input flex-1"><button id="late-students-toggle" onclick="toggleLateStudentsFilter()" class="btn btn-secondary">⚠️ التلاميذ المتأخرين فقط</button><button onclick="printAllStudentsReports()" class="btn btn-ghost" title="طباعة تقرير لكل التلاميذ (كل تلميذ في صفحة)">🖨️ تقارير الكل</button></div></div><div class="card overflow-hidden"><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>الاسم</th><th>الهاتف</th><th>السنة</th><th>الشعبة</th><th>آخر نشاط</th><th>الرصيد</th><th>المشتريات</th><th></th></tr></thead><tbody id="students-table"></tbody></table></div></div></div>
 
 <div id="admin-topup" class="hidden"><div class="grid lg:grid-cols-2 gap-6"><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">💰 شحن رصيد تلميذ</h2><div class="space-y-3"><div><label class="form-label">رقم هاتف التلميذ</label><input type="text" id="topup-phone" placeholder="05xxxxxxxx" class="form-input" dir="ltr"></div><div><label class="form-label">المبلغ (دج)</label><div class="flex flex-wrap gap-2 mb-2"><button class="quick-amount-btn" onclick="setQuickAmount(500)">500 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(1000)">1000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(1500)">1500 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(2000)">2000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(3000)">3000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(5000)">5000 دج</button></div><input type="number" id="topup-amount" placeholder="أو أدخل مبلغاً يدوياً" class="form-input"></div><div><label class="form-label">ملاحظة (مثل: اشتراك سبتمبر)</label><input type="text" id="topup-note" placeholder="ملاحظة اختيارية" class="form-input"></div><button onclick="doAdminTopup()" class="btn btn-primary btn-block btn-lg">💰 شحن الآن</button><div id="topup-result"></div></div></div><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">📊 إحصائيات سريعة</h2><div class="space-y-3" id="quick-stats"></div></div></div></div><div id="admin-payments" class="hidden"><div class="card p-6 mb-6"><h2 class="text-xl font-black text-white mb-4">🏫 وصولات Berrah School (اشتراك حسب الجولة)</h2><div id="admin-school-receipts"><div class="text-center text-gray-500 py-8">جارِ التحميل...</div></div></div>
-<div class="card p-6 mb-6"><h2 class="text-xl font-black text-white mb-2">🔁 الجولات (8 حصص: الجمعة والسبت)</h2><p class="text-xs text-gray-500 mb-3">عند قبول وصل، يُفتح الاشتراك حتى آخر يوم في الجولة المختارة.</p>
+<div class="card p-6 mb-6"><h2 class="text-xl font-black text-white mb-2">🔁 الجولات (8 حصص: الجمعة والسبت، متتالية بدون انقطاع)</h2><p class="text-xs text-gray-500 mb-3">عند قبول وصل، يُفتح الاشتراك حتى آخر يوم في الجولة المختارة.</p>
 <div class="grid sm:grid-cols-4 gap-2 mb-3"><input id="rd-group" class="form-input" placeholder="الفوج (مثال: الثالثة ثانوي physique B)"><input id="rd-no" type="number" class="form-input" placeholder="رقم الجولة"><input id="rd-start" type="date" class="form-input" title="أول حصة (جمعة)"><button class="btn btn-primary" onclick="addSchoolRound()">➕ إضافة جولة</button></div>
 <div id="admin-rounds-list"></div></div>
 <div class="card p-6"><h2 class="text-xl font-black text-white mb-4">🧾 طلبات شحن بالحوالة</h2><div id="admin-payments-list"><div class="text-center text-gray-500 py-8">جارِ التحميل...</div></div></div></div>
@@ -6897,7 +6897,7 @@ async function submitSchoolReceipt() {
 async function loadAdminRounds() {
   const el = document.getElementById('admin-rounds-list'); if (!el || !supabaseClient) return;
   await fetchSchoolRounds();
-  el.innerHTML = _schoolRounds.length ? `<table class="data-table"><thead><tr><th>الفوج</th><th>الجولة</th><th>من</th><th>إلى</th><th></th></tr></thead><tbody>${_schoolRounds.map(r => `<tr><td>${escHtml(r.group_name)}</td><td>${r.round_no ?? '-'}</td><td dir="ltr">${r.starts_on}</td><td dir="ltr">${r.ends_on}</td><td><button class="btn btn-ghost btn-sm text-red-400" onclick="deleteSchoolRound('${r.id}')">حذف</button></td></tr>`).join('')}</tbody></table>` : '<div class="text-center text-gray-500 py-4 text-sm">لا توجد جولات</div>';
+  el.innerHTML = _schoolRounds.length ? `<table class="data-table"><thead><tr><th>الفوج</th><th>الجولة</th><th>من</th><th>إلى</th><th></th></tr></thead><tbody>${_schoolRounds.map(r => `<tr><td>${escHtml(r.group_name)}</td><td>${r.round_no ?? '-'}</td><td dir="ltr">${r.starts_on}</td><td dir="ltr">${r.ends_on}</td><td class="whitespace-nowrap"><button class="btn btn-ghost btn-sm" onclick="addNextRound('${r.id}')">➕ التالية</button> <button class="btn btn-ghost btn-sm text-red-400" onclick="deleteSchoolRound('${r.id}')">حذف</button></td></tr>`).join('')}</tbody></table>` : '<div class="text-center text-gray-500 py-4 text-sm">لا توجد جولات</div>';
 }
 async function addSchoolRound() {
   const g = document.getElementById('rd-group').value.trim(), n = parseInt(document.getElementById('rd-no').value) || null, s = document.getElementById('rd-start').value;
@@ -6937,17 +6937,44 @@ async function loadAdminSchoolReceipts() {
         ${r.expires_at ? `<div class="text-xs text-emerald-400">مفعّل حتى ${new Date(new Date(r.expires_at) - 1).toLocaleDateString('ar-DZ')}</div>` : ''}
       </div><span class="badge ${c}">${l}</span></div>
       ${img ? `<a href="${img}" target="_blank" class="block mt-3"><img src="${img}" class="rounded-lg max-h-56 border border-white/10"></a>` : ''}
-      ${r.status === 'pending' ? `<div class="mt-3 space-y-2"><div class="text-xs text-gray-400">الجولات المدفوعة بهذا الوصل (يمكن اختيار عدة جولات مسبقة):</div><div class="p-2 rounded-lg bg-white/5">${opts || '<div class="text-xs text-red-400">أضف جولات هذا الفوج أولاً</div>'}</div>
+      ${r.status === 'pending' ? `<div class="mt-3 space-y-2"><div class="text-xs text-gray-400">الجولات المدفوعة بهذا الوصل (يمكن اختيار عدة جولات مسبقة):</div><div class="p-2 rounded-lg bg-white/5">${opts || '<div class="text-xs text-red-400">أضف جولات هذا الفوج أولاً</div>'}</div><div class="flex items-center gap-2 text-sm text-gray-300"><span>➕ جولات قادمة مدفوعة مسبقا:</span><input type="number" min="0" max="12" value="0" id="rx-${r.id}" class="form-input" style="width:80px"><span class="text-xs text-gray-500">(تُنشأ تلقائيا متتالية)</span></div>
         <div class="flex gap-2"><button onclick="reviewSchoolReceipt('${r.id}','approve')" class="btn btn-success btn-sm flex-1">✅ قبول وفتح الاشتراك</button>
         <button onclick="reviewSchoolReceipt('${r.id}','reject')" class="btn btn-ghost btn-sm flex-1 text-red-400">❌ رفض</button></div></div>` : ''}
     </div>`;
   }));
   el.innerHTML = rows.join('');
 }
+// Rounds are consecutive (no holidays): next round starts the Friday after the previous one ends (Saturday)
+function addDaysStr(s, n) { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+async function ensureNextRounds(selectedIds, extra) {
+  await fetchSchoolRounds();
+  const sel = _schoolRounds.filter(x => selectedIds.includes(x.id)).sort((a, b) => a.ends_on.localeCompare(b.ends_on));
+  let last = sel[sel.length - 1]; const ids = [];
+  for (let k = 0; k < extra; k++) {
+    const start = addDaysStr(last.ends_on, 6), end = addDaysStr(start, 22);
+    let nx = _schoolRounds.find(x => x.group_name === last.group_name && x.starts_on === start);
+    if (!nx) {
+      const { data, error } = await supabaseClient.from('school_rounds').insert({ group_name: last.group_name, round_no: last.round_no ? last.round_no + 1 : null, starts_on: start, ends_on: end }).select().single();
+      if (error) throw error; nx = data; _schoolRounds.push(nx);
+    }
+    ids.push(nx.id); last = nx;
+  }
+  return ids;
+}
+async function addNextRound(id) {
+  try { await ensureNextRounds([id], 1); showToast('✅ أُضيفت الجولة التالية', 'success'); loadAdminRounds(); } catch (e) { showToast('فشل: ' + e.message, 'error'); }
+}
 async function reviewSchoolReceipt(id, action) {
   let note = '', round = null;
   if (action === 'reject') note = prompt('سبب الرفض (اختياري):') || '';
-  else { round = [...document.querySelectorAll(`input[name="rr-${id}"]:checked`)].map(x => x.value); if (!round.length) return showToast('اختر جولة واحدة على الأقل', 'error'); }
+  else {
+    round = [...document.querySelectorAll(`input[name="rr-${id}"]:checked`)].map(x => x.value);
+    if (!round.length) return showToast('اختر جولة واحدة على الأقل', 'error');
+    const extra = parseInt((document.getElementById('rx-' + id) || {}).value) || 0;
+    if (extra > 0) {
+      try { round = round.concat(await ensureNextRounds(round, extra)); } catch (e) { return showToast('فشل إنشاء الجولات: ' + e.message, 'error'); }
+    }
+  }
   const { data, error } = await supabaseClient.rpc('review_school_receipt_multi', { p_id: id, p_action: action, p_round_ids: round, p_note: note });
   if (error || !data || data.ok !== true) return showToast('فشلت العملية: ' + ((data && data.error) || (error && error.message) || 'خطأ'), 'error');
   showToast(action === 'approve' ? `✅ فُتح الاشتراك لـ ${data.rounds} جولة حتى ${new Date(new Date(data.expires_at) - 1).toLocaleDateString('ar-DZ')}` : '❌ رُفض الوصل', 'success');
