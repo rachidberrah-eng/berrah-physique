@@ -1189,7 +1189,7 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
   <div class="grid sm:grid-cols-2 gap-3">
     <input type="text" id="sr-no" placeholder="رقم الوصل (مثال: 21389)" class="form-input" dir="ltr">
     <select id="sr-group" class="form-input"><option value="">اختر فوجك</option></select>
-    <input type="number" id="sr-amount" placeholder="المبلغ (دج)" class="form-input">
+    <input type="number" id="sr-amount" placeholder="مبلغ الوصل (دج)" class="form-input">
     <input type="number" id="sr-round-no" min="1" placeholder="رقم الجولة المكتوب في الوصل" class="form-input">
     <select id="sr-rounds" class="form-input"><option value="1">جولة واحدة (8 حصص)</option><option value="2">جولتان مدفوعتان مسبقاً</option><option value="3">3 جولات</option><option value="4">4 جولات</option></select>
     <input type="file" id="sr-photo" accept="image/*" capture="environment" class="form-input">
@@ -6899,6 +6899,7 @@ async function submitSchoolReceipt() {
   if (!grp) return showToast('اختر فوجك', 'error');
   const rno = parseInt((document.getElementById('sr-round-no') || {}).value);
   if (!rno) return showToast('أدخل رقم الجولة المكتوب في الوصل', 'error');
+  if (!amount) return showToast('أدخل مبلغ الوصل', 'error');
   if (!file) return showToast('صوّر الوصل أولاً', 'error');
   btn.disabled = true; res.innerHTML = '<div class="text-center text-gold-500 text-sm py-2">جارِ الرفع...</div>';
   try {
@@ -6910,6 +6911,7 @@ async function submitSchoolReceipt() {
     const { data, error } = await supabaseClient.rpc('submit_school_receipt', { p_receipt_no: no, p_group: grp, p_amount: amount, p_receipt_url: path, p_round_no: rno, p_rounds: nr });
     if (error) throw error;
     const errMap = { duplicate: 'هذا الوصل أُرسل من قبل', round_ended: 'هذه الجولة انتهت، الوصل لا يفتح الاشتراك', round_not_found: 'رقم الجولة غير موجود لفوجك، تحقق من الرقم المكتوب في الوصل', no_rounds_for_group: 'لا توجد جولات مسجلة لفوجك، اتصل بالأستاذ', no_round_no: 'أدخل رقم الجولة' };
+    if (data && data.error === 'amount_too_low') throw new Error('مبلغ الوصل أقل من ثمن الجولة (' + data.need + ' دج على الأقل)، الوصل لا يفتح الاشتراك');
     if (!data || data.ok !== true) throw new Error((data && errMap[data.error]) || (data && data.error) || 'فشل الإرسال');
     if (data.auto) {
       currentUser.hasActiveSubscription = true;
@@ -6927,7 +6929,7 @@ async function submitSchoolReceipt() {
 async function loadAdminRounds() {
   const el = document.getElementById('admin-rounds-list'); if (!el || !supabaseClient) return;
   await fetchSchoolRounds();
-  el.innerHTML = _schoolRounds.length ? `<table class="data-table"><thead><tr><th>الفوج</th><th>الجولة</th><th>من</th><th>إلى</th><th></th></tr></thead><tbody>${_schoolRounds.map(r => `<tr><td>${escHtml(r.group_name)}</td><td>${r.round_no ?? '-'}</td><td dir="ltr">${r.starts_on}</td><td dir="ltr">${r.ends_on}</td><td class="whitespace-nowrap"><button class="btn btn-ghost btn-sm" onclick="addNextRound('${r.id}')">➕ التالية</button> <button class="btn btn-ghost btn-sm text-red-400" onclick="deleteSchoolRound('${r.id}')">حذف</button></td></tr>`).join('')}</tbody></table>` : '<div class="text-center text-gray-500 py-4 text-sm">لا توجد جولات</div>';
+  el.innerHTML = _schoolRounds.length ? `<table class="data-table"><thead><tr><th>الفوج</th><th>الجولة</th><th>من</th><th>إلى</th><th>أدنى مبلغ</th><th></th></tr></thead><tbody>${_schoolRounds.map(r => `<tr><td>${escHtml(r.group_name)}</td><td>${r.round_no ?? '-'}</td><td dir="ltr">${r.starts_on}</td><td dir="ltr">${r.ends_on}</td><td><button class="btn btn-ghost btn-sm" onclick="setRoundMin('${r.id}', ${r.min_amount ?? 'null'})">${r.min_amount ? r.min_amount + ' دج' : '—'}</button></td><td class="whitespace-nowrap"><button class="btn btn-ghost btn-sm" onclick="addNextRound('${r.id}')">➕ التالية</button> <button class="btn btn-ghost btn-sm text-red-400" onclick="deleteSchoolRound('${r.id}')">حذف</button></td></tr>`).join('')}</tbody></table>` : '<div class="text-center text-gray-500 py-4 text-sm">لا توجد جولات</div>';
 }
 async function addSchoolRound() {
   const g = document.getElementById('rd-group').value.trim(), n = parseInt(document.getElementById('rd-no').value) || null, s = document.getElementById('rd-start').value;
@@ -6937,6 +6939,14 @@ async function addSchoolRound() {
   const { error } = await supabaseClient.from('school_rounds').insert({ group_name: g, round_no: n, starts_on: s, ends_on: e });
   if (error) return showToast('فشل الحفظ: ' + error.message, 'error');
   showToast('✅ أُضيفت الجولة: تنتهي ' + e, 'success'); loadAdminRounds();
+}
+async function setRoundMin(id, cur) {
+  const v = prompt('أدنى مبلغ للوصل في هذه الجولة (دج):', cur || '');
+  if (v === null) return;
+  const n = parseInt(v) || null;
+  const { error } = await supabaseClient.from('school_rounds').update({ min_amount: n }).eq('id', id);
+  if (error) return showToast('فشل الحفظ: ' + error.message, 'error');
+  showToast('✅ حُفظ', 'success'); loadAdminRounds();
 }
 async function deleteSchoolRound(id) {
   if (!confirm('حذف هذه الجولة؟')) return;
@@ -6986,7 +6996,7 @@ async function ensureNextRounds(selectedIds, extra) {
     const end = addDaysStr(start, Math.round((new Date(last.ends_on) - new Date(last.starts_on)) / 864e5));
     let nx = _schoolRounds.find(x => x.group_name === last.group_name && x.starts_on === start);
     if (!nx) {
-      const { data, error } = await supabaseClient.from('school_rounds').insert({ group_name: last.group_name, round_no: last.round_no ? last.round_no + 1 : null, starts_on: start, ends_on: end }).select().single();
+      const { data, error } = await supabaseClient.from('school_rounds').insert({ group_name: last.group_name, round_no: last.round_no ? last.round_no + 1 : null, starts_on: start, ends_on: end, min_amount: last.min_amount ?? null }).select().single();
       if (error) throw error; nx = data; _schoolRounds.push(nx);
     }
     ids.push(nx.id); last = nx;
