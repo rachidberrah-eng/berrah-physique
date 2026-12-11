@@ -5,6 +5,10 @@
 -- The teacher can still cancel a receipt afterwards (revoke_school_receipt).
 -- ============================================================
 
+-- Minimum receipt amount per round (DA)
+alter table public.school_rounds add column if not exists min_amount int;
+update public.school_rounds set min_amount = 3000 where round_no = 5 and min_amount is null;
+
 -- Round that follows p_round_id in the same group (created if missing).
 -- Rounds are consecutive: same weekday as the round start, same length.
 create or replace function public.bs_next_round(p_round_id uuid) returns uuid
@@ -17,8 +21,8 @@ begin
   while extract(dow from s) <> extract(dow from r.starts_on) loop s := s + 1; end loop;
   select id into nid from public.school_rounds where group_name = r.group_name and starts_on = s limit 1;
   if nid is null then
-    insert into public.school_rounds(group_name, round_no, starts_on, ends_on)
-    values (r.group_name, case when r.round_no is null then null else r.round_no + 1 end, s, s + (r.ends_on - r.starts_on))
+    insert into public.school_rounds(group_name, round_no, starts_on, ends_on, min_amount)
+    values (r.group_name, case when r.round_no is null then null else r.round_no + 1 end, s, s + (r.ends_on - r.starts_on), r.min_amount)
     returning id into nid;
   end if;
   return nid;
@@ -30,7 +34,7 @@ drop function if exists public.submit_school_receipt(text,text,int,text,int);
 -- ones if he paid several) of his group opens at once. An ended round is refused.
 create or replace function public.submit_school_receipt(p_receipt_no text, p_group text, p_amount int, p_receipt_url text, p_round_no int, p_rounds int default 1)
 returns json language plpgsql security definer set search_path = public as $$
-declare u record; rid uuid; n int; today date; cur uuid; r record; ids uuid[]; i int; last_end date; exp timestamptz;
+declare u record; rid uuid; n int; today date; cur uuid; r record; ids uuid[]; i int; last_end date; exp timestamptz; need int;
 begin
   if auth.uid() is null then return json_build_object('ok',false,'error','not_logged_in'); end if;
   select * into u from public.users where auth_user_id::text = auth.uid()::text limit 1;
@@ -60,7 +64,10 @@ begin
     cur := public.bs_next_round(cur);
     ids := ids || cur;
   end loop;
-  select max(ends_on) into last_end from public.school_rounds where id = any(ids);
+  select max(ends_on), coalesce(sum(min_amount),0) into last_end, need from public.school_rounds where id = any(ids);
+  if coalesce(p_amount,0) < need then
+    return json_build_object('ok',false,'error','amount_too_low','need',need);
+  end if;
   exp := ((last_end + 1)::timestamp at time zone 'Africa/Algiers');
 
   update public.users set has_active_subscription = true,
