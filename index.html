@@ -2588,7 +2588,7 @@ function hasFullAccess(lesson) {
 }
 // ===== Subscription gate: everything is for active subscribers only =====
 // Exception: the free magazines promised in reels / ManyChat messages.
-const PROMO_PDF_RE = /\/lessons\/(fall|projectile|moons|bac-t1-summary|chem-u1-part1)\.pdf/i;
+const PROMO_PDF_RE = /^$/; // no exception: all magazines in the platform are for subscribers (reels send Google Drive links)
 function isSubscriber() { return !!(currentUser && (currentUser.isTeacher || hasFullAccess())); }
 function requireSub() {
   if (!currentUser) { showModal('login'); return false; }
