@@ -1136,7 +1136,7 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
     <div class="hero-glow-a"></div>
     <div class="hero-glow-b"></div>
     <div class="max-w-4xl mx-auto text-center relative z-10">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-sm font-semibold mb-6"><span class="w-2 h-2 bg-gold-500 rounded-full animate-pulse"></span>🔒 خاصة بالمشتركين</div>
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-sm font-semibold mb-6"><span class="w-2 h-2 bg-gold-500 rounded-full animate-pulse"></span>معاينة مجانية لكل مجلة — والمجلة كاملة للمشتركين</div>
       <h1 class="font-black text-3xl sm:text-4xl lg:text-5xl mb-4 leading-tight">مجلات <span class="text-gradient-gold">Berrah Physics</span></h1>
       <p class="text-base sm:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">دروس كاملة بصيغة PDF مع التمارين والحلول المفصّلة، تُقرأ داخل المنصة.</p>
     </div>
@@ -3010,7 +3010,7 @@ function updateHeaderUI() {
     html += `<button onclick="showPage('home')" class="icon-nav-btn" data-tooltip="الرئيسية"><svg class="icon"><use href="#icon-home"/></svg></button>`;
     html += `<a href="https://berrah-phys.netlify.app/" target="_blank" class="icon-nav-btn" data-tooltip="دروس الدعم الحضورية"><svg class="icon"><use href="#icon-school"/></svg></a>`;
     html += `<a href="#" onclick="showPage('courses');return false;" class="icon-nav-btn" data-tooltip="دورات في الفيزياء">📚</a>`;
-    html += `<button onclick="showPage('magazines')" class="icon-nav-btn" data-tooltip="المجلات (للمشتركين)">📖</button>`;
+    html += `<button onclick="showPage('magazines')" class="icon-nav-btn" data-tooltip="المجلات">📖</button>`;
     html += `<button onclick="showPage('zoom-videos')" class="icon-nav-btn" data-tooltip="فيديوهات الزوم">🎬</button>`;
     html += `<button onclick="showPage('english')" class="icon-nav-btn" data-tooltip="الإنجليزية في 30 يوماً">🇬🇧</button>`;
     // Student navigation only for non-teachers
@@ -3046,7 +3046,7 @@ function updateMobileNav() {
     let html = `<div class="mb-6 p-4 rounded-2xl bg-gradient-to-br from-gold-500/10 to-transparent border border-gold-500/20"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 flex items-center justify-center text-lg font-black text-dark-950">${nameInitial}</div><div><div class="font-bold text-white">${currentUser.name || 'مستخدم'} ${currentUser.lastname||''}</div><div class="text-xs text-gold-500">${currentUser.isTeacher ? 'الأستاذ' : (currentUser.streamName || 'تلميذ')}</div></div></div>${!currentUser.isTeacher ? `<div class="mt-3 pt-3 border-t border-white/5 flex items-center justify-between"><span class="text-xs text-gray-400">الرصيد</span><span class="font-black text-gold-500">${currentUser.balance || 0} دج</span></div>${currentUser.streakCount > 0 ? `<div class="mt-2 flex items-center justify-between"><span class="text-xs text-gray-400">النشاط اليومي</span><span class="text-sm font-bold text-gold-500">🔥 ${currentUser.streakCount} ${currentUser.streakCount === 1 ? 'يوم' : 'أيام'}</span></div>` : ''}` : ''}</div>`;
     html += `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a>`;
     html += `<a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a>`;
-    html += `<a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a><a href="#" onclick="showPage('magazines');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📖 المجلات (للمشتركين)</a>`;
+    html += `<a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a><a href="#" onclick="showPage('magazines');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📖 المجلات</a>`;
     html += `<a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a><a href="#" onclick="showPage('english');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🇬🇧 الإنجليزية في 30 يوماً</a>`;
     // Student navigation only for non-teachers
     if (!currentUser.isTeacher && currentUser.stream) {
@@ -3059,7 +3059,7 @@ function updateMobileNav() {
     html += `<a href="#" onclick="logout();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 transition mt-4">🚪 تسجيل الخروج</a>`;
     links.innerHTML = html;
   } else {
-    links.innerHTML = `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a><a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a><a href="#" onclick="showPage('magazines');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📖 المجلات (للمشتركين)</a><a href="#" onclick="openLiveSessionsModal();toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎥 حصص الزوم</a><a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a><a href="#" onclick="showPage('english');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🇬🇧 الإنجليزية في 30 يوماً</a><a href="#" onclick="showModal('login');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gold-500 bg-gold-500/10 mt-2">🔐 تسجيل الدخول</a><a href="#" onclick="showModal('register');toggleMobileNav();return false;" class="btn btn-primary btn-block mt-2">📝 إنشاء حساب</a>`;
+    links.innerHTML = `<a href="#" onclick="showPage('home');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏠 الرئيسية</a><a href="https://berrah-phys.netlify.app/" target="_blank" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🏫 دروس الدعم الحضورية</a><a href="#" onclick="showPage('courses');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📚 دورات في الفيزياء</a><a href="#" onclick="showPage('magazines');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">📖 المجلات</a><a href="#" onclick="openLiveSessionsModal();toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎥 حصص الزوم</a><a href="#" onclick="showPage('zoom-videos');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🎬 فيديوهات الزوم</a><a href="#" onclick="showPage('english');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🇬🇧 الإنجليزية في 30 يوماً</a><a href="#" onclick="showModal('login');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gold-500 bg-gold-500/10 mt-2">🔐 تسجيل الدخول</a><a href="#" onclick="showModal('register');toggleMobileNav();return false;" class="btn btn-primary btn-block mt-2">📝 إنشاء حساب</a>`;
   }
 }
 
@@ -3547,7 +3547,8 @@ function showPage(page) {
     return;
   }
   if (page === 'store' && !currentUser.stream) { showPage('setup'); return; }
-  if ((page === 'zoom-videos' || page === 'english' || page === 'magazines') && !requireSub()) return;
+  if ((page === 'zoom-videos' || page === 'english') && !requireSub()) return;
+  if (page === 'magazines' && !currentUser) { showToast('🔒 سجّل دخولك أو أنشئ حساباً لقراءة المعاينة المجانية', 'info'); showModal('login'); return; }
   document.getElementById('page-' + page).classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (page === 'dashboard') loadDashboard();
@@ -8565,7 +8566,7 @@ function libPreviewUrl(link) {
   const lp = (link || '').match(/(\/lessons\/[^?#]+\.pdf)/i);
   if (lp) {
     const wide = window.innerWidth >= 900;
-    return '/pdfjs/web/viewer.html?file=' + encodeURIComponent(lp[1] + '?v=20261211a') + '#' + (wide ? 'pagemode=bookmarks&zoom=page-width' : 'pagemode=none&zoom=page-width');
+    return '/pdfjs/web/viewer.html?file=' + encodeURIComponent(lp[1] + '?v=20261211b') + '#' + (wide ? 'pagemode=bookmarks&zoom=page-width' : 'pagemode=none&zoom=page-width');
   }
   const m = (link || '').match(/\/file\/d\/([^/?#]+)/);
   return m ? 'https://drive.google.com/file/d/' + m[1] + '/preview' : link;
@@ -8579,10 +8580,10 @@ function libCardHtml(c) {
   return `<div class="lib-card" onclick="openLibViewer('${c.id}')" role="button" tabindex="0">
     ${cover}
     <div class="lib-body">
-      <div class="lib-badges"><span class="badge ${subj === 'chem' ? 'badge-gold' : 'badge-info'}">${subj === 'chem' ? 'كيمياء' : 'فيزياء'}</span>${lvl ? `<span class="badge lib-lvl">${lvl}</span>` : ''}<span class="badge badge-gold">للمشتركين</span></div>
+      <div class="lib-badges"><span class="badge ${subj === 'chem' ? 'badge-gold' : 'badge-info'}">${subj === 'chem' ? 'كيمياء' : 'فيزياء'}</span>${lvl ? `<span class="badge lib-lvl">${lvl}</span>` : ''}${isSubscriber() ? '' : '<span class="badge badge-success">معاينة مجانية</span>'}</div>
       <h3 class="lib-title">${escHtml(libShortTitle(c))}</h3>
       <p class="lib-sub">درس + تمارين + حلول مفصّلة</p>
-      <button class="lib-read" onclick="event.stopPropagation();openLibViewer('${c.id}')">📖 اقرأ الدرس</button>
+      <button class="lib-read" onclick="event.stopPropagation();openLibViewer('${c.id}')">${isSubscriber() ? '📖 اقرأ المجلة' : '📖 اقرأ أول الصفحات مجاناً'}</button>
     </div>
   </div>`;
 }
@@ -8626,9 +8627,9 @@ function renderLibraryGrid() {
   const filters = document.getElementById('library-filters');
   if (filters) filters.style.display = currentUser ? '' : 'none';
   if (!currentUser) { grid.innerHTML = libLockedHtml(); return; }
-  if (!isSubscriber()) { if (filters) filters.style.display = 'none'; grid.innerHTML = libSubLockedHtml(); return; }
   const items = _libraryItems.filter(c => libVisibleForUser(c) && (_libraryFilter === 'all' || libSubject(c) === _libraryFilter));
-  grid.innerHTML = items.length ? items.map(libCardHtml).join('') : '<div class="lib-empty">لا توجد دروس لمستواك في هذا القسم بعد — قريباً إن شاء الله</div>';
+  const banner = isSubscriber() ? '' : `<div class="lib-lock" style="grid-column:1/-1;padding:18px"><h3 class="lib-lock-title">📖 معاينة مجانية لكل مجلة</h3><p class="lib-lock-sub">اقرأ أول صفحات أي مجلة مجاناً. لقراءة المجلات كاملة مع التمارين والحلول اشترك في المنصة.</p><div class="lib-lock-btns"><button class="btn btn-primary" onclick="showPaywall()">📸 اشترك الآن</button></div></div>`;
+  grid.innerHTML = items.length ? banner + items.map(libCardHtml).join('') : '<div class="lib-empty">لا توجد دروس لمستواك في هذا القسم بعد — قريباً إن شاء الله</div>';
   document.querySelectorAll('#library-filters .lib-chip').forEach(b => b.classList.toggle('active', b.dataset.f === _libraryFilter));
 }
 // count one open per browser per lesson per day (needs SQL function increment_course_view)
@@ -8651,18 +8652,20 @@ function openLibViewer(id) {
     showModal('login');
     return;
   }
-  if (!requireSub()) return;
+  const preview = !isSubscriber() && /\/lessons\/m-2e144e3f96fd32d6\/[^/?#]+\.pdf/i.test(c.registration_link || '');
+  if (!preview && !requireSub()) return;
   countLessonView(c.id);
   if (supabaseClient && !currentUser.isTeacher) supabaseClient.rpc('record_lesson_view', { p_course_id: c.id }).then(() => {}, () => {});
   rememberLastLesson('pdf', c.id, libShortTitle(c));
-  const url = libPreviewUrl(c.registration_link);
+  const url = libPreviewUrl(preview ? c.registration_link.replace('/lessons/m-2e144e3f96fd32d6/', '/lessons/m-2e144e3f96fd32d6/p/') : c.registration_link);
+  if (preview) showToast('📖 معاينة مجانية: أول صفحات المجلة', 'info');
   // On phones the viewer opens as its own page: zooming inside an iframe on top of the
   // heavy home page made mobile browsers run out of memory and crash the tab.
   if (url.startsWith('/pdfjs/') && (window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 900)) {
     setTimeout(() => { window.location.href = url; }, 300);
     return;
   }
-  document.getElementById('lib-viewer-title').textContent = libShortTitle(c);
+  document.getElementById('lib-viewer-title').textContent = libShortTitle(c) + (preview ? ' — معاينة مجانية' : '');
   document.getElementById('lib-viewer-iframe').src = url;
   document.getElementById('lib-viewer').classList.add('open');
   document.body.style.overflow = 'hidden';
