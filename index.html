@@ -6925,8 +6925,10 @@ async function loadAdminSchoolReceipts() {
     const [l, c] = map[r.status] || ['-', ''];
     let img = '';
     if (r.receipt_url) { const { data: s } = await supabaseClient.storage.from('receipts').createSignedUrl(r.receipt_url, 3600); img = s?.signedUrl || ''; }
-    const opts = _schoolRounds.filter(x => !r.group_name || x.group_name === r.group_name).concat(_schoolRounds.filter(x => r.group_name && x.group_name !== r.group_name))
-      .map(x => `<option value="${x.id}">${escHtml(x.group_name)} — جولة ${x.round_no ?? ''} (حتى ${x.ends_on})</option>`).join('');
+    const mine = _schoolRounds.filter(x => !r.group_name || x.group_name === r.group_name).slice().sort((a, b) => a.starts_on.localeCompare(b.starts_on));
+    const today = new Date().toISOString().slice(0, 10);
+    const firstOpen = (mine.find(x => x.ends_on >= today) || mine[0] || {}).id;
+    const opts = mine.map(x => `<label class="flex items-center gap-2 text-sm text-gray-300 py-1"><input type="checkbox" name="rr-${r.id}" value="${x.id}" ${x.id === firstOpen ? 'checked' : ''}> ${escHtml(x.group_name)} — جولة ${x.round_no ?? ''} (<span dir="ltr">${x.starts_on} → ${x.ends_on}</span>)</label>`).join('');
     return `<div class="p-4 rounded-xl bg-white/5 border border-white/10 mb-3">
       <div class="flex items-start justify-between gap-3 flex-wrap"><div>
         <div class="text-white font-bold">وصل رقم <span dir="ltr">${escHtml(r.receipt_no)}</span> — ${r.amount ? r.amount + ' دج' : ''}</div>
@@ -6935,7 +6937,7 @@ async function loadAdminSchoolReceipts() {
         ${r.expires_at ? `<div class="text-xs text-emerald-400">مفعّل حتى ${new Date(new Date(r.expires_at) - 1).toLocaleDateString('ar-DZ')}</div>` : ''}
       </div><span class="badge ${c}">${l}</span></div>
       ${img ? `<a href="${img}" target="_blank" class="block mt-3"><img src="${img}" class="rounded-lg max-h-56 border border-white/10"></a>` : ''}
-      ${r.status === 'pending' ? `<div class="mt-3 space-y-2"><select id="rr-${r.id}" class="form-input">${opts || '<option value="">أضف جولة أولاً</option>'}</select>
+      ${r.status === 'pending' ? `<div class="mt-3 space-y-2"><div class="text-xs text-gray-400">الجولات المدفوعة بهذا الوصل (يمكن اختيار عدة جولات مسبقة):</div><div class="p-2 rounded-lg bg-white/5">${opts || '<div class="text-xs text-red-400">أضف جولات هذا الفوج أولاً</div>'}</div>
         <div class="flex gap-2"><button onclick="reviewSchoolReceipt('${r.id}','approve')" class="btn btn-success btn-sm flex-1">✅ قبول وفتح الاشتراك</button>
         <button onclick="reviewSchoolReceipt('${r.id}','reject')" class="btn btn-ghost btn-sm flex-1 text-red-400">❌ رفض</button></div></div>` : ''}
     </div>`;
@@ -6945,10 +6947,10 @@ async function loadAdminSchoolReceipts() {
 async function reviewSchoolReceipt(id, action) {
   let note = '', round = null;
   if (action === 'reject') note = prompt('سبب الرفض (اختياري):') || '';
-  else { round = (document.getElementById('rr-' + id) || {}).value; if (!round) return showToast('اختر الجولة', 'error'); }
-  const { data, error } = await supabaseClient.rpc('review_school_receipt', { p_id: id, p_action: action, p_round_id: round, p_note: note });
+  else { round = [...document.querySelectorAll(`input[name="rr-${id}"]:checked`)].map(x => x.value); if (!round.length) return showToast('اختر جولة واحدة على الأقل', 'error'); }
+  const { data, error } = await supabaseClient.rpc('review_school_receipt_multi', { p_id: id, p_action: action, p_round_ids: round, p_note: note });
   if (error || !data || data.ok !== true) return showToast('فشلت العملية: ' + ((data && data.error) || (error && error.message) || 'خطأ'), 'error');
-  showToast(action === 'approve' ? '✅ فُتح الاشتراك حتى نهاية الجولة' : '❌ رُفض الوصل', 'success');
+  showToast(action === 'approve' ? `✅ فُتح الاشتراك لـ ${data.rounds} جولة حتى ${new Date(new Date(data.expires_at) - 1).toLocaleDateString('ar-DZ')}` : '❌ رُفض الوصل', 'success');
   loadAdminSchoolReceipts();
 }
 
