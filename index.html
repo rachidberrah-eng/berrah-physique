@@ -1167,6 +1167,20 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 
 
 <div id="dash-wallet" class="hidden"><div class="grid lg:grid-cols-2 gap-6">
+<div class="card p-6 lg:col-span-2" style="border:1px solid rgba(232,181,74,.45)">
+  <h2 class="text-xl font-black text-white mb-1">🧾 وصل Berrah School = اشتراك في المنصة</h2>
+  <p class="text-sm text-gray-400 mb-4">دفعت في المدرسة؟ صوّر الوصل وأرسله. بعد تأكيد الأستاذ يُفتح لك كل محتوى المنصة إلى نهاية جولتك (8 حصص).</p>
+  <div id="sub-status-line" class="mb-3 text-sm"></div>
+  <div class="grid sm:grid-cols-2 gap-3">
+    <input type="text" id="sr-no" placeholder="رقم الوصل (مثال: 21389)" class="form-input" dir="ltr">
+    <select id="sr-group" class="form-input"><option value="">اختر فوجك</option></select>
+    <input type="number" id="sr-amount" placeholder="المبلغ (دج)" class="form-input">
+    <input type="file" id="sr-photo" accept="image/*" capture="environment" class="form-input">
+  </div>
+  <button onclick="submitSchoolReceipt()" id="sr-btn" class="btn btn-primary btn-block mt-3">📸 أرسل صورة الوصل</button>
+  <div id="sr-result" class="mt-2"></div>
+  <div id="my-school-receipts" class="mt-4"></div>
+</div>
 <div id="subscription-card" class="card p-6 lg:col-span-2 hidden" style="background:linear-gradient(135deg,color-mix(in srgb, var(--gold) 12%, transparent),transparent);border-color:rgba(232,162,61,0.3);border-color:color-mix(in srgb, var(--gold) 30%, transparent)">
   <h2 class="text-lg sm:text-xl font-bold text-white mb-2">🎓 اشترك وافتح كل شيء</h2>
   <p class="text-sm text-gray-400 mb-4" id="subscription-card-desc"></p>
@@ -1283,7 +1297,11 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 </div>
 <div id="admin-students" class="hidden"><div class="card p-4 sm:p-6 mb-4"><div class="flex flex-col sm:flex-row gap-3"><input type="text" id="search-student" placeholder="🔍 ابحث بالاسم أو الهاتف..." oninput="renderAdminStudentsTable()" class="form-input flex-1"><button id="late-students-toggle" onclick="toggleLateStudentsFilter()" class="btn btn-secondary">⚠️ التلاميذ المتأخرين فقط</button><button onclick="printAllStudentsReports()" class="btn btn-ghost" title="طباعة تقرير لكل التلاميذ (كل تلميذ في صفحة)">🖨️ تقارير الكل</button></div></div><div class="card overflow-hidden"><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>الاسم</th><th>الهاتف</th><th>السنة</th><th>الشعبة</th><th>آخر نشاط</th><th>الرصيد</th><th>المشتريات</th><th></th></tr></thead><tbody id="students-table"></tbody></table></div></div></div>
 
-<div id="admin-topup" class="hidden"><div class="grid lg:grid-cols-2 gap-6"><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">💰 شحن رصيد تلميذ</h2><div class="space-y-3"><div><label class="form-label">رقم هاتف التلميذ</label><input type="text" id="topup-phone" placeholder="05xxxxxxxx" class="form-input" dir="ltr"></div><div><label class="form-label">المبلغ (دج)</label><div class="flex flex-wrap gap-2 mb-2"><button class="quick-amount-btn" onclick="setQuickAmount(500)">500 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(1000)">1000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(1500)">1500 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(2000)">2000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(3000)">3000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(5000)">5000 دج</button></div><input type="number" id="topup-amount" placeholder="أو أدخل مبلغاً يدوياً" class="form-input"></div><div><label class="form-label">ملاحظة (مثل: اشتراك سبتمبر)</label><input type="text" id="topup-note" placeholder="ملاحظة اختيارية" class="form-input"></div><button onclick="doAdminTopup()" class="btn btn-primary btn-block btn-lg">💰 شحن الآن</button><div id="topup-result"></div></div></div><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">📊 إحصائيات سريعة</h2><div class="space-y-3" id="quick-stats"></div></div></div></div><div id="admin-payments" class="hidden"><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">🧾 طلبات شحن بالحوالة</h2><div id="admin-payments-list"><div class="text-center text-gray-500 py-8">جارِ التحميل...</div></div></div></div>
+<div id="admin-topup" class="hidden"><div class="grid lg:grid-cols-2 gap-6"><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">💰 شحن رصيد تلميذ</h2><div class="space-y-3"><div><label class="form-label">رقم هاتف التلميذ</label><input type="text" id="topup-phone" placeholder="05xxxxxxxx" class="form-input" dir="ltr"></div><div><label class="form-label">المبلغ (دج)</label><div class="flex flex-wrap gap-2 mb-2"><button class="quick-amount-btn" onclick="setQuickAmount(500)">500 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(1000)">1000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(1500)">1500 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(2000)">2000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(3000)">3000 دج</button><button class="quick-amount-btn" onclick="setQuickAmount(5000)">5000 دج</button></div><input type="number" id="topup-amount" placeholder="أو أدخل مبلغاً يدوياً" class="form-input"></div><div><label class="form-label">ملاحظة (مثل: اشتراك سبتمبر)</label><input type="text" id="topup-note" placeholder="ملاحظة اختيارية" class="form-input"></div><button onclick="doAdminTopup()" class="btn btn-primary btn-block btn-lg">💰 شحن الآن</button><div id="topup-result"></div></div></div><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">📊 إحصائيات سريعة</h2><div class="space-y-3" id="quick-stats"></div></div></div></div><div id="admin-payments" class="hidden"><div class="card p-6 mb-6"><h2 class="text-xl font-black text-white mb-4">🏫 وصولات Berrah School (اشتراك حسب الجولة)</h2><div id="admin-school-receipts"><div class="text-center text-gray-500 py-8">جارِ التحميل...</div></div></div>
+<div class="card p-6 mb-6"><h2 class="text-xl font-black text-white mb-2">🔁 الجولات (8 حصص: الجمعة والسبت)</h2><p class="text-xs text-gray-500 mb-3">عند قبول وصل، يُفتح الاشتراك حتى آخر يوم في الجولة المختارة.</p>
+<div class="grid sm:grid-cols-4 gap-2 mb-3"><input id="rd-group" class="form-input" placeholder="الفوج (مثال: الثالثة ثانوي physique B)"><input id="rd-no" type="number" class="form-input" placeholder="رقم الجولة"><input id="rd-start" type="date" class="form-input" title="أول حصة (جمعة)"><button class="btn btn-primary" onclick="addSchoolRound()">➕ إضافة جولة</button></div>
+<div id="admin-rounds-list"></div></div>
+<div class="card p-6"><h2 class="text-xl font-black text-white mb-4">🧾 طلبات شحن بالحوالة</h2><div id="admin-payments-list"><div class="text-center text-gray-500 py-8">جارِ التحميل...</div></div></div></div>
 <div id="admin-coupons" class="hidden"><div class="grid lg:grid-cols-2 gap-6"><div class="card p-6"><h2 class="text-xl font-black text-white mb-2">🎟️ إنشاء كوبون</h2><p class="text-sm text-gray-400 mb-4">أنشئ كوبون شحن رصيد أو فتح باقة</p><div class="space-y-3"><div><label class="form-label">نوع الكوبون</label><select id="coupon-type" class="form-input" onchange="toggleCouponType()"><option value="balance">💰 شحن رصيد</option><option value="package">📦 فتح باقة</option></select></div><div id="coupon-amount-field"><label class="form-label">قيمة الكوبون (دج)</label><div class="flex flex-wrap gap-2 mb-2"><button class="quick-amount-btn" onclick="setCouponAmount(500)">500</button><button class="quick-amount-btn" onclick="setCouponAmount(1000)">1000</button><button class="quick-amount-btn" onclick="setCouponAmount(2000)">2000</button><button class="quick-amount-btn" onclick="setCouponAmount(5000)">5000</button></div><input type="number" id="coupon-amount" placeholder="قيمة الكوبون" class="form-input"></div><div id="coupon-package-field" style="display:none"><label class="form-label">الباقة</label><select id="coupon-package" class="form-input"><option value="">اختر الباقة</option></select></div><div><label class="form-label">عدد النسخ (1 - 100)</label><input type="number" id="coupon-count" value="1" min="1" max="100" class="form-input"></div><div><label class="form-label">ملاحظة</label><input type="text" id="coupon-note" placeholder="مثل: هدية للتلاميذ المتفوقين" class="form-input"></div><button onclick="createCoupon()" class="btn btn-primary btn-block">🎟️ إنشاء الكوبون</button></div><div id="new-coupon-result" class="mt-4"></div></div><div class="card p-6"><h2 class="text-xl font-black text-white mb-4">📜 الكوبونات</h2><div class="overflow-y-auto max-h-[500px]"><table class="data-table"><thead><tr><th>الكود</th><th>النوع</th><th>ملاحظة</th><th>استُخدم</th><th>الحالة</th></tr></thead><tbody id="coupons-list"></tbody></table></div></div></div></div></div>
 <div id="admin-packages" class="hidden"><div class="flex flex-wrap items-center justify-between gap-3 mb-4"><h2 class="text-xl font-black text-white">📦 إدارة الباقات</h2><button onclick="showCreatePackageForm()" class="btn btn-primary">➕ إنشاء باقة</button></div>
 <div id="create-package-form" class="hidden card p-6 mb-6"><h3 class="text-lg font-bold text-gold-500 mb-4">📦 باقة جديدة</h3><div class="space-y-4"><div class="grid sm:grid-cols-2 gap-3"><div><label class="form-label">عنوان الباقة</label><input type="text" id="pkg-title" placeholder="مثال: باقة الميكانيك للبكالوريا" class="form-input"></div><div><label class="form-label">السعر (دج)</label><input type="number" id="pkg-price" placeholder="3000" class="form-input"></div></div><div><label class="form-label">وصف الباقة (اختياري)</label><input type="text" id="pkg-desc" placeholder="مثل: 23 درس تغطي كل محاور الميكانيك" class="form-input"></div><div><label class="form-label">المستوى</label><select id="pkg-level" class="form-input" onchange="loadPackageLessonsFilter()"><option value="1as">أولى ثانوي</option><option value="2as">ثانية ثانوي</option><option value="3as">ثالثة ثانوي</option></select></div><div><label class="form-label">الشعبة (اختياري)</label><select id="pkg-stream" class="form-input" onchange="loadPackageLessonsFilter()"><option value="all">الكل</option><option value="sciences">علوم تجريبية</option><option value="tech">هندسة</option><option value="math_tech">رياضيات + هندسة معاً</option><option value="math">رياضيات</option><option value="common_st">جذع مشترك علوم وتكنولوجيا</option></select></div><div><label class="form-label">شارة (badge)</label><select id="pkg-badge" class="form-input"><option value="">بدون</option><option value="featured">⭐ الأكثر طلباً</option><option value="new">🆕 جديد</option><option value="best">🏆 أفضل قيمة</option></select></div><div><label class="form-label flex items-center gap-2"><input type="checkbox" id="pkg-featured" class="w-4 h-4 accent-[var(--gold)]"> وضع كـ "الأكثر طلباً"</label></div><div><label class="form-label">اختر الدروس <span class="text-xs text-gray-500">(<span id="pkg-selected-count">0</span> محدد)</span></label><div class="flex gap-2 mb-2"><button onclick="selectAllPackageLessons()" class="btn btn-ghost btn-sm">تحديد الكل</button><button onclick="unselectAllPackageLessons()" class="btn btn-ghost btn-sm">إلغاء التحديد</button></div><div id="pkg-lessons-list" class="space-y-1 max-h-64 overflow-y-auto p-2 bg-[color-mix(in srgb, var(--dark-bg) 50%, transparent)] rounded-xl border border-white/5"></div></div><div class="flex gap-3"><button onclick="createPackage()" class="btn btn-primary">✅ حفظ الباقة</button><button onclick="hideCreatePackageForm()" class="btn btn-ghost">إلغاء</button></div></div></div>
@@ -2568,6 +2586,32 @@ function hasFullAccess(lesson) {
   if (new Date(currentUser.subscriptionExpiresAt) <= new Date()) return false;
   return true;
 }
+// ===== Subscription gate: everything is for active subscribers only =====
+// Exception: the free magazines promised in reels / ManyChat messages.
+const PROMO_PDF_RE = /\/lessons\/(fall|projectile|moons|bac-t1-summary|chem-u1-part1)\.pdf/i;
+function isSubscriber() { return !!(currentUser && (currentUser.isTeacher || hasFullAccess())); }
+function requireSub() {
+  if (!currentUser) { showModal('login'); return false; }
+  if (isSubscriber()) return true;
+  showPaywall(); return false;
+}
+function showPaywall() {
+  let m = document.getElementById('paywall-modal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'paywall-modal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,10,25,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+    m.onclick = e => { if (e.target === m) m.remove(); };
+    document.body.appendChild(m);
+  }
+  const exp = currentUser && currentUser.subscriptionExpiresAt ? new Date(currentUser.subscriptionExpiresAt) : null;
+  const was = exp && exp <= new Date() ? `<p class="text-xs text-gray-400 mb-3">انتهى اشتراكك يوم ${exp.toLocaleDateString('ar-DZ')}</p>` : '';
+  const pay = isAppMode() ? '<p class="text-sm text-gray-300 mb-4">تواصل مع الأستاذ لتفعيل اشتراكك.</p>'
+    : `<p class="text-sm text-gray-300 mb-4 leading-relaxed">صوّر <b>وصل Berrah School</b> أو <b>وصل الحوالة</b> وأرسله من «المحفظة». بعد تأكيد الأستاذ يُفتح لك كل شيء إلى نهاية الجولة.</p>
+       <button class="btn btn-primary btn-block mb-2" onclick="document.getElementById('paywall-modal').remove();showPage('dashboard');setTimeout(()=>showDashTab('wallet'),300)">📸 أرسل صورة الوصل</button>`;
+  m.innerHTML = `<div class="card p-6 text-center" style="max-width:420px;width:100%">
+    <div class="text-5xl mb-2">🔒</div><h3 class="text-xl font-black text-white mb-2">هذا المحتوى للمشتركين فقط</h3>${was}${pay}
+    <button class="btn btn-ghost btn-block" onclick="document.getElementById('paywall-modal').remove()">إغلاق</button></div>`;
+}
 
 let currentPlayerLessonId = null;
 
@@ -3426,6 +3470,7 @@ function renderZoomVideos() {
     : '<div class="lib-empty" style="grid-column:1/-1">لا توجد فيديوهات لمستواك بعد — قريباً إن شاء الله</div>';
 }
 function openZoomVideo(id) {
+  if (!requireSub()) return;
   const v = (_zoomVideos || []).find(x => x.id === id);
   if (!v) return;
   if (!currentUser) { showToast('🔒 سجّل دخولك أو أنشئ حساباً مجانياً للمشاهدة', 'info'); showModal('login'); return; }
@@ -3486,6 +3531,7 @@ function showPage(page) {
     return;
   }
   if (page === 'store' && !currentUser.stream) { showPage('setup'); return; }
+  if ((page === 'zoom-videos' || page === 'english') && !requireSub()) return;
   document.getElementById('page-' + page).classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (page === 'dashboard') loadDashboard();
@@ -4157,6 +4203,7 @@ function liveSessionState(s, now) {
 // Records the student's attendance when they press "join". Fire-and-forget: the link
 // still opens in a new tab straight away; the server decides present/late from the time.
 function markLiveJoin(sessionId) {
+  if (!isSubscriber()) { showPaywall(); return; }
   try {
     if (!supabaseClient || !currentUser || currentUser.isTeacher) return;
     supabaseClient.rpc('record_live_attendance', { p_session_id: String(sessionId) })
@@ -4205,6 +4252,7 @@ function scheduleLiveSessionsRefresh() {
 }
 
 async function openLiveSessionsModal() {
+  if (!requireSub()) return;
   showModal('live-sessions');
   await renderLiveSessionsModalBody(false);
   scheduleLiveSessionsRefresh();
@@ -4559,6 +4607,7 @@ async function viewExamCorrection(submissionId) {
 }
 
 function openExamSubmitModal(examId, title) {
+  if (!requireSub()) return;
   currentExamForSubmit = examId;
   document.getElementById('exam-submit-title').textContent = title;
   document.getElementById('exam-submit-sub').textContent = 'حمّل الاختبار، أجب عليه على ورقة، ثم صوّر إجابتك وارفعها';
@@ -4816,6 +4865,7 @@ function loadUnitLessons(unitTitle) {
 }
 
 function openPlayer(lessonId) {
+  if (!requireSub()) return;
   const lesson = allLessons.find(l => l.id === lessonId);
   if (!lesson) return;
   if (lesson.price > 0 && !currentUser.purchasedLessons?.includes(lessonId) && !hasFullAccess(lesson)) { showToast('يجب شراء الدرس أولاً', 'error'); return; }
@@ -5251,6 +5301,7 @@ async function submitPaymentRequest() {
 }
 
 async function loadMyPaymentRequests() {
+  try { loadMySchoolReceipts(); } catch (e) { console.warn(e); }
   const el = document.getElementById('payment-requests-list');
   if (!el) return;
   if (!supabaseClient) { el.innerHTML = '<div class="text-center text-gray-500 py-6 text-sm">غير متاح بدون اتصال</div>'; return; }
@@ -6737,6 +6788,7 @@ async function submitTeacherGrade() {
 }
 
 async function loadAdminPayments() {
+  try { loadAdminSchoolReceipts(); loadAdminRounds(); } catch (e) { console.warn(e); }
   const el = document.getElementById('admin-payments-list');
   if (!supabaseClient) { el.innerHTML = '<div class="text-center text-gray-500 py-8">غير متاح بدون اتصال</div>'; return; }
   const { data, error } = await supabaseClient.from('payment_requests').select('*').order('created_at', { ascending: false }).limit(100);
@@ -6787,6 +6839,117 @@ async function reviewPayment(id, action) {
   }
   showToast(action === 'approve' ? '✅ تم قبول الطلب وشحن الرصيد' : '❌ تم رفض الطلب', 'success');
   loadAdminPayments();
+}
+
+
+// ============================================================
+// BERRAH SCHOOL RECEIPTS -> subscription until end of round
+// ============================================================
+let _schoolRounds = [];
+async function fetchSchoolRounds() {
+  const { data } = await supabaseClient.from('school_rounds').select('*').order('starts_on', { ascending: false });
+  _schoolRounds = data || []; return _schoolRounds;
+}
+function srGroups() { return [...new Set(_schoolRounds.map(r => r.group_name))]; }
+async function loadMySchoolReceipts() {
+  if (!supabaseClient || !currentUser) return;
+  const st = document.getElementById('sub-status-line');
+  if (st) {
+    const exp = currentUser.subscriptionExpiresAt ? new Date(currentUser.subscriptionExpiresAt) : null;
+    st.innerHTML = isSubscriber() && exp
+      ? `<span class="badge badge-success">✅ اشتراكك مفعّل حتى ${exp.toLocaleDateString('ar-DZ')}</span>`
+      : '<span class="badge badge-locked">🔒 لا يوجد اشتراك مفعّل</span>';
+  }
+  await fetchSchoolRounds();
+  const sel = document.getElementById('sr-group');
+  if (sel && sel.options.length <= 1) srGroups().forEach(g => { const o = document.createElement('option'); o.value = g; o.textContent = g; sel.appendChild(o); });
+  const el = document.getElementById('my-school-receipts'); if (!el) return;
+  const { data } = await supabaseClient.from('school_receipts').select('*').order('created_at', { ascending: false }).limit(10);
+  const map = { pending: ['⏳ قيد المراجعة','badge-gold'], approved: ['✅ مقبول','badge-success'], rejected: ['❌ مرفوض','badge-danger'] };
+  el.innerHTML = (data || []).map(r => { const [l, c] = map[r.status] || ['-', ''];
+    return `<div class="flex items-center justify-between p-3 rounded-xl bg-white/5 mb-2 text-sm"><div><div class="text-white font-bold">وصل رقم <span dir="ltr">${escHtml(r.receipt_no)}</span></div><div class="text-xs text-gray-500">${new Date(r.created_at).toLocaleDateString('ar-DZ')}${r.expires_at ? ' — مفعّل حتى ' + new Date(new Date(r.expires_at) - 1).toLocaleDateString('ar-DZ') : ''}</div>${r.admin_note ? `<div class="text-xs text-gray-400">${escHtml(r.admin_note)}</div>` : ''}</div><span class="badge ${c}">${l}</span></div>`; }).join('');
+}
+async function submitSchoolReceipt() {
+  const no = document.getElementById('sr-no').value.trim();
+  const grp = document.getElementById('sr-group').value;
+  const amount = parseInt(document.getElementById('sr-amount').value) || null;
+  const file = document.getElementById('sr-photo').files[0];
+  const res = document.getElementById('sr-result'), btn = document.getElementById('sr-btn');
+  if (!no) return showToast('أدخل رقم الوصل', 'error');
+  if (!grp) return showToast('اختر فوجك', 'error');
+  if (!file) return showToast('صوّر الوصل أولاً', 'error');
+  btn.disabled = true; res.innerHTML = '<div class="text-center text-gold-500 text-sm py-2">جارِ الرفع...</div>';
+  try {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = `${currentUser.phone}/school-${no.replace(/[^0-9A-Za-z]/g,'')}-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabaseClient.storage.from('receipts').upload(path, file);
+    if (upErr) throw upErr;
+    const { data, error } = await supabaseClient.rpc('submit_school_receipt', { p_receipt_no: no, p_group: grp, p_amount: amount, p_receipt_url: path });
+    if (error) throw error;
+    if (!data || data.ok !== true) throw new Error(data && data.error === 'duplicate' ? 'هذا الوصل أُرسل من قبل' : ((data && data.error) || 'فشل الإرسال'));
+    res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ تم الإرسال، بانتظار تأكيد الأستاذ</div>';
+    document.getElementById('sr-no').value = ''; document.getElementById('sr-photo').value = '';
+    loadMySchoolReceipts();
+  } catch (e) {
+    res.innerHTML = '<div class="p-3 rounded-xl bg-red-500/10 text-red-400 text-sm text-center">فشل الإرسال: ' + escHtml(e.message || 'خطأ') + '</div>';
+  } finally { btn.disabled = false; }
+}
+async function loadAdminRounds() {
+  const el = document.getElementById('admin-rounds-list'); if (!el || !supabaseClient) return;
+  await fetchSchoolRounds();
+  el.innerHTML = _schoolRounds.length ? `<table class="data-table"><thead><tr><th>الفوج</th><th>الجولة</th><th>من</th><th>إلى</th><th></th></tr></thead><tbody>${_schoolRounds.map(r => `<tr><td>${escHtml(r.group_name)}</td><td>${r.round_no ?? '-'}</td><td dir="ltr">${r.starts_on}</td><td dir="ltr">${r.ends_on}</td><td><button class="btn btn-ghost btn-sm text-red-400" onclick="deleteSchoolRound('${r.id}')">حذف</button></td></tr>`).join('')}</tbody></table>` : '<div class="text-center text-gray-500 py-4 text-sm">لا توجد جولات</div>';
+}
+async function addSchoolRound() {
+  const g = document.getElementById('rd-group').value.trim(), n = parseInt(document.getElementById('rd-no').value) || null, s = document.getElementById('rd-start').value;
+  if (!g || !s) return showToast('أدخل الفوج وتاريخ أول حصة', 'error');
+  const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + 22); // 8 sessions Fri+Sat -> 4th Saturday
+  const e = d.toISOString().slice(0, 10);
+  const { error } = await supabaseClient.from('school_rounds').insert({ group_name: g, round_no: n, starts_on: s, ends_on: e });
+  if (error) return showToast('فشل الحفظ: ' + error.message, 'error');
+  showToast('✅ أُضيفت الجولة: تنتهي ' + e, 'success'); loadAdminRounds();
+}
+async function deleteSchoolRound(id) {
+  if (!confirm('حذف هذه الجولة؟')) return;
+  const { error } = await supabaseClient.from('school_rounds').delete().eq('id', id);
+  if (error) return showToast('فشل الحذف: ' + error.message, 'error');
+  loadAdminRounds();
+}
+async function loadAdminSchoolReceipts() {
+  const el = document.getElementById('admin-school-receipts'); if (!el || !supabaseClient) return;
+  await fetchSchoolRounds();
+  const { data, error } = await supabaseClient.from('school_receipts').select('*').order('created_at', { ascending: false }).limit(100);
+  if (error) { el.innerHTML = '<div class="text-center text-red-400 py-6">فشل التحميل (هل شغّلت ملف SQL؟)</div>'; return; }
+  if (!data || !data.length) { el.innerHTML = '<div class="text-center text-gray-500 py-6">لا توجد وصولات بعد</div>'; return; }
+  const map = { pending: ['⏳ قيد المراجعة','badge-gold'], approved: ['✅ مقبول','badge-success'], rejected: ['❌ مرفوض','badge-danger'] };
+  const rows = await Promise.all(data.map(async r => {
+    const [l, c] = map[r.status] || ['-', ''];
+    let img = '';
+    if (r.receipt_url) { const { data: s } = await supabaseClient.storage.from('receipts').createSignedUrl(r.receipt_url, 3600); img = s?.signedUrl || ''; }
+    const opts = _schoolRounds.filter(x => !r.group_name || x.group_name === r.group_name).concat(_schoolRounds.filter(x => r.group_name && x.group_name !== r.group_name))
+      .map(x => `<option value="${x.id}">${escHtml(x.group_name)} — جولة ${x.round_no ?? ''} (حتى ${x.ends_on})</option>`).join('');
+    return `<div class="p-4 rounded-xl bg-white/5 border border-white/10 mb-3">
+      <div class="flex items-start justify-between gap-3 flex-wrap"><div>
+        <div class="text-white font-bold">وصل رقم <span dir="ltr">${escHtml(r.receipt_no)}</span> — ${r.amount ? r.amount + ' دج' : ''}</div>
+        <div class="text-sm text-gray-300">${escHtml(r.student_name || '')} <span class="text-xs text-gray-500" dir="ltr">${escHtml(r.phone || '')}</span></div>
+        <div class="text-xs text-gray-500">الفوج: ${escHtml(r.group_name || '-')} · ${new Date(r.created_at).toLocaleString('ar-DZ')}</div>
+        ${r.expires_at ? `<div class="text-xs text-emerald-400">مفعّل حتى ${new Date(new Date(r.expires_at) - 1).toLocaleDateString('ar-DZ')}</div>` : ''}
+      </div><span class="badge ${c}">${l}</span></div>
+      ${img ? `<a href="${img}" target="_blank" class="block mt-3"><img src="${img}" class="rounded-lg max-h-56 border border-white/10"></a>` : ''}
+      ${r.status === 'pending' ? `<div class="mt-3 space-y-2"><select id="rr-${r.id}" class="form-input">${opts || '<option value="">أضف جولة أولاً</option>'}</select>
+        <div class="flex gap-2"><button onclick="reviewSchoolReceipt('${r.id}','approve')" class="btn btn-success btn-sm flex-1">✅ قبول وفتح الاشتراك</button>
+        <button onclick="reviewSchoolReceipt('${r.id}','reject')" class="btn btn-ghost btn-sm flex-1 text-red-400">❌ رفض</button></div></div>` : ''}
+    </div>`;
+  }));
+  el.innerHTML = rows.join('');
+}
+async function reviewSchoolReceipt(id, action) {
+  let note = '', round = null;
+  if (action === 'reject') note = prompt('سبب الرفض (اختياري):') || '';
+  else { round = (document.getElementById('rr-' + id) || {}).value; if (!round) return showToast('اختر الجولة', 'error'); }
+  const { data, error } = await supabaseClient.rpc('review_school_receipt', { p_id: id, p_action: action, p_round_id: round, p_note: note });
+  if (error || !data || data.ok !== true) return showToast('فشلت العملية: ' + ((data && data.error) || (error && error.message) || 'خطأ'), 'error');
+  showToast(action === 'approve' ? '✅ فُتح الاشتراك حتى نهاية الجولة' : '❌ رُفض الوصل', 'success');
+  loadAdminSchoolReceipts();
 }
 
 let quizResultsRawCache = [];
@@ -8433,6 +8596,7 @@ function openLibViewer(id) {
     showModal('login');
     return;
   }
+  if (!PROMO_PDF_RE.test(c.registration_link || '') && !requireSub()) return;
   countLessonView(c.id);
   if (supabaseClient && !currentUser.isTeacher) supabaseClient.rpc('record_lesson_view', { p_course_id: c.id }).then(() => {}, () => {});
   rememberLastLesson('pdf', c.id, libShortTitle(c));
