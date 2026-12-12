@@ -24,8 +24,9 @@ $mutex = New-Object System.Threading.Mutex($false, 'Local\BerrahOecoleBridge')
 if (-not $mutex.WaitOne(0)) { exit 0 }
 
 try {
-  if (-not (Test-Path $cfgPath)) { throw "bridge.config.json missing: run install.ps1 first" }
-  $cfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  if (Test-Path $cfgPath) { $cfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json }
+  elseif ($Inspect -or $Export) { $cfg = New-Object psobject }   # read-only modes work before install
+  else { throw "bridge.config.json missing: run install.ps1 first" }
 
   # --- where is the oEcole database? (read from oEcole's own network.ini, follows the school year) ---
   $oDir = if ($cfg.oecoleDir) { $cfg.oecoleDir } else { 'D:\OptimIT\LOGICIEL\oEcole3' }
@@ -85,14 +86,15 @@ try {
   $rows = (Query $sql @{ '@from' = $from }).Rows
 
   if ($Inspect) {
-    Write-Host "SQL Server : $server"
-    Write-Host "Database   : $database"
-    Write-Host "Table      : $T"
-    Write-Host "Columns    : $($cols.Values -join ', ')"
-    Write-Host "Receipts since $($from.ToString('yyyy-MM-dd')) : $($rows.Count)"
-    $rows | Select-Object -Last 10 Id, @{n='Date';e={([datetime]$_.Date).ToString('yyyy-MM-dd')}}, Reference, FullName, FullGroupe, Montant, RotationNumber, Type | Format-Table -AutoSize | Out-String -Width 250 | Write-Host
-    Write-Host "Distinct groups (to fill school_group_map if names differ from the platform):"
-    $rows | ForEach-Object { $_.FullGroupe } | Sort-Object -Unique | ForEach-Object { Write-Host "  - $_" }
+    $o = New-Object System.Collections.Generic.List[string]
+    $o.Add("SQL Server : $server"); $o.Add("Database   : $database"); $o.Add("Table      : $T")
+    $o.Add("Columns    : $($cols.Values -join ', ')")
+    $o.Add("Receipts since $($from.ToString('yyyy-MM-dd')) : $($rows.Count)")
+    $o.Add(($rows | Select-Object -Last 15 Id, @{n='Date';e={([datetime]$_.Date).ToString('yyyy-MM-dd')}}, Reference, FullName, FullGroupe, Montant, RotationNumber, Type | Format-Table -AutoSize | Out-String -Width 250))
+    $o.Add("Distinct groups (fill school_group_map if names differ from the platform):")
+    $rows | ForEach-Object { $_.FullGroupe } | Sort-Object -Unique | ForEach-Object { $o.Add("  - $_") }
+    $o | Set-Content -Path (Join-Path $here 'inspect.txt') -Encoding UTF8
+    $o | ForEach-Object { Write-Host $_ }
     return
   }
   if ($Export) {
@@ -129,6 +131,7 @@ try {
 }
 catch {
   Log ("ERROR: " + $_.Exception.Message)
+  if ($Inspect) { ("ERROR: " + $_.Exception.Message) | Set-Content -Path (Join-Path $here 'inspect.txt') -Encoding UTF8 }
   exit 1
 }
 finally {
