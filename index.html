@@ -6915,6 +6915,7 @@ async function loadMySchoolReceipts() {
 function bsNorm(s){return (s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();}
 function bsToks(s){return bsNorm(s).split(' ').filter(x=>x.length>1);}
 function bsMatch(name, users){const et=bsToks(name);let best=0,bu=null;for(const u of users){const c=et.filter(x=>u.t.includes(x)).length;const sc=c/Math.max(2,Math.min(et.length,u.t.length));if(sc>best){best=sc;bu=u;}}return {score:best,user:bu};}
+function bsLev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 function bsWa(phone){const d=String(phone||'').replace(/\D/g,'');if(!d)return '';return d.startsWith('213')?d:(d.startsWith('0')?'213'+d.slice(1):d);}
 function bsDA(n){return (Math.round(n||0)).toLocaleString('fr-DZ').replace(/ /g,' ')+' دج';}
 let _schoolDash=null;
@@ -6938,7 +6939,7 @@ async function loadSchoolDashboard(){
   // not registered
   const notReg=[], maybe=[];
   (d.students||[]).forEach(st=>{ if(linkPhone[st.stu]) return; const m=bsMatch(st.name,users);
-    if(m.score>=1) return; if(m.score>=0.5&&bsToks(st.name).every(x=>m.user.t.some(y=>y.includes(x)||x.includes(y)||Math.abs(y.length-x.length)<=1&&y.slice(0,3)===x.slice(0,3)))) maybe.push({...st,m:m.user.name}); else notReg.push(st);});
+    if(m.score>=1) return; if(m.score>=0.5&&bsToks(st.name).every(x=>m.user.t.some(y=>bsLev(x,y)<=2))) maybe.push({...st,m:m.user.name}); else notReg.push(st);});
   const byGroup=a=>a.reduce((o,x)=>{(o[x.group||'—']=o[x.group||'—']||[]).push(x);return o;},{});
   const card=(t,v,sub,c)=>'<div class="card p-4"><div class="text-xs text-gray-400 mb-1">'+t+'</div><div class="text-2xl font-black '+(c||'text-white')+'">'+v+'</div>'+(sub?'<div class="text-xs text-gray-500 mt-1">'+sub+'</div>':'')+'</div>';
   let h='<div class="flex items-center justify-between mb-4 flex-wrap gap-2"><div class="text-sm '+(syncOk?'text-emerald-400':'text-red-400')+'">'+(syncOk?'🟢 برنامج المدرسة متصل — آخر تحديث قبل '+mins+' د':'🔴 الجسر متوقف'+(mins!==null?' منذ '+mins+' د':'')+' — تأكد أن حاسوب المدرسة مشغّل')+'</div><button class="btn btn-secondary btn-sm" onclick="loadSchoolDashboard()">🔄 تحديث</button></div>';
