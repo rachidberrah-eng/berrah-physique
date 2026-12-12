@@ -31,11 +31,8 @@ begin
                     where not exists(select 1 from public.school_receipts_registry r where r.student_id = a.stu_id)) s),
     'users', (select coalesce(json_agg(json_build_object('name',trim(coalesce(name,'')||' '||coalesce(lastname,'')),
                  'phone',phone,'sub',has_active_subscription)), '[]') from public.users where not coalesce(is_teacher,false)),
-    'links', (select coalesce(json_agg(json_build_object('stu',g.student_id,'phone',u.phone)), '[]') from (
-                 select distinct g.student_id, s.auth_uid from public.school_receipts s
-                   join public.school_receipts_registry g on g.receipt_key = public.bs_receipt_key(s.receipt_no)
-                  where g.student_id is not null) g
-                 join public.users u on u.auth_user_id::text = g.auth_uid::text)
+    'links', (select coalesce(json_agg(json_build_object('stu',l.stu_id,'phone',u.phone,'src',l.source)), '[]')
+                from public.school_student_links l join public.users u on u.auth_user_id::text = l.auth_uid::text)
   );
 end $$;
 revoke all on function public.bs_school_dashboard() from public, anon;
