@@ -5296,9 +5296,9 @@ async function submitPaymentRequest() {
   resultEl.innerHTML = '<div class="flex items-center justify-center gap-2 text-gold-500 text-sm py-2"><div class="spinner" style="width:20px;height:20px;border-width:2px"></div> جارِ الرفع...</div>';
 
   try {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = `${currentUser.phone}/${Date.now()}.${ext}`;
-    const { error: upErr } = await supabaseClient.storage.from('receipts').upload(path, file);
+    const img = await prepareReceiptImage(file);
+    const path = `${currentUser.phone}/${Date.now()}.${img.ext}`;
+    const { error: upErr } = await supabaseClient.storage.from('receipts').upload(path, img.blob, { contentType: img.type });
     if (upErr) throw upErr;
 
     const { data, error } = await supabaseClient.rpc('submit_payment_request', {
@@ -6889,6 +6889,24 @@ async function loadMySchoolReceipts() {
   el.innerHTML = (data || []).map(r => { const [l, c] = map[r.status] || ['-', ''];
     return `<div class="flex items-center justify-between p-3 rounded-xl bg-white/5 mb-2 text-sm"><div><div class="text-white font-bold">وصل رقم <span dir="ltr">${escHtml(r.receipt_no)}</span></div><div class="text-xs text-gray-500">${new Date(r.created_at).toLocaleDateString('ar-DZ')}${r.expires_at ? ' — مفعّل حتى ' + new Date(new Date(r.expires_at) - 1).toLocaleDateString('ar-DZ') : ''}</div>${r.admin_note ? `<div class="text-xs text-gray-400">${escHtml(r.admin_note)}</div>` : ''}</div><span class="badge ${c}">${l}</span></div>`; }).join('');
 }
+// Read the photo fully and re-encode it as JPEG before upload (fixes empty uploads from iPhone photos / HEIC)
+async function prepareReceiptImage(file) {
+  let buf;
+  try { buf = await file.arrayBuffer(); } catch (e) { buf = null; }
+  if (!buf || !buf.byteLength) throw new Error('تعذّرت قراءة الصورة، أعد اختيارها أو التقطها بالكاميرا مباشرة');
+  const raw = new Blob([buf], { type: file.type || 'image/jpeg' });
+  try {
+    const url = URL.createObjectURL(raw);
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    const jpg = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.85));
+    if (jpg && jpg.size) return { blob: jpg, ext: 'jpg', type: 'image/jpeg' };
+  } catch (e) {}
+  const ext = ((file.name || '').split('.').pop() || 'jpg').toLowerCase();
+  return { blob: raw, ext, type: file.type || 'image/jpeg' };
+}
 async function submitSchoolReceipt() {
   const no = document.getElementById('sr-no').value.trim();
   const grp = document.getElementById('sr-group').value;
@@ -6903,9 +6921,9 @@ async function submitSchoolReceipt() {
   if (!file) return showToast('صوّر الوصل أولاً', 'error');
   btn.disabled = true; res.innerHTML = '<div class="text-center text-gold-500 text-sm py-2">جارِ الرفع...</div>';
   try {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = `${currentUser.phone}/school-${no.replace(/[^0-9A-Za-z]/g,'')}-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabaseClient.storage.from('receipts').upload(path, file);
+    const img = await prepareReceiptImage(file);
+    const path = `${currentUser.phone}/school-${no.replace(/[^0-9A-Za-z]/g,'')}-${Date.now()}.${img.ext}`;
+    const { error: upErr } = await supabaseClient.storage.from('receipts').upload(path, img.blob, { contentType: img.type });
     if (upErr) throw upErr;
     const nr = parseInt((document.getElementById('sr-rounds') || {}).value) || 1;
     const { data, error } = await supabaseClient.rpc('submit_school_receipt', { p_receipt_no: no, p_group: grp, p_amount: amount, p_receipt_url: path, p_round_no: rno, p_rounds: nr });
