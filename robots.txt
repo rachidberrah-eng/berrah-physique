@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /sql/
 Disallow: /lessons/
+Disallow: /exams/
 
 Sitemap: https://berrah.app/sitemap.xml
