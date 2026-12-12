@@ -151,7 +151,7 @@ try {
         type            = if ($a.Type -is [DBNull]) { $null } else { [string]$a.Type }
         mois            = if ($a.Mois -is [DBNull]) { $null } else { [string]$a.Mois }
         rotation_number = if ($a.RotationNumber -is [DBNull]) { $null } else { [int]$a.RotationNumber }
-        amount          = if ($a.Tarif -is [DBNull]) { 0 } else { [double]$a.Tarif }
+        amount          = if (-not ($a.Retard -is [DBNull])) { [double]$a.Retard } elseif ($a.Tarif -is [DBNull]) { 0 } else { [double]$a.Tarif }   # Retard = still owed
       })
     }
     $aBody = @{ p_token = $cfg.bridgeToken; p_rows = $arrPayload.ToArray() } | ConvertTo-Json -Depth 5 -Compress

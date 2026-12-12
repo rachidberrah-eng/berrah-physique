@@ -46,6 +46,14 @@ $ps1 = Join-Path $here 'oecole-bridge.ps1'
 CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""$ps1""", 0, True
 "@ | Set-Content -Path $vbs -Encoding ASCII
 
-schtasks.exe /Create /F /TN "BerrahOecoleBridge" /SC MINUTE /MO $EveryMinutes /TR "wscript.exe `"$vbs`"" | Out-Host
+# scheduled task: every N minutes, indefinitely, also on battery (the old one never ran: 'do not start on battery')
+$action   = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$vbs`""
+$trigger  = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes([math]::Ceiling((Get-Date).TimeOfDay.TotalMinutes) + 1) `
+            -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+            -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+Register-ScheduledTask -TaskName 'BerrahOecoleBridge' -Action $action -Trigger $trigger -Settings $settings `
+            -Principal $principal -Force | Out-Null
 Write-Host "Scheduled task BerrahOecoleBridge: every $EveryMinutes minutes." -ForegroundColor Green
 Write-Host "Test now:  powershell -ExecutionPolicy Bypass -File `"$ps1`" -Inspect"
