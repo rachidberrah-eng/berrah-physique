@@ -6940,6 +6940,12 @@ async function loadSchoolDashboard(){
   const notReg=[], maybe=[];
   (d.students||[]).forEach(st=>{ if(linkPhone[st.stu]) return; const m=bsMatch(st.name,users);
     if(m.score>=1) return; if(m.score>=0.5&&bsToks(st.name).every(x=>m.user.t.some(y=>bsLev(x,y)<=2))) maybe.push({...st,m:m.user.name}); else notReg.push(st);});
+  const linkedStu=new Set((d.links||[]).map(l=>String(l.stu))), linkedPh=new Set((d.links||[]).map(l=>l.phone));
+  const cand=[]; (d.students||[]).forEach(st=>{ if(linkedStu.has(String(st.stu))) return; const et=bsToks(st.name); if(et.length<2) return;
+    const hits=users.filter(u=>et.every(x=>u.t.includes(x))&&u.t.length<=et.length+1); if(hits.length!==1||linkedPh.has(hits[0].phone)) return;
+    const twins=(d.students||[]).filter(o=>o.stu!==st.stu&&bsToks(o.name).every(x=>hits[0].t.includes(x))); if(twins.length) return;
+    cand.push({stu:st.stu,name:st.name,group:st.group,phone:hits[0].phone,uname:hits[0].name});});
+  window._linkCand=cand;
   const byGroup=a=>a.reduce((o,x)=>{(o[x.group||'—']=o[x.group||'—']||[]).push(x);return o;},{});
   const card=(t,v,sub,c)=>'<div class="card p-4"><div class="text-xs text-gray-400 mb-1">'+t+'</div><div class="text-2xl font-black '+(c||'text-white')+'">'+v+'</div>'+(sub?'<div class="text-xs text-gray-500 mt-1">'+sub+'</div>':'')+'</div>';
   let h='<div class="flex items-center justify-between mb-4 flex-wrap gap-2"><div class="text-sm '+(syncOk?'text-emerald-400':'text-red-400')+'">'+(syncOk?'🟢 برنامج المدرسة متصل — آخر تحديث قبل '+mins+' د':'🔴 الجسر متوقف'+(mins!==null?' منذ '+mins+' د':'')+' — تأكد أن حاسوب المدرسة مشغّل')+'</div><button class="btn btn-secondary btn-sm" onclick="loadSchoolDashboard()">🔄 تحديث</button></div>';
@@ -6948,6 +6954,8 @@ async function loadSchoolDashboard(){
   h+='<div class="card p-5 mb-6"><h3 class="font-black text-white mb-3">💵 دفعات اليوم</h3>'+(tp.length?'<div class="overflow-x-auto"><table class="w-full text-sm"><tr class="text-gray-400"><th class="text-right p-2">التلميذ</th><th class="text-right p-2">الفوج</th><th class="p-2">الجولة</th><th class="p-2">المبلغ</th><th class="p-2">الوصل</th></tr>'+tp.map(p=>'<tr class="border-t border-white/5"><td class="p-2">'+escHtml(p.name||'')+'</td><td class="p-2 text-gray-400">'+escHtml(p.group||'')+'</td><td class="p-2 text-center">'+(p.round||'—')+'</td><td class="p-2 text-center text-emerald-400">'+bsDA(p.amount)+'</td><td class="p-2 text-center" dir="ltr">'+escHtml(p.no)+'</td></tr>').join('')+'</table></div>':'<div class="text-gray-500 text-sm">لا دفعات مسجلة اليوم بعد.</div>')+'</div>';
   // arrears
   h+='<div class="card p-5 mb-6"><h3 class="font-black text-white mb-1">⏰ المتأخرون في الدفع ('+arr.length+')</h3><div class="text-xs text-gray-500 mb-3">من قائمة «التأخر في الدفع» في برنامج المدرسة. زر واتساب يظهر لمن له حساب في المنصة.</div><div class="overflow-x-auto"><table class="w-full text-sm"><tr class="text-gray-400"><th class="text-right p-2">التلميذ</th><th class="text-right p-2">الجولات</th><th class="p-2">الباقي</th><th class="p-2"></th></tr>'+arr.map(a=>{const ph=phoneOf(a.stu,a.name);const w=bsWa(ph);const msg=encodeURIComponent('السلام عليكم، تذكير من Berrah School: '+a.name+' عليه مبلغ '+bsDA(a.amount)+' ('+(a.groups||'')+'). شكرًا.');return '<tr class="border-t border-white/5"><td class="p-2">'+escHtml(a.name||'')+'</td><td class="p-2 text-gray-400 text-xs">'+escHtml(a.groups||'')+'</td><td class="p-2 text-center text-red-400 font-bold">'+bsDA(a.amount)+'</td><td class="p-2 text-center">'+(w?'<a class="btn btn-sm" style="background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+msg+'">واتساب</a>':'<span class="text-gray-600 text-xs">لا حساب</span>')+'</td></tr>';}).join('')+'</table></div></div>';
+  // auto-link
+  h+='<div class="card p-5 mb-6"><h3 class="font-black text-white mb-1">🔗 الربط التلقائي ('+(d.links||[]).length+' حساب مربوط)</h3><div class="text-xs text-gray-500 mb-3">الحساب المربوط بملفه في برنامج المدرسة يُفتح اشتراكه وحده بعد كل دفع في المكتب، دون كتابة الوصل (إذا لم يكن في قائمة التأخر). يُربط التلميذ تلقائيًا بعد أول وصل يرسله، أو بالأسفل.</div>'+(cand.length?'<div class="flex items-center justify-between mb-2 flex-wrap gap-2"><div class="text-sm text-gray-300">'+cand.length+' تلميذ اسمه مطابق تمامًا لحساب واحد في المنصة:</div><button class="btn btn-primary btn-sm" onclick="linkSchoolStudents(window._linkCand)">🔗 ربط الكل ('+cand.length+')</button></div><div class="overflow-x-auto"><table class="w-full text-sm"><tr class="text-gray-400"><th class="text-right p-2">في برنامج المدرسة</th><th class="text-right p-2">حساب المنصة</th><th class="p-2"></th></tr>'+cand.map((c,i)=>'<tr class="border-t border-white/5"><td class="p-2">'+escHtml(c.name)+' <span class="text-gray-500 text-xs">'+escHtml(c.group||'')+'</span></td><td class="p-2">'+escHtml(c.uname)+' <span class="text-gray-500 text-xs" dir="ltr">'+escHtml(c.phone||'')+'</span></td><td class="p-2 text-center"><button class="btn btn-secondary btn-sm" onclick="linkSchoolStudents([window._linkCand['+i+']])">ربط</button></td></tr>').join('')+'</table></div>':'<div class="text-sm text-gray-500">لا توجد أسماء مطابقة جديدة للربط.</div>')+'</div>';
   // rounds income
   const rg=(d.rounds||[]).reduce((o,r)=>{(o[r.group]=o[r.group]||[]).push(r);return o;},{});
   h+='<div class="card p-5 mb-6"><h3 class="font-black text-white mb-1">📊 المداخيل حسب الفوج والجولة</h3><div class="text-xs text-gray-500 mb-3">الوصولات المسجلة منذ '+(d.receipts_window_from||'—')+'</div><div class="grid md:grid-cols-2 gap-4">'+Object.keys(rg).map(g=>'<div><div class="font-bold text-gold-500 mb-1 text-sm">'+escHtml(g)+'</div><table class="w-full text-sm">'+rg[g].map(r=>'<tr class="border-t border-white/5"><td class="p-1">الجولة '+(r.round||'؟')+'</td><td class="p-1 text-center text-gray-400">'+r.n+' وصل</td><td class="p-1 text-left">'+bsDA(r.sum)+'</td></tr>').join('')+'<tr class="border-t border-white/20 font-bold"><td class="p-1">المجموع</td><td></td><td class="p-1 text-left">'+bsDA(sum(rg[g].map(r=>({amount:r.sum}))))+'</td></tr></table></div>').join('')+'</div></div>';
@@ -6956,6 +6964,13 @@ async function loadSchoolDashboard(){
   h+='<div class="card p-5 mb-6"><h3 class="font-black text-white mb-1">📵 تلاميذ المدرسة غير المسجلين في المنصة ('+notReg.length+')</h3><div class="text-xs text-gray-500 mb-3">مقارنة بالاسم واللقب. تشمل من له وصل أو تأخر في برنامج المدرسة فقط.</div>'+Object.keys(ng).sort().map(g=>'<div class="mb-3"><div class="font-bold text-gold-500 text-sm mb-1">'+escHtml(g)+' ('+ng[g].length+')</div><div class="text-sm text-gray-300 leading-7">'+ng[g].map(x=>escHtml(x.name)).join(' · ')+'</div></div>').join('')+(maybe.length?'<div class="mt-3 text-sm"><div class="font-bold text-gray-400 mb-1">قد يكونون مسجلين باسم مكتوب بطريقة أخرى:</div>'+maybe.map(x=>escHtml(x.name)+' ← <span class="text-gray-500">'+escHtml(x.m)+'</span>').join('<br>')+'</div>':'')+'<button class="btn btn-secondary btn-sm mt-3" onclick="copySchoolInvite()">📋 نسخ رسالة دعوة للتسجيل</button></div>';
   el.innerHTML=h;
 }
+async function linkSchoolStudents(pairs){
+  if(!pairs||!pairs.length) return;
+  const {data,error}=await supabaseClient.rpc('bs_link_students',{p_pairs:pairs.map(c=>({stu:c.stu,phone:c.phone}))});
+  if(error||!data||!data.ok) return showToast('فشل الربط: '+((error&&error.message)||(data&&data.error)||''),'error');
+  showToast('رُبط '+data.linked+' حساب'+(data.opened?' — وفُتح '+data.opened+' اشتراك':''),'success');
+  loadSchoolDashboard();
+}
 function copySchoolInvite(){
   const t='السلام عليكم 👋\nتلاميذ Berrah School: سجّلوا مجانًا في منصة الأستاذ براح https://berrah.app\nبعد التسجيل اكتب معلومات وصل الدفع في «المحفظة»، فيُفتح لك كل محتوى المنصة (دروس، مجلات، اختبارات) إلى نهاية جولتك.';
   navigator.clipboard.writeText(t).then(()=>showToast('نُسخت الرسالة','success')).catch(()=>prompt('انسخ الرسالة:',t));
@@ -6963,7 +6978,8 @@ function copySchoolInvite(){
 async function loadMySchoolArrears(){
   const el=document.getElementById('my-school-arrears'); if(!el||!supabaseClient||!currentUser) return;
   try{const {data}=await supabaseClient.rpc('my_school_arrears');
-    el.innerHTML=(data&&data.amount>0)?'<div class="p-3 mb-3 rounded-xl bg-red-500/10 text-red-300 text-sm">⏰ حسب سجل المدرسة، عليك مبلغ <b>'+bsDA(data.amount)+'</b> ('+escHtml(data.groups||'')+'). ادفعه في مكتب المدرسة، فيُفتح اشتراكك تلقائيًا بعد إرسال الوصل.</div>':'';
+    const lk=(data&&data.linked)?'<div class="p-3 mb-3 rounded-xl bg-emerald-500/10 text-emerald-300 text-sm">🔗 حسابك مربوط بملفك في Berrah School: يُفتح اشتراكك تلقائيًا بعد كل دفع في مكتب المدرسة، دون كتابة الوصل.</div>':'';
+    el.innerHTML=lk+((data&&data.amount>0)?'<div class="p-3 mb-3 rounded-xl bg-red-500/10 text-red-300 text-sm">⏰ حسب سجل المدرسة، عليك مبلغ <b>'+bsDA(data.amount)+'</b> ('+escHtml(data.groups||'')+'). ادفعه في مكتب المدرسة، فيُفتح اشتراكك تلقائيًا.</div>':'');
   }catch(e){}
 }
 async function prepareReceiptImage(file) {
