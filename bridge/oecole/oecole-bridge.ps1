@@ -76,14 +76,24 @@ try {
   }
   $rotExpr = if (Has 'RotationNumber') { 'p.RotationNumber' } else { 'null' }
   $typeExpr = if (Has 'Type') { 'p.[Type]' } else { 'null' }
+  $stuExpr = if (Has 'STU_ID') { 'p.STU_ID' } elseif (Has 'Student_Id') { 'p.Student_Id' } else { 'null' }
+  $codeExpr = if (Has 'Code') { 'p.Code' } else { 'null' }
 
   $windowDays = if ($Days -gt 0) { $Days } elseif ($cfg.windowDays) { [int]$cfg.windowDays } else { 60 }
   $from = (Get-Date).Date.AddDays(-$windowDays)
-  $sql = "select p.Id, p.[Date], ltrim(rtrim(p.Reference)) Reference, $nameExpr FullName, $grpExpr FullGroupe, p.Montant, $rotExpr RotationNumber, $typeExpr [Type]
+  $sql = "select p.Id, p.[Date], ltrim(rtrim(p.Reference)) Reference, $nameExpr FullName, $grpExpr FullGroupe, p.Montant, $rotExpr RotationNumber, $typeExpr [Type], $stuExpr StuId, $codeExpr StuCode
           from [$T] p $joins
           where p.Reference is not null and ltrim(rtrim(p.Reference)) <> '' and p.[Date] >= @from
           order by p.Id"
   $rows = (Query $sql @{ '@from' = $from }).Rows
+
+  # --- late-payment list (same source as oEcole's report "Retard paiement") ---
+  $arrRows = $null; $arrErr = $null
+  try {
+    $arrRows = (Query "select STU_ID, Code, FullName, FullGroupe, [Type], Mois, RotationNumber, Tarif, Retard
+                       from NMRetardStudentView where STU_ID is not null and isnull(Tarif,0) <> 0
+                       order by FullGroupe, FullName" $null).Rows
+  } catch { $arrErr = $_.Exception.Message }
 
   if ($Inspect) {
     $o = New-Object System.Collections.Generic.List[string]
@@ -93,6 +103,12 @@ try {
     $o.Add(($rows | Select-Object -Last 15 Id, @{n='Date';e={([datetime]$_.Date).ToString('yyyy-MM-dd')}}, Reference, FullName, FullGroupe, Montant, RotationNumber, Type | Format-Table -AutoSize | Out-String -Width 250))
     $o.Add("Distinct groups (fill school_group_map if names differ from the platform):")
     $rows | ForEach-Object { $_.FullGroupe } | Sort-Object -Unique | ForEach-Object { $o.Add("  - $_") }
+    $o.Add("")
+    if ($arrErr) { $o.Add("LATE-PAYMENT LIST ERROR: $arrErr") }
+    else {
+      $o.Add("Late-payment list (NMRetardStudentView): $($arrRows.Count) rows, $(@($arrRows | ForEach-Object { $_.STU_ID } | Sort-Object -Unique).Count) students")
+      $o.Add(($arrRows | Select-Object STU_ID, Code, FullName, FullGroupe, Type, Mois, RotationNumber, Tarif, Retard | Format-Table -AutoSize | Out-String -Width 250))
+    }
     $o | Set-Content -Path (Join-Path $here 'inspect.txt') -Encoding UTF8
     $o | ForEach-Object { Write-Host $_ }
     return
@@ -116,17 +132,45 @@ try {
       paid_on         = ([datetime]$r.Date).ToString('yyyy-MM-dd')
       rotation_number = if ($r.RotationNumber -is [DBNull]) { $null } else { [int]$r.RotationNumber }
       source_id       = [long]$r.Id
+      student_id      = if ($r.StuId -is [DBNull]) { $null } else { [long]$r.StuId }
+      student_code    = if ($r.StuCode -is [DBNull]) { $null } else { [string]$r.StuCode }
     })
   }
+  $headers = @{ apikey = $cfg.supabaseKey }
+  $base = $cfg.supabaseUrl.TrimEnd('/') + '/rest/v1/rpc/'
+  # late-payment list first, so the approval below uses fresh data (if it fails, nothing is auto-approved)
+  if ($arrErr) { Log "ERROR late-payment list: $arrErr" }
+  else {
+    $arrPayload = New-Object System.Collections.ArrayList
+    foreach ($a in $arrRows) {
+      [void]$arrPayload.Add([ordered]@{
+        stu_id          = [long]$a.STU_ID
+        code            = if ($a.Code -is [DBNull]) { $null } else { [string]$a.Code }
+        full_name       = if ($a.FullName -is [DBNull]) { $null } else { [string]$a.FullName }
+        groupe          = if ($a.FullGroupe -is [DBNull]) { $null } else { [string]$a.FullGroupe }
+        type            = if ($a.Type -is [DBNull]) { $null } else { [string]$a.Type }
+        mois            = if ($a.Mois -is [DBNull]) { $null } else { [string]$a.Mois }
+        rotation_number = if ($a.RotationNumber -is [DBNull]) { $null } else { [int]$a.RotationNumber }
+        amount          = if ($a.Tarif -is [DBNull]) { 0 } else { [double]$a.Tarif }
+      })
+    }
+    $aBody = @{ p_token = $cfg.bridgeToken; p_rows = $arrPayload.ToArray() } | ConvertTo-Json -Depth 5 -Compress
+    if ($arrPayload.Count -eq 0) { $aBody = $aBody -replace '"p_rows":(null|\{\})', '"p_rows":[]' }
+    try {
+      $aRes = Invoke-RestMethod -Method Post -Uri ($base + 'bridge_push_arrears') -Headers $headers `
+              -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($aBody)) -TimeoutSec 60
+      if (-not $aRes.ok) { Log "ERROR late-payment list refused: $($aRes.error)" }
+    } catch { Log ("ERROR late-payment list upload: " + $_.Exception.Message) }
+  }
+
   $body = @{ p_token = $cfg.bridgeToken; p_rows = $payload.ToArray(); p_window_from = $from.ToString('yyyy-MM-dd') } | ConvertTo-Json -Depth 5 -Compress
   if ($payload.Count -eq 0) { $body = $body -replace '"p_rows":(null|\{\})', '"p_rows":[]' }
   $bytes = [Text.Encoding]::UTF8.GetBytes($body)
-  $headers = @{ apikey = $cfg.supabaseKey }
-  $res = Invoke-RestMethod -Method Post -Uri ($cfg.supabaseUrl.TrimEnd('/') + '/rest/v1/rpc/bridge_push_receipts') `
+  $res = Invoke-RestMethod -Method Post -Uri ($base + 'bridge_push_receipts') `
          -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $bytes -TimeoutSec 60
   if (-not $res.ok) { throw "Supabase refused: $($res.error)" }
   if ($res.upserted -gt 0 -or $res.deleted -gt 0 -or $res.approved -gt 0) {
-    Log "sync ok: $($payload.Count) receipts in window, new/changed $($res.upserted), deleted $($res.deleted), auto-approved $($res.approved)"
+    Log "sync ok: $($payload.Count) receipts in window, new/changed $($res.upserted), deleted $($res.deleted), auto-approved $($res.approved), late students $($aRes.students)"
   }
 }
 catch {

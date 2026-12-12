@@ -5,11 +5,12 @@
 - الخادم: `.\CORE3` — القاعدة: `OECOLE` + السنة (`OECOLE2027` حاليًا، تُقرأ من `D:\OptimIT\LOGICIEL\oEcole3\network.ini`)
 - جدول المدفوعات: `PaiementStudent` (التاريخ، الاسم، الفوج `FullGroupe`، المبلغ `Montant`، رقم الوصل `Reference`، رقم الجولة `RotationNumber`)
 
-الجسر **يقرأ فقط** (SELECT)، ولا يعدّل أي شيء في البرنامج. كل دقيقتين يرسل وصولات آخر 60 يومًا إلى
+الجسر **يقرأ فقط** (SELECT)، ولا يعدّل أي شيء في البرنامج. كل دقيقتين يرسل قائمة «التأخر في الدفع» (NMRetardStudentView) إلى `school_arrears`، ثم وصولات آخر 60 يومًا إلى
 الجدول `school_receipts_registry` عبر الدالة `bridge_push_receipts` (مفتاح سرّي خاص بالحاسوب).
 
 ## التثبيت (مرة واحدة)
-1. في Supabase › SQL Editor: شغّل `sql/school_receipts_registry.sql` ثم `sql/school_receipts_auto.sql`.
+1. في Supabase › SQL Editor شغّل بالترتيب: `sql/school_receipts_registry.sql` ثم `sql/school_arrears.sql` ثم `sql/school_receipts_auto.sql`.
+   القاعدة: يُفتح الاشتراك تلقائيًا إذا وُجد رقم الوصل في oEcole بنفس الفوج ولم يكن التلميذ في قائمة التأخر في الدفع.
 2. على حاسوب المدرسة، في مجلد الجسر:
    ```
    powershell -ExecutionPolicy Bypass -File install.ps1

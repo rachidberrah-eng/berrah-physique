@@ -3,11 +3,12 @@
 -- The student uploads the photo, picks his group, the round number and how many rounds he paid.
 -- The subscription opens at once ONLY if the receipt number exists in
 -- public.school_receipts_registry (pushed from the school software oEcole3 by the bridge)
--- in the same group, with an amount >= min_amount of the paid rounds.
+-- in the same group, and the student is NOT in oEcole's late-payment list
+-- (public.school_arrears, see sql/school_arrears.sql). No amount condition.
 -- Otherwise the receipt stays 'pending' for the teacher (review_school_receipt_multi);
 -- it is approved automatically later if the bridge pushes the matching payment.
 -- The teacher can still cancel a receipt afterwards (revoke_school_receipt).
--- Run sql/school_receipts_registry.sql FIRST.
+-- Run sql/school_receipts_registry.sql and sql/school_arrears.sql FIRST.
 -- ============================================================
 
 -- Minimum receipt amount per round (DA)
@@ -39,7 +40,7 @@ drop function if exists public.submit_school_receipt(text,text,int,text,int);
 -- An ended round is refused. The receipt is checked against the registry of the school software.
 create or replace function public.submit_school_receipt(p_receipt_no text, p_group text, p_amount int, p_receipt_url text, p_round_no int, p_rounds int default 1)
 returns json language plpgsql security definer set search_path = public as $$
-declare u record; rid uuid; n int; today date; cur uuid; r record; ids uuid[]; i int; need int; nulls int; s record;
+declare u record; rid uuid; n int; today date; cur uuid; r record; ids uuid[]; i int; s record;
 begin
   if auth.uid() is null then return json_build_object('ok',false,'error','not_logged_in'); end if;
   select * into u from public.users where auth_user_id::text = auth.uid()::text limit 1;
@@ -70,12 +71,6 @@ begin
     cur := public.bs_next_round(cur);
     ids := ids || cur;
   end loop;
-  select sum(min_amount), count(*) filter (where min_amount is null) into need, nulls
-    from public.school_rounds where id = any(ids);
-  if nulls = 0 and coalesce(p_amount,0) < need then
-    return json_build_object('ok',false,'error','amount_too_low','need',need);
-  end if;
-
   -- always recorded as pending first; opened only if the school software confirms it
   insert into public.school_receipts(auth_uid, phone, student_name, receipt_no, group_name, amount, receipt_url,
          status, round_ids, req_round_no, req_rounds)
