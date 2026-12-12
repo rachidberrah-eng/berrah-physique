@@ -1,0 +1,137 @@
+# Berrah School - oEcole3 -> Supabase receipts bridge
+# READ-ONLY on the oEcole database: it only runs SELECT queries, never writes to oEcole.
+#
+#   powershell -ExecutionPolicy Bypass -File oecole-bridge.ps1 -Inspect   # show DB, columns, last receipts (no upload)
+#   powershell -ExecutionPolicy Bypass -File oecole-bridge.ps1 -Export    # write receipts.csv (no upload)
+#   powershell -ExecutionPolicy Bypass -File oecole-bridge.ps1            # sync once (used by the scheduled task)
+param([switch]$Inspect, [switch]$Export, [int]$Days = 0)
+
+$ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$cfgPath = Join-Path $here 'bridge.config.json'
+$logDir = Join-Path $here 'logs'
+if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir | Out-Null }
+$logFile = Join-Path $logDir ('bridge-' + (Get-Date -Format 'yyyy-MM') + '.log')
+function Log($msg) {
+  $line = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  ' + $msg
+  Add-Content -Path $logFile -Value $line -Encoding UTF8
+  if ($Inspect -or $Export -or [Environment]::UserInteractive) { Write-Host $line }
+}
+
+# one run at a time
+$mutex = New-Object System.Threading.Mutex($false, 'Local\BerrahOecoleBridge')
+if (-not $mutex.WaitOne(0)) { exit 0 }
+
+try {
+  if (-not (Test-Path $cfgPath)) { throw "bridge.config.json missing: run install.ps1 first" }
+  $cfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
+
+  # --- where is the oEcole database? (read from oEcole's own network.ini, follows the school year) ---
+  $oDir = if ($cfg.oecoleDir) { $cfg.oecoleDir } else { 'D:\OptimIT\LOGICIEL\oEcole3' }
+  $ini = @{}
+  $iniPath = Join-Path $oDir 'network.ini'
+  if (Test-Path $iniPath) {
+    foreach ($l in Get-Content $iniPath) { if ($l -match '^\s*([^=]+)=(.*)$') { $ini[$matches[1].Trim().ToUpper()] = $matches[2].Trim() } }
+  }
+  $server = if ($cfg.sqlServer) { $cfg.sqlServer } else {
+    $s = if ($ini['SERVER']) { $ini['SERVER'] } else { '.' }
+    if ($ini['INSTANCE']) { "$s\$($ini['INSTANCE'])" } else { $s }
+  }
+  $database = if ($cfg.sqlDatabase) { $cfg.sqlDatabase } else { "$($ini['DB'])$($ini['EXO'])" }
+  if (-not $database) { throw "cannot find the oEcole database name (network.ini)" }
+
+  $cs = "Server=$server;Database=$database;Connect Timeout=15;Application Name=BerrahBridge;ApplicationIntent=ReadOnly;"
+  if ($cfg.sqlUser) { $cs += "User ID=$($cfg.sqlUser);Password=$($cfg.sqlPassword);" } else { $cs += 'Integrated Security=SSPI;' }
+
+  $conn = New-Object System.Data.SqlClient.SqlConnection $cs
+  $conn.Open()
+  function Query($sql, $params) {
+    $cmd = $conn.CreateCommand(); $cmd.CommandText = $sql; $cmd.CommandTimeout = 60
+    if ($params) { foreach ($k in $params.Keys) { [void]$cmd.Parameters.AddWithValue($k, $params[$k]) } }
+    $da = New-Object System.Data.SqlClient.SqlDataAdapter $cmd
+    $dt = New-Object System.Data.DataTable
+    [void]$da.Fill($dt)
+    return ,$dt
+  }
+
+  # --- discover the payments table and its columns (no assumption on the exact schema) ---
+  $tbl = (Query "select top 1 TABLE_NAME from INFORMATION_SCHEMA.TABLES where TABLE_NAME in ('PaiementStudent','PaiementStudents') order by len(TABLE_NAME)" $null).Rows
+  if ($tbl.Count -eq 0) { throw "table PaiementStudent not found in $database" }
+  $T = $tbl[0].TABLE_NAME
+  $cols = @{}
+  foreach ($r in (Query "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME=@t" @{ '@t' = $T }).Rows) { $cols[$r.COLUMN_NAME.ToLower()] = $r.COLUMN_NAME }
+  function Has($c) { return $cols.ContainsKey($c.ToLower()) }
+  foreach ($need in 'Id','Date','Montant','Reference') { if (-not (Has $need)) { throw "column $need not found in $T (columns: $($cols.Values -join ', '))" } }
+
+  $joins = ''
+  $nameExpr = if (Has 'FullName') { 'p.FullName' } else { $joins += ' left join Student s on s.Id = p.STU_ID'; "ltrim(rtrim(isnull(s.Nom,'') + ' ' + isnull(s.Prenom,'')))" }
+  if (Has 'FullGroupe') { $grpExpr = 'p.FullGroupe' }
+  else {
+    $parts = @()
+    if (Has 'ROT_ID') { $joins += ' left join Rotation r on r.Id = p.ROT_ID'; $parts += 'r.Nom' }
+    if (Has 'GRP_ID') { $joins += ' left join Groupe g on g.Id = p.GRP_ID'; $parts += 'g.Nom' }
+    $grpExpr = if ($parts.Count) { 'coalesce(' + ($parts -join ',') + ')' } else { 'null' }
+  }
+  $rotExpr = if (Has 'RotationNumber') { 'p.RotationNumber' } else { 'null' }
+  $typeExpr = if (Has 'Type') { 'p.[Type]' } else { 'null' }
+
+  $windowDays = if ($Days -gt 0) { $Days } elseif ($cfg.windowDays) { [int]$cfg.windowDays } else { 60 }
+  $from = (Get-Date).Date.AddDays(-$windowDays)
+  $sql = "select p.Id, p.[Date], ltrim(rtrim(p.Reference)) Reference, $nameExpr FullName, $grpExpr FullGroupe, p.Montant, $rotExpr RotationNumber, $typeExpr [Type]
+          from [$T] p $joins
+          where p.Reference is not null and ltrim(rtrim(p.Reference)) <> '' and p.[Date] >= @from
+          order by p.Id"
+  $rows = (Query $sql @{ '@from' = $from }).Rows
+
+  if ($Inspect) {
+    Write-Host "SQL Server : $server"
+    Write-Host "Database   : $database"
+    Write-Host "Table      : $T"
+    Write-Host "Columns    : $($cols.Values -join ', ')"
+    Write-Host "Receipts since $($from.ToString('yyyy-MM-dd')) : $($rows.Count)"
+    $rows | Select-Object -Last 10 Id, @{n='Date';e={([datetime]$_.Date).ToString('yyyy-MM-dd')}}, Reference, FullName, FullGroupe, Montant, RotationNumber, Type | Format-Table -AutoSize | Out-String -Width 250 | Write-Host
+    Write-Host "Distinct groups (to fill school_group_map if names differ from the platform):"
+    $rows | ForEach-Object { $_.FullGroupe } | Sort-Object -Unique | ForEach-Object { Write-Host "  - $_" }
+    return
+  }
+  if ($Export) {
+    $out = Join-Path $here 'receipts.csv'
+    $rows | Select-Object Id, @{n='Date';e={([datetime]$_.Date).ToString('yyyy-MM-dd')}}, Reference, FullName, FullGroupe, Montant, RotationNumber, Type |
+      Export-Csv -Path $out -NoTypeInformation -Encoding UTF8
+    Log "exported $($rows.Count) receipts to $out"
+    return
+  }
+
+  # --- upload: the whole window each time (idempotent upsert; missing ones = deleted in oEcole) ---
+  $payload = New-Object System.Collections.ArrayList
+  foreach ($r in $rows) {
+    [void]$payload.Add([ordered]@{
+      receipt_no      = [string]$r.Reference
+      student_name    = if ($r.FullName -is [DBNull]) { $null } else { [string]$r.FullName }
+      group_name      = if ($r.FullGroupe -is [DBNull]) { $null } else { [string]$r.FullGroupe }
+      amount          = [math]::Round([double]$r.Montant)
+      paid_on         = ([datetime]$r.Date).ToString('yyyy-MM-dd')
+      rotation_number = if ($r.RotationNumber -is [DBNull]) { $null } else { [int]$r.RotationNumber }
+      source_id       = [long]$r.Id
+    })
+  }
+  $body = @{ p_token = $cfg.bridgeToken; p_rows = $payload.ToArray(); p_window_from = $from.ToString('yyyy-MM-dd') } | ConvertTo-Json -Depth 5 -Compress
+  if ($payload.Count -eq 0) { $body = $body -replace '"p_rows":(null|\{\})', '"p_rows":[]' }
+  $bytes = [Text.Encoding]::UTF8.GetBytes($body)
+  $headers = @{ apikey = $cfg.supabaseKey }
+  $res = Invoke-RestMethod -Method Post -Uri ($cfg.supabaseUrl.TrimEnd('/') + '/rest/v1/rpc/bridge_push_receipts') `
+         -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $bytes -TimeoutSec 60
+  if (-not $res.ok) { throw "Supabase refused: $($res.error)" }
+  if ($res.upserted -gt 0 -or $res.deleted -gt 0 -or $res.approved -gt 0) {
+    Log "sync ok: $($payload.Count) receipts in window, new/changed $($res.upserted), deleted $($res.deleted), auto-approved $($res.approved)"
+  }
+}
+catch {
+  Log ("ERROR: " + $_.Exception.Message)
+  exit 1
+}
+finally {
+  if ($conn) { $conn.Close() }
+  $mutex.ReleaseMutex()
+}

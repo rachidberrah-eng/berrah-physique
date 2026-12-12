@@ -6956,7 +6956,7 @@ async function submitSchoolReceipt() {
       if (typeof updateHeaderUI === 'function') updateHeaderUI();
       res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ الجولة ' + data.round_no + ': فُتح اشتراكك حتى ' + new Date(new Date(data.expires_at) - 1).toLocaleDateString('ar-DZ') + ' — كل محتوى المنصة متاح لك الآن</div>';
       showToast('🎉 فُتح اشتراكك', 'success');
-    } else res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ تم الإرسال، بانتظار تأكيد الأستاذ (لا توجد جولات مسجلة لفوجك بعد)</div>';
+    } else res.innerHTML = '<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm text-center">✅ تم استلام الوصل. لم يظهر بعد في سجل المدرسة، سيُفتح اشتراكك تلقائيًا بمجرد تسجيله في المكتب أو بعد مراجعة الأستاذ</div>';
     document.getElementById('sr-no').value = ''; document.getElementById('sr-photo').value = ''; document.getElementById('sr-round-no').value = '';
     loadMySchoolReceipts();
   } catch (e) {

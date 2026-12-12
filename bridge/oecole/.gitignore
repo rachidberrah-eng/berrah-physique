@@ -1,0 +1,5 @@
+bridge.config.json
+logs/
+receipts.csv
+register-token.sql
+run-hidden.vbs
