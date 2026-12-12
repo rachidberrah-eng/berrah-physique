@@ -1,8 +1,14 @@
 -- ============================================================
--- Automatic confirmation of Berrah School receipts (no teacher step)
--- The student uploads the photo, picks his group and how many rounds he paid:
--- the subscription opens at once until the end of the last paid round.
+-- Automatic confirmation of Berrah School receipts
+-- The student uploads the photo, picks his group, the round number and how many rounds he paid.
+-- The subscription opens at once ONLY if the receipt number exists in
+-- public.school_receipts_registry (pushed from the school software oEcole3 by the bridge)
+-- in the same group, and the student is NOT in oEcole's late-payment list
+-- (public.school_arrears, see sql/school_arrears.sql). No amount condition.
+-- Otherwise the receipt stays 'pending' for the teacher (review_school_receipt_multi);
+-- it is approved automatically later if the bridge pushes the matching payment.
 -- The teacher can still cancel a receipt afterwards (revoke_school_receipt).
+-- Run sql/school_receipts_registry.sql and sql/school_arrears.sql FIRST.
 -- ============================================================
 
 -- Minimum receipt amount per round (DA)
@@ -30,18 +36,19 @@ end $$;
 
 drop function if exists public.submit_school_receipt(text,text,int,text);
 drop function if exists public.submit_school_receipt(text,text,int,text,int);
--- The student types the round number written on the receipt: that round (and the following
--- ones if he paid several) of his group opens at once. An ended round is refused.
+-- The student types the round number written on the receipt and how many rounds it pays.
+-- An ended round is refused. The receipt is checked against the registry of the school software.
 create or replace function public.submit_school_receipt(p_receipt_no text, p_group text, p_amount int, p_receipt_url text, p_round_no int, p_rounds int default 1)
 returns json language plpgsql security definer set search_path = public as $$
-declare u record; rid uuid; n int; today date; cur uuid; r record; ids uuid[]; i int; last_end date; exp timestamptz; need int;
+declare u record; rid uuid; n int; today date; cur uuid; r record; ids uuid[]; i int; s record;
 begin
   if auth.uid() is null then return json_build_object('ok',false,'error','not_logged_in'); end if;
   select * into u from public.users where auth_user_id::text = auth.uid()::text limit 1;
   if not found then return json_build_object('ok',false,'error','no_profile'); end if;
-  if coalesce(trim(p_receipt_no),'') = '' then return json_build_object('ok',false,'error','no_receipt_no'); end if;
+  if public.bs_receipt_key(p_receipt_no) is null then return json_build_object('ok',false,'error','no_receipt_no'); end if;
   if p_round_no is null or p_round_no < 1 then return json_build_object('ok',false,'error','no_round_no'); end if;
-  if exists(select 1 from public.school_receipts where receipt_no = trim(p_receipt_no) and status <> 'rejected') then
+  if exists(select 1 from public.school_receipts
+             where public.bs_receipt_key(receipt_no) = public.bs_receipt_key(p_receipt_no) and status <> 'rejected') then
     return json_build_object('ok',false,'error','duplicate');
   end if;
   n := least(greatest(coalesce(p_rounds,1),1),6);
@@ -64,22 +71,19 @@ begin
     cur := public.bs_next_round(cur);
     ids := ids || cur;
   end loop;
-  select max(ends_on), coalesce(sum(min_amount),0) into last_end, need from public.school_rounds where id = any(ids);
-  if coalesce(p_amount,0) < need then
-    return json_build_object('ok',false,'error','amount_too_low','need',need);
-  end if;
-  exp := ((last_end + 1)::timestamp at time zone 'Africa/Algiers');
-
-  perform set_config('app.trusted_update','true',true);  -- allowed by protect_sensitive_user_columns
-  update public.users set has_active_subscription = true,
-         subscription_expires_at = greatest(coalesce(subscription_expires_at, now()), exp)
-   where auth_user_id::text = auth.uid()::text;
+  -- always recorded as pending first; opened only if the school software confirms it
   insert into public.school_receipts(auth_uid, phone, student_name, receipt_no, group_name, amount, receipt_url,
-         status, round_id, round_ids, expires_at, admin_note, reviewed_at)
+         status, round_ids, req_round_no, req_rounds)
   values (auth.uid(), u.phone, trim(coalesce(u.name,'')||' '||coalesce(u.lastname,'')), trim(p_receipt_no), p_group, p_amount, p_receipt_url,
-         'approved', ids[1], ids, exp, 'تأكيد آلي — الجولة ' || p_round_no, now())
+         'pending', ids, p_round_no, n)
   returning id into rid;
-  return json_build_object('ok',true,'id',rid,'auto',true,'expires_at',exp,'rounds',n,'round_no',p_round_no);
+
+  if public.bs_try_auto_approve(rid) then
+    select * into s from public.school_receipts where id = rid;
+    return json_build_object('ok',true,'id',rid,'auto',true,'expires_at',s.expires_at,'rounds',n,'round_no',p_round_no);
+  end if;
+  -- the reason (not found / other group / amount) is kept in admin_note for the teacher only
+  return json_build_object('ok',true,'id',rid,'auto',false,'pending',true,'round_no',p_round_no);
 end $$;
 grant execute on function public.submit_school_receipt(text,text,int,text,int,int) to authenticated;
 grant execute on function public.bs_next_round(uuid) to authenticated;
