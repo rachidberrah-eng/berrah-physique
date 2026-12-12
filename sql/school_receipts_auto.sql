@@ -70,6 +70,7 @@ begin
   end if;
   exp := ((last_end + 1)::timestamp at time zone 'Africa/Algiers');
 
+  perform set_config('app.trusted_update','true',true);  -- allowed by protect_sensitive_user_columns
   update public.users set has_active_subscription = true,
          subscription_expires_at = greatest(coalesce(subscription_expires_at, now()), exp)
    where auth_user_id::text = auth.uid()::text;
@@ -94,6 +95,7 @@ begin
   if r.status <> 'approved' then return json_build_object('ok',false,'error','not_approved'); end if;
   update public.school_receipts set status='rejected', admin_note=coalesce(nullif(p_note,''),'أُلغي من طرف الأستاذ'), reviewed_at=now() where id=p_id;
   select max(expires_at) into other from public.school_receipts where auth_uid = r.auth_uid and status='approved' and id <> p_id;
+  perform set_config('app.trusted_update','true',true);
   update public.users set subscription_expires_at = other,
          has_active_subscription = coalesce(other > now(), false)
    where auth_user_id::text = r.auth_uid::text and subscription_expires_at = r.expires_at;
