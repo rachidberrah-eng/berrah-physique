@@ -6917,7 +6917,7 @@ function bsToks(s){return bsNorm(s).split(' ').filter(x=>x.length>1);}
 function bsMatch(name, users){const et=bsToks(name);let best=0,bu=null;for(const u of users){const c=et.filter(x=>u.t.includes(x)).length;const sc=c/Math.max(2,Math.min(et.length,u.t.length));if(sc>best){best=sc;bu=u;}}return {score:best,user:bu};}
 function bsLev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 function bsWa(phone){const d=String(phone||'').replace(/\D/g,'');if(!d)return '';return d.startsWith('213')?d:(d.startsWith('0')?'213'+d.slice(1):d);}
-function bsDA(n){return (Math.round(n||0)).toLocaleString('fr-DZ').replace(/ /g,' ')+' دج';}
+function bsDA(n){return '\u2066'+(Math.round(n||0)).toLocaleString('fr-DZ').replace(/[\u202f\u00a0 ]/g,'\u00a0')+'\u2069 دج';}
 let _schoolDash=null;
 async function loadSchoolDashboard(){
   const el=document.getElementById('school-dash'); if(!el||!supabaseClient) return;
