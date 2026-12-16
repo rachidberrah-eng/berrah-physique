@@ -1473,7 +1473,7 @@ html.twa #pricing-compare-section,html.twa .pay-only,html.twa .balance-badge,htm
 <div><label class="form-label">رابط التسجيل / التواصل</label><input type="text" id="course-link" placeholder="رابط واتساب أو نموذج تسجيل" class="form-input"></div>
 <button onclick="addCourse()" class="btn btn-primary btn-block">➕ إضافة الدورة</button></div><div id="new-course-result" class="mt-4"></div></div>
 <div class="card p-6"><h2 class="text-xl font-black text-white mb-4">📋 الدورات الحالية</h2><div id="admin-courses-list" class="space-y-3"><div class="text-sm text-gray-500 text-center py-6">جارِ التحميل...</div></div></div>
-</div></div>
+</div><div class="card p-6 mt-6"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h2 class="text-xl font-black text-white">📝 المسجّلون في الدورة المكثفة <span id="course-reg-count" class="text-gold-500"></span></h2><div class="flex gap-2 flex-wrap"><a href="/dawra/" target="_blank" rel="noopener" class="btn btn-ghost text-sm">🔗 استمارة التسجيل</a><button onclick="loadCourseRegistrations()" class="btn btn-ghost text-sm">🔄 تحديث</button></div></div><div id="course-reg-list" class="overflow-x-auto"><div class="text-sm text-gray-500 text-center py-6">جارِ التحميل...</div></div></div></div>
 <div id="admin-settings" class="hidden"><div class="grid md:grid-cols-2 gap-6"><div class="card p-6 sm:p-8"><h2 class="text-2xl font-black text-white mb-2">🖼️ صورة الأستاذ</h2><p class="text-sm text-gray-400 mb-4">ستظهر في الواجهة الرئيسية</p><div class="flex flex-col items-center gap-4"><label for="teacher-photo-input" class="image-upload" id="teacher-photo-label"><div id="teacher-photo-preview">👨‍🏫</div><div class="overlay"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><div class="mt-1">تغيير</div></div></label><input type="file" id="teacher-photo-input" accept="image/*" style="display:none" onchange="uploadTeacherPhoto(event)"><button onclick="removeTeacherPhoto()" class="btn btn-ghost btn-sm text-red-400">🗑️ حذف الصورة</button></div></div><div class="card p-6 sm:p-8"><h2 class="text-2xl font-black text-white mb-2">🔒 تغيير الرقم السري</h2><p class="text-sm text-gray-400 mb-6">قم بتحديث رقمك السري بانتظام لحماية حسابك</p><form onsubmit="changeTeacherPassword(event)" class="space-y-4"><div><label class="form-label">الرقم السري الحالي</label><div class="pw-wrap"><input type="password" id="t-cp-current" class="form-input" required><button type="button" class="pw-toggle" onclick="togglePwVisibility('t-cp-current', this)" tabindex="-1">👁</button></div></div><div><label class="form-label">الرقم السري الجديد</label><div class="pw-wrap"><input type="password" id="t-cp-new" class="form-input" required minlength="6"><button type="button" class="pw-toggle" onclick="togglePwVisibility('t-cp-new', this)" tabindex="-1">👁</button></div></div><div><label class="form-label">تأكيد الرقم السري الجديد</label><div class="pw-wrap"><input type="password" id="t-cp-confirm" class="form-input" required><button type="button" class="pw-toggle" onclick="togglePwVisibility('t-cp-confirm', this)" tabindex="-1">👁</button></div></div><button type="submit" class="btn btn-primary btn-block">🔒 تحديث الرقم السري</button><div id="t-cp-result"></div></form></div><div class="card p-6 sm:p-8"><h2 class="text-2xl font-black text-white mb-2">📢 رسالة جماعية</h2><p class="text-sm text-gray-400 mb-6">أرسل إشعاراً لكل التلاميذ دفعة واحدة (يظهر في جرس الإشعارات)</p><button onclick="sendBroadcastNotification()" class="btn btn-primary btn-block">📢 إرسال رسالة لكل التلاميذ</button></div><div class="card p-6 sm:p-8 md:col-span-2"><h2 class="text-2xl font-black text-white mb-2">🎓 خطط الاشتراك</h2><p class="text-sm text-gray-400 mb-4">فعّل هذا الخيار ليصبح بإمكان أي تلميذ الاشتراك بخطة فصلية أو بخطة الموسم الدراسي الكامل (بخصم) بدل الدفع لكل درس على حدة — يفتح له كل دروس واختبارات وحصص الزوom والمتابعة الذكية تلقائياً</p>
   <label class="flex items-center gap-2 cursor-pointer mb-5"><input type="checkbox" id="subscription-mode-toggle" class="w-5 h-5 accent-[var(--gold)]"><span class="text-white font-bold">تفعيل خطط الاشتراك</span></label>
   <div class="grid sm:grid-cols-2 gap-4">
@@ -6241,7 +6241,7 @@ function showAdminTab(tab) {
   if (tab === 'objectives') loadAdminObjectives('1as');
   if (tab === 'generator') loadGeneratorUnitsList('1as');
   if (tab === 'live') loadAdminLiveSessions();
-  if (tab === 'courses') loadAdminCourses();
+  if (tab === 'courses') loadAdminCourses(); if (tab === 'courses') loadCourseRegistrations();
   if (tab === 'settings') loadSubscriptionSettings();
   if (tab === 'school') loadSchoolDashboard();
 }
@@ -8579,6 +8579,24 @@ function renderCouponsList() {
 // ============================================================
 // COURSES (دورات في الفيزياء) — admin management + public display
 // ============================================================
+async function loadCourseRegistrations() {
+  const box = document.getElementById('course-reg-list'); const cnt = document.getElementById('course-reg-count');
+  if (!box) return;
+  if (!supabaseClient) { box.innerHTML = '<div class="text-sm text-red-400 text-center py-6">تعذّر الاتصال بقاعدة البيانات</div>'; return; }
+  const { data, error } = await supabaseClient.rpc('get_course_registrations');
+  if (error) { box.innerHTML = `<div class="text-sm text-red-400 text-center py-6">تعذّر تحميل المسجّلين (${escHtml(error.message||'')})</div>`; return; }
+  const rows = data || [];
+  const paid = rows.filter(r => r.paid);
+  if (cnt) cnt.textContent = `(${rows.length} · دفع ${paid.length})`;
+  if (!rows.length) { box.innerHTML = '<div class="text-sm text-gray-500 text-center py-6">لا يوجد مسجّلون بعد</div>'; return; }
+  const ST = { sciences: 'علوم تجريبية', math: 'رياضيات', 'tech-math': 'تقني رياضي' };
+  box.innerHTML = `<table class="w-full text-sm text-right"><thead><tr class="text-gray-400 border-b border-white/10"><th class="py-2 px-2">الاسم واللقب</th><th class="py-2 px-2">الهاتف</th><th class="py-2 px-2">الشعبة</th><th class="py-2 px-2">الفوج</th><th class="py-2 px-2">مدرسة براح</th><th class="py-2 px-2">المبلغ</th><th class="py-2 px-2">الدفع</th><th class="py-2 px-2">دفع؟</th></tr></thead><tbody>` + rows.map(r => `<tr class="border-b border-white/5"><td class="py-2 px-2 text-white font-semibold">${escHtml(r.full_name)}${r.wilaya ? `<div class="text-xs text-gray-500">${escHtml(r.wilaya)}</div>` : ''}${r.note ? `<div class="text-xs text-gray-400">${escHtml(r.note)}</div>` : ''}</td><td class="py-2 px-2"><bdi dir="ltr">${escHtml(r.phone)}</bdi></td><td class="py-2 px-2">${ST[r.stream] || escHtml(r.stream)}</td><td class="py-2 px-2">${r.grp === 'special' ? '⭐ خاص' : 'عادي'}</td><td class="py-2 px-2">${r.school_student ? 'نعم' + (r.school_card ? ` <bdi dir="ltr">(${escHtml(r.school_card)})</bdi>` : '') : 'لا'}</td><td class="py-2 px-2"><bdi dir="rtl">${Number(r.amount)} دج</bdi></td><td class="py-2 px-2">${r.pay_method === 'baridimob' ? 'بريدي موب' : 'CCP'}</td><td class="py-2 px-2"><input type="checkbox" aria-label="تم الدفع" ${r.paid ? 'checked' : ''} onchange="setCourseRegPaid(${Number(r.id)}, this.checked)"></td></tr>`).join('') + '</tbody></table>';
+}
+async function setCourseRegPaid(id, paid) {
+  const { error } = await supabaseClient.rpc('set_course_registration_paid', { p_id: id, p_paid: paid });
+  if (error) alert('تعذّر الحفظ: ' + (error.message || ''));
+  loadCourseRegistrations();
+}
 async function loadAdminCourses() {
   const box = document.getElementById('admin-courses-list');
   if (!supabaseClient) { box.innerHTML = '<div class="text-sm text-red-400 text-center py-6">تعذّر الاتصال بقاعدة البيانات</div>'; return; }
