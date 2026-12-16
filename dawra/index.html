@@ -83,10 +83,6 @@ a{color:var(--cyan)}
 <label class="opt" style="margin:0"><input type="radio" name="school" value="no" checked><span>لا</span></label>
 <label class="opt" style="margin:0"><input type="radio" name="school" value="yes"><span>نعم<small>تخفيض 50%</small></span></label>
 </div>
-<div id="cardbox" class="hide">
-<label for="card">رقم بطاقتك في المدرسة <small>(للتحقق من التخفيض)</small></label>
-<input type="text" id="card" maxlength="30" dir="ltr">
-</div>
 <label>طريقة الدفع</label>
 <div class="opts">
 <label class="opt" style="margin:0"><input type="radio" name="pay" value="ccp" checked><span>حوالة CCP</span></label>
@@ -116,7 +112,7 @@ a{color:var(--cyan)}
   var $=function(id){return document.getElementById(id)};
   function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''}
   function amount(){var a=val('grp')==='special'?5000:2000;if(val('school')==='yes')a=a/2;return a}
-  function refresh(){$('amount').textContent=amount()+' دج';$('cardbox').className=val('school')==='yes'?'':'hide'}
+  function refresh(){$('amount').textContent=amount()+' دج'}
   document.querySelectorAll('input[type=radio]').forEach(function(r){r.addEventListener('change',refresh)});
   refresh();
   var MSG={name:'اكتب الاسم واللقب كاملين.',phone:'رقم الهاتف غير صحيح. اكتبه بعشرة أرقام يبدأ بـ 05 أو 06 أو 07.',stream:'اختر الشعبة.',busy:'الضغط كبير الآن. أعد المحاولة بعد دقائق.'};
@@ -129,7 +125,7 @@ a{color:var(--cyan)}
     if(!stream){err.textContent=MSG.stream;$('stream').focus();return}
     var b=$('btn');b.disabled=true;b.textContent='جارٍ التسجيل...';
     fetch(URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},
-      body:JSON.stringify({p_name:name,p_phone:phone,p_wilaya:$('wilaya').value,p_stream:stream,p_grp:val('grp'),p_school:val('school')==='yes',p_card:$('card').value,p_pay:val('pay'),p_note:$('note').value})})
+      body:JSON.stringify({p_name:name,p_phone:phone,p_wilaya:$('wilaya').value,p_stream:stream,p_grp:val('grp'),p_school:val('school')==='yes',p_card:'',p_pay:val('pay'),p_note:$('note').value})})
     .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
     .then(function(x){
       if(x.ok&&x.j&&x.j.ok){$('f').style.display='none';$('amount2').textContent=x.j.amount+' دج';$('done').style.display='block';window.scrollTo(0,0)}
