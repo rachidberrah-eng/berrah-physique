@@ -3073,6 +3073,23 @@ async function initCallListener() {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_calls' }, p => showIncomingCallBanner(p.new, uid))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_calls' }, p => { if (p.new.status !== 'ringing') hideIncomingCallBanner(p.new.id); })
       .subscribe();
+    ensureChatPush();
+  } catch (e) {}
+}
+// Keep this phone's push subscription saved (only if notifications were already allowed on /chat/).
+async function ensureChatPush() {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted' || !supabaseClient.functions) return;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const { data } = await supabaseClient.functions.invoke('chat-push', { body: { action: 'key' } });
+      if (!data || !data.publicKey) return;
+      const k = data.publicKey, pad = '='.repeat((4 - k.length % 4) % 4), raw = atob((k + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
+    }
+    const j = sub.toJSON();
+    await supabaseClient.rpc('chat_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent });
   } catch (e) {}
 }
 async function showIncomingCallBanner(r, uid) {

@@ -60,6 +60,8 @@ input,textarea{font:inherit;color:var(--text)}
 .it-last b{color:var(--text);font-weight:500}
 .badge{background:var(--badge);color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;font-size:12px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
 .badge.mut{background:var(--badge-muted)}
+.push-bar{margin:0 12px 8px;padding:9px 12px;border-radius:12px;background:var(--sel);font-size:13.5px;line-height:1.6;display:flex;gap:8px;align-items:center}
+.push-bar button{background:var(--accent);color:#fff;border-radius:9px;padding:5px 12px;font-weight:600;flex-shrink:0}
 .empty{color:var(--muted);text-align:center;padding:30px 16px;font-size:14px;line-height:1.8}
 /* main */
 .main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--chatbg);position:relative}
@@ -218,6 +220,7 @@ input,textarea{font:inherit;color:var(--text)}
       <button class="icon-btn hidden" id="btn-new" title="مجموعة أو قناة جديدة" onclick="openCreate()">✏️</button>
     </div>
     <div class="search"><span>🔍</span><input id="q" placeholder="ابحث عن محادثة أو شخص…" autocomplete="off"></div>
+    <div class="push-bar hidden" id="push-bar">🔔 فعّل الإشعارات لتصلك المكالمات والرسائل حتى والمنصة مغلقة <button onclick="setupPush(true)">تفعيل</button></div>
     <div class="list" id="list"><div class="empty">جارِ التحميل…</div></div>
   </aside>
   <main class="main" id="main">
@@ -309,7 +312,7 @@ async function boot(){
   route();
   checkRinging();
   window.addEventListener('hashchange', route);
-  try { if ('Notification' in window && Notification.permission === 'default') setTimeout(() => Notification.requestPermission(), 4000); } catch (e) {}
+  setupPush(false);
 }
 function gate(){
   const g = $('gate'); g.classList.remove('hidden');
@@ -555,6 +558,7 @@ async function doSend(args){
   msgs.push(tmp); const rto = replyTo; cancelReply(); render(true);
   try {
     const id = await rpc('chat_send', Object.assign({ p_chat: cur.id, p_reply_to: rto, p_body: null, p_file_path: null, p_file_name: null, p_file_size: null, p_duration: null }, args));
+    pushNotify({ type:'message', message_id: id });
     const i = msgs.findIndex(z => z.id === tmpId);
     if (msgs.some(z => z.id === id)) msgs.splice(i, 1); else if (i >= 0) { msgs[i].id = id; delete msgs[i]._pending; }
     render(true); scheduleList();
@@ -807,6 +811,7 @@ async function startCall(kind){
     const { data } = await sb.from('chat_calls').select('status').eq('id', id);
     if (data && data[0] && data[0].status === 'busy') { toast(nameOf(peer) + ' في مكالمة أخرى'); cleanupCall(); return; }
     call.outIce.splice(0).forEach(c => rpc('chat_call_ice_add', { p_call: id, p_candidate: c }).catch(() => {}));
+    pushNotify({ type:'call', call_id: id });
     callUi('ringing'); ring('back');
     call.timeout = setTimeout(() => { if (call && call.id === id && !call.answered) { toast('لم يُجب'); endCall('missed'); } }, 45000);
   } catch (e) { toast(errMsg(e)); cleanupCall(); }
@@ -826,7 +831,8 @@ async function onCallInsert(r){
 async function checkRinging(){
   try { const { data } = await sb.from('chat_calls').select('*').eq('callee', me).eq('status', 'ringing').order('created_at', { ascending:false }).limit(1);
     if (data && data[0]) onCallInsert(data[0]); } catch (e) {} }
-async function openIncomingById(id){ try { const { data } = await sb.from('chat_calls').select('*').eq('id', id); if (data && data[0]) onCallInsert(data[0]); else toast('انتهت المكالمة'); } catch (e) {} }
+async function openIncomingById(id){ try { const { data } = await sb.from('chat_calls').select('*').eq('id', id); const r = data && data[0];
+  if (r && r.status === 'ringing') onCallInsert(r); else { toast('انتهت المكالمة'); if (r) go(r.chat_id); } } catch (e) {} }
 async function acceptCall(){
   if (!call || call.role !== 'callee') return;
   stopRing(); call.answered = true; callUi('connecting');
@@ -884,6 +890,32 @@ async function flipCam(){ if (!call || !call.local || !call.pc) return;
 window.addEventListener('pagehide', () => { if (!call || !call.id || !accessToken) return;
   try { fetch(SB_URL + '/rest/v1/rpc/chat_call_end', { method:'POST', keepalive:true, headers:{ 'Content-Type':'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + accessToken },
     body: JSON.stringify({ p_call: call.id, p_status: call.answered ? 'ended' : (call.role === 'caller' ? 'missed' : 'declined') }) }); } catch (e) {} });
+
+// ---------- phone notifications (Web Push) ----------
+function pushNotify(body){ try { if (sb.functions) sb.functions.invoke('chat-push', { body }).catch(() => {}); } catch (e) {} }
+function b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function setupPush(ask){
+  const bar = $('push-bar');
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || !sb.functions) return;
+    if (Notification.permission === 'denied') { if (ask) toast('الإشعارات ممنوعة: فعّلها من إعدادات المتصفح'); bar.classList.add('hidden'); return; }
+    if (Notification.permission === 'default') {
+      if (!ask) { bar.classList.remove('hidden'); return; }
+      const r = await Notification.requestPermission(); if (r !== 'granted') { bar.classList.add('hidden'); return; }
+    }
+    bar.classList.add('hidden');
+    const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' }); await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const { data, error } = await sb.functions.invoke('chat-push', { body: { action: 'key' } });
+      if (error || !data || !data.publicKey) return;
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(data.publicKey) });
+    }
+    const j = sub.toJSON();
+    await rpc('chat_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent });
+    if (ask) toast('تم تفعيل الإشعارات ✅');
+  } catch (e) { if (ask) toast('تعذّر تفعيل الإشعارات'); }
+}
 
 boot().catch(e => { console.error(e); toast('تعذّر الاتصال'); });
 </script>
