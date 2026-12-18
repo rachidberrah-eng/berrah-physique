@@ -3050,6 +3050,7 @@ function updateHeaderUI() {
     try { const nx = sessionStorage.getItem('bp-next'); if (nx && nx.indexOf(location.origin + '/chat/') === 0 && supabaseClient) {
       supabaseClient.auth.getSession().then(r => { if (r && r.data && r.data.session) { sessionStorage.removeItem('bp-next'); location.href = nx; } }); } } catch (e) {}
     refreshChatBadge();
+    initCallListener();
     refreshNotifications();
     refreshPendingPaymentsBadge();
     subscribeToRealtimeUpdates();
@@ -3060,6 +3061,37 @@ function updateHeaderUI() {
   updateMobileNav();
   toggleAssistantFab();
 }
+
+// Incoming «رسائل براح» calls while the student/teacher is on the main page → banner that opens /chat/.
+let _callListener = null, _callRing = null;
+async function initCallListener() {
+  try {
+    if (_callListener || !supabaseClient) return;
+    const { data } = await supabaseClient.auth.getSession();
+    const uid = data && data.session && data.session.user.id; if (!uid) return;
+    _callListener = supabaseClient.channel('calls-main-' + uid)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_calls' }, p => showIncomingCallBanner(p.new, uid))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_calls' }, p => { if (p.new.status !== 'ringing') hideIncomingCallBanner(p.new.id); })
+      .subscribe();
+  } catch (e) {}
+}
+async function showIncomingCallBanner(r, uid) {
+  if (!r || r.callee !== uid || r.status !== 'ringing') return;
+  let name = 'مستخدم';
+  try { const { data } = await supabaseClient.rpc('chat_profiles', { p_ids: [r.caller] }); if (data && data[0]) name = data[0].name; } catch (e) {}
+  hideIncomingCallBanner();
+  const d = document.createElement('div'); d.id = 'incoming-call'; d.dataset.id = r.id;
+  d.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#0b132b;color:#fff;border:1px solid rgba(56,189,248,.5);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.5);width:min(420px,94vw);direction:rtl';
+  const safe = String(name).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  d.innerHTML = `<div style="font-size:28px">${r.kind === 'video' ? '🎥' : '📞'}</div><div style="flex:1;min-width:0"><div style="font-weight:700">${safe}</div><div style="font-size:13px;opacity:.8">${r.kind === 'video' ? 'مكالمة فيديو واردة' : 'مكالمة صوتية واردة'}</div></div>
+    <button id="ic-no" style="background:#ef4444;color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px">✕</button><a id="ic-ok" href="/chat/#call=${r.id}" style="background:#22c55e;color:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:20px;text-decoration:none">✓</a>`;
+  document.body.appendChild(d);
+  d.querySelector('#ic-no').onclick = () => { supabaseClient.rpc('chat_call_end', { p_call: r.id, p_status: 'declined' }); hideIncomingCallBanner(); };
+  try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const beep = () => { const t = ctx.currentTime; [0, 0.45].forEach((x, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = i ? 660 : 880; g.gain.setValueAtTime(0.0001, t + x); g.gain.exponentialRampToValueAtTime(0.12, t + x + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + x + 0.35); o.connect(g).connect(ctx.destination); o.start(t + x); o.stop(t + x + 0.4); }); if (navigator.vibrate) navigator.vibrate([400, 200, 400]); };
+    beep(); _callRing = setInterval(beep, 2000); } catch (e) {}
+  setTimeout(() => hideIncomingCallBanner(r.id), 50000);
+}
+function hideIncomingCallBanner(id) { const d = document.getElementById('incoming-call'); if (d && (!id || d.dataset.id === id)) d.remove(); if (!document.getElementById('incoming-call')) { clearInterval(_callRing); _callRing = null; if (navigator.vibrate) navigator.vibrate(0); } }
 
 // Unread counter for «رسائل براح» (/chat/). Silent if the chat tables are not installed yet.
 async function refreshChatBadge() {
