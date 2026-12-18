@@ -449,9 +449,10 @@ function msgHtml(m, tail, first){
   else {
     if (m.reply_to) { const r = msgs.find(x => x.id === m.reply_to);
       inner += `<div class="quote" onclick="jumpTo(${m.reply_to})"><div class="qn">${r ? esc(cur.kind === 'channel' ? cur.title : nameOf(r.sender)) : 'رسالة'}</div><div class="qb">${r ? esc(preview(r)) : 'رسالة أقدم'}</div></div>`; }
-    if (m.kind === 'image') inner += `<img class="img" data-path="${esc(m.file_path)}" alt="صورة" onclick="viewImg(this)">`;
+    if ((m.kind === 'image' || m.kind === 'voice') && !m.file_path) inner += `<div class="txt deleted">🕓 ${m.kind === 'image' ? 'الصورة' : 'التسجيل الصوتي'} لم يعد متاحًا (يُحذف بعد 60 يومًا)</div>`;
+    else if (m.kind === 'image') inner += `<img class="img" data-path="${esc(m.file_path)}" alt="صورة" onclick="viewImg(this)">`;
     if (m.kind === 'file') inner += `<div class="file" onclick="openFile('${esc(m.file_path)}')"><div class="fi">PDF</div><div><div class="fn">${esc(m.file_name || 'ملف')}</div><div class="fs">${fmtSize(m.file_size)}</div></div></div>`;
-    if (m.kind === 'voice') inner += `<div class="voice" data-path="${esc(m.file_path)}" data-dur="${m.duration || 0}"><button class="pb" onclick="playVoice(this)">▶</button><div class="wave">${wave(m.id)}</div><div class="vd">${fmtDur(m.duration)}</div></div>`;
+    if (m.kind === 'voice' && m.file_path) inner += `<div class="voice" data-path="${esc(m.file_path)}" data-dur="${m.duration || 0}"><button class="pb" onclick="playVoice(this)">▶</button><div class="wave">${wave(m.id)}</div><div class="vd">${fmtDur(m.duration)}</div></div>`;
     if (m.body && m.kind !== 'file') inner += `<div class="txt">${linkify(m.body)}`;
     else inner += '<div class="txt">';
     inner += `<span class="meta">${m.edited_at ? 'معدّلة · ' : ''}${fmtTime(m.created_at)}</span></div>`;
@@ -601,8 +602,8 @@ async function startRec(){
     try { const p = await upload(blob, ext, mt); await doSend({ p_kind:'voice', p_body:null, p_file_path:p, p_file_name:'voice.' + ext, p_file_size: blob.size, p_duration: Math.round(dur * 10) / 10 }); }
     catch (e) { toast('فشل إرسال التسجيل'); } };
   mr.start(250);
-  $('comp').innerHTML = `<button class="icon-btn" title="إلغاء" onclick="stopRec(true)">🗑️</button><div class="rec"><span id="rec-t">0:00</span><span class="dot"></span></div><button class="send" title="إرسال" onclick="stopRec(false)" style="transform:scaleX(-1)">➤</button>`;
-  rec.timer = setInterval(() => { const el = $('rec-t'); if (el) el.textContent = fmtDur((Date.now() - rec.t0) / 1000); if (Date.now() - rec.t0 > 300e3) stopRec(false); }, 250);
+  $('comp').innerHTML = `<button class="icon-btn" title="إلغاء" onclick="stopRec(true)">🗑️</button><div class="rec"><span id="rec-t">0:00</span><span style="opacity:.6;font-weight:400">/ 2:00</span><span class="dot"></span></div><button class="send" title="إرسال" onclick="stopRec(false)" style="transform:scaleX(-1)">➤</button>`;
+  rec.timer = setInterval(() => { const el = $('rec-t'); if (el) el.textContent = fmtDur((Date.now() - rec.t0) / 1000); if (Date.now() - rec.t0 >= 120e3) { toast('الحد الأقصى للتسجيل دقيقتان'); stopRec(false); } }, 250);
 }
 function stopRec(cancel){ if (!rec) return; rec.cancel = cancel; rec.mr.stop(); }
 

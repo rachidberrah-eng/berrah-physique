@@ -69,6 +69,25 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     if (body.action === "key") return json({ publicKey: k.public_key });
 
+    // Nightly clean-up (called by pg_cron with the token kept in push_config):
+    // deletes chat images and voice notes older than N days from storage.
+    if (body.action === "cleanup") {
+      const { data: cfg } = await admin.from("push_config").select("cron_token").eq("id", 1).maybeSingle();
+      if (!cfg?.cron_token || body.token !== cfg.cron_token) return json({ error: "forbidden" }, 403);
+      const days = Math.max(30, Number(body.days) || 60);
+      const before = new Date(Date.now() - days * 864e5).toISOString();
+      let removed = 0;
+      for (let round = 0; round < 20; round++) {
+        const { data: rows } = await admin.from("chat_messages").select("id, file_path")
+          .in("kind", ["image", "voice"]).not("file_path", "is", null).lt("created_at", before).limit(200);
+        if (!rows || !rows.length) break;
+        await admin.storage.from("chat-media").remove(rows.map((r) => r.file_path));
+        await admin.from("chat_messages").update({ file_path: null }).in("id", rows.map((r) => r.id));
+        removed += rows.length;
+      }
+      return json({ removed });
+    }
+
     // TURN relay servers for calls (Metered Open Relay). Set the secrets
     // METERED_DOMAIN (e.g. berrah.metered.live) and METERED_API_KEY in Supabase → Edge Functions → Secrets.
     if (body.action === "ice") {
