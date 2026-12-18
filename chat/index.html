@@ -754,17 +754,34 @@ async function checkCallable(){
   if (!cur || cur.kind !== 'dm') return;
   try { if (await rpc('chat_can_call', { p_chat: cur.id })) { ['btn-call-a','btn-call-v'].forEach(id => $(id).classList.remove('hidden')); iceServers(); } } catch (e) {}
 }
-function ring(kind){ stopRing(); try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); ringCtx.resume && ringCtx.resume(); } catch (e) { return; }
+// Ringtones are real audio files: louder than generated tones and, on iPhone, not muted by the silent switch.
+const RING_IN = new Audio('/chat/ring.wav'), RING_BACK = new Audio('/chat/ringback.wav');
+[RING_IN, RING_BACK].forEach(a => { a.loop = true; a.preload = 'auto'; a.volume = 1; });
+let audioUnlocked = false;
+function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true;
+  [RING_IN, RING_BACK].forEach(a => { a.muted = true; const p = a.play(); if (p) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; audioUnlocked = false; }); });
+  try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); ringCtx.resume(); } catch (e) {} }
+['pointerdown','touchstart','keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive:true }));
+let vibT = null;
+function ring(kind){
+  stopRing();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  const a = kind === 'back' ? RING_BACK : RING_IN; a.currentTime = 0; a.muted = false;
+  const p = a.play(); if (p) p.catch(() => fallbackRing(kind));
+  if (kind !== 'back' && navigator.vibrate) { navigator.vibrate([700, 300, 700, 300]); vibT = setInterval(() => navigator.vibrate([700, 300, 700, 300]), 2600); }
+}
+function fallbackRing(kind){ try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); ringCtx.resume && ringCtx.resume(); } catch (e) { return; }
   const tone = (f, t0, dur, vol, type) => { const o = ringCtx.createOscillator(), g = ringCtx.createGain(); o.type = type; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.setValueAtTime(vol, t0 + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g).connect(ringCtx.destination); o.start(t0); o.stop(t0 + dur + 0.02); };
-  const beep = () => { try { const t = ringCtx.currentTime;
-      if (kind === 'back') { tone(425, t, 1.0, 0.25, 'sine'); }
-      else { [0, 0.18, 0.36, 0.54].forEach((d, i) => { tone(i % 2 ? 1175 : 880, t + d, 0.16, 0.7, 'square'); tone(i % 2 ? 1568 : 1319, t + d, 0.16, 0.35, 'triangle'); });
-             [1.0, 1.18, 1.36, 1.54].forEach((d, i) => { tone(i % 2 ? 1175 : 880, t + d, 0.16, 0.7, 'square'); tone(i % 2 ? 1568 : 1319, t + d, 0.16, 0.35, 'triangle'); }); }
-    if (kind !== 'back' && navigator.vibrate) navigator.vibrate([700, 300, 700, 300]); } catch (e) {} };
+  const beep = () => { const t = ringCtx.currentTime;
+    if (kind === 'back') tone(425, t, 1.0, 0.25, 'sine');
+    else [0, 0.18, 0.36, 0.54, 1.0, 1.18, 1.36, 1.54].forEach((d, i) => tone(i % 2 ? 1175 : 880, t + d, 0.16, 0.8, 'square')); };
   beep(); ringT = setInterval(beep, kind === 'back' ? 3000 : 2600); }
-function stopRing(){ clearInterval(ringT); ringT = null; if (navigator.vibrate) navigator.vibrate(0); }
+function stopRing(){ clearInterval(ringT); ringT = null; clearInterval(vibT); vibT = null;
+  [RING_IN, RING_BACK].forEach(a => { try { a.pause(); a.currentTime = 0; } catch (e) {} });
+  if (navigator.vibrate) navigator.vibrate(0);
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} }
 function callUi(state){
   const o = $('call'); o.classList.remove('hidden'); o.classList.toggle('ringing', state === 'ringing' || state === 'incoming');
   const vid = call && call.kind === 'video';
