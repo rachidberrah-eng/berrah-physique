@@ -79,9 +79,28 @@ try {
   $stuExpr = if (Has 'STU_ID') { 'p.STU_ID' } elseif (Has 'Student_Id') { 'p.Student_Id' } else { 'null' }
   $codeExpr = if (Has 'Code') { 'p.Code' } else { 'null' }
 
+  # --- phone numbers of the student and of his parent (Student table), for automatic opening ---
+  $phoneSel = ''; $stuPhoneCols = @(); $parPhoneCols = @()
+  if ($stuExpr -ne 'null') {
+    try {
+      $sCols = (Query "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Student' and (COLUMN_NAME like '%tel%' or COLUMN_NAME like '%phone%' or COLUMN_NAME like '%mobile%' or COLUMN_NAME like '%portable%' or COLUMN_NAME like '%gsm%')" $null).Rows
+      foreach ($c in $sCols) {
+        $n = [string]$c.COLUMN_NAME
+        if ($n -match '(?i)pere|mere|parent|tuteur|tutor|father|mother|resp|urgence') { $parPhoneCols += $n } else { $stuPhoneCols += $n }
+      }
+      if ($stuPhoneCols.Count -or $parPhoneCols.Count) {
+        if ($joins -notmatch 'join Student sp') { $joins += " left join Student sp on sp.Id = $stuExpr" }
+        $i = 0
+        foreach ($n in $stuPhoneCols) { $phoneSel += ", cast(sp.[$n] as nvarchar(60)) SPH$i"; $i++ }
+        $i = 0
+        foreach ($n in $parPhoneCols) { $phoneSel += ", cast(sp.[$n] as nvarchar(60)) PPH$i"; $i++ }
+      }
+    } catch { Log "phone columns not read: $($_.Exception.Message)" }
+  }
+
   $windowDays = if ($Days -gt 0) { $Days } elseif ($cfg.windowDays) { [int]$cfg.windowDays } else { 60 }
   $from = (Get-Date).Date.AddDays(-$windowDays)
-  $sql = "select p.Id, p.[Date], ltrim(rtrim(p.Reference)) Reference, $nameExpr FullName, $grpExpr FullGroupe, p.Montant, $rotExpr RotationNumber, $typeExpr [Type], $stuExpr StuId, $codeExpr StuCode
+  $sql = "select p.Id, p.[Date], ltrim(rtrim(p.Reference)) Reference, $nameExpr FullName, $grpExpr FullGroupe, p.Montant, $rotExpr RotationNumber, $typeExpr [Type], $stuExpr StuId, $codeExpr StuCode$phoneSel
           from [$T] p $joins
           where p.Reference is not null and ltrim(rtrim(p.Reference)) <> '' and p.[Date] >= @from
           order by p.Id"
@@ -99,6 +118,7 @@ try {
     $o = New-Object System.Collections.Generic.List[string]
     $o.Add("SQL Server : $server"); $o.Add("Database   : $database"); $o.Add("Table      : $T")
     $o.Add("Columns    : $($cols.Values -join ', ')")
+    $o.Add("Student phone columns: $($stuPhoneCols -join ', ')  | parent phone columns: $($parPhoneCols -join ', ')")
     $o.Add("Receipts since $($from.ToString('yyyy-MM-dd')) : $($rows.Count)")
     $o.Add(($rows | Select-Object -Last 15 Id, @{n='Date';e={([datetime]$_.Date).ToString('yyyy-MM-dd')}}, Reference, FullName, FullGroupe, Montant, RotationNumber, Type | Format-Table -AutoSize | Out-String -Width 250))
     $o.Add("Distinct groups (fill school_group_map if names differ from the platform):")
@@ -134,6 +154,8 @@ try {
       source_id       = [long]$r.Id
       student_id      = if ($r.StuId -is [DBNull]) { $null } else { [long]$r.StuId }
       student_code    = if ($r.StuCode -is [DBNull]) { $null } else { [string]$r.StuCode }
+      student_phones  = @(for ($k = 0; $k -lt $stuPhoneCols.Count; $k++) { $v = $r["SPH$k"]; if (-not ($v -is [DBNull]) -and "$v".Trim()) { "$v".Trim() } })
+      parent_phones   = @(for ($k = 0; $k -lt $parPhoneCols.Count; $k++) { $v = $r["PPH$k"]; if (-not ($v -is [DBNull]) -and "$v".Trim()) { "$v".Trim() } })
     })
   }
   $headers = @{ apikey = $cfg.supabaseKey }
@@ -170,7 +192,7 @@ try {
          -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $bytes -TimeoutSec 60
   if (-not $res.ok) { throw "Supabase refused: $($res.error)" }
   if ($res.upserted -gt 0 -or $res.deleted -gt 0 -or $res.approved -gt 0) {
-    Log "sync ok: $($payload.Count) receipts in window, new/changed $($res.upserted), deleted $($res.deleted), auto-approved $($res.approved), late students $($aRes.students)"
+    Log "sync ok: $($payload.Count) receipts in window, new/changed $($res.upserted), deleted $($res.deleted), auto-approved $($res.approved), opened by phone $($res.opened), late students $($aRes.students)"
   }
 }
 catch {

@@ -23,5 +23,11 @@
    insert into public.school_group_map(oecole_group, platform_group) values ('اسم الفوج في oEcole', 'الثالثة ثانوي physique A');
    ```
 
+## الفتح الآلي بالهاتف (دون طلب من التلميذ)
+شغّل مرة واحدة `sql/school_auto_phone.sql` في SQL Editor، وانسخ `oecole-bridge.ps1` الجديد إلى مجلد الجسر.
+عند كل مزامنة: كل دفعة في oEcole يُفتح بها اشتراك الحساب الذي رقم هاتفه = هاتف التلميذ (أو هاتف وليّه إن كان حسابًا واحدًا فقط)، حتى نهاية الجولة المدفوعة.
+لا يُفتح شيء إذا كان التلميذ في قائمة التأخر. التقرير: `select * from public.school_auto_opens_report;`
+(`no_account` = لا حساب بهذا الهاتف، `ambiguous` = هاتف الولي مشترك بين عدة حسابات).
+
 إذا رفض SQL Server الدخول بحساب ويندوز، ضع `sqlUser` و `sqlPassword` في `bridge.config.json`.
 السجلّ في `logs\bridge-YYYY-MM.log`.
