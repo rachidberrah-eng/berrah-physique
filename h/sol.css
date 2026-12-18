@@ -5,4 +5,4 @@ main{max-width:760px;margin:0 auto;padding:12px}
 h2{font-size:17px;color:#C00000;margin:0 0 6px}.q{color:#334155;font-size:15.5px}
 .step{margin:6px 0}.m{direction:ltr;text-align:left;background:#f8fafc;border-radius:8px;padding:6px 10px;margin:4px 0;overflow-x:auto}
 .res{border-right:4px solid #16A34A;background:#f0fdf4;padding:6px 10px;border-radius:6px;margin:8px 0}
-footer{text-align:center;color:#64748b;font-size:13px;padding:18px}a{color:#1F4E9A}svg{max-width:100%;height:auto}
+footer{text-align:center;color:#64748b;font-size:13px;padding:18px}a{color:#1F4E9A}svg{max-width:100%;height:auto}.katex{direction:ltr;unicode-bidi:isolate}.m .katex-display{margin:.3em 0}
