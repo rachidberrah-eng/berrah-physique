@@ -752,7 +752,7 @@ sb.auth.onAuthStateChange && sb.auth.onAuthStateChange((_e, s) => { accessToken 
 async function checkCallable(){
   ['btn-call-a','btn-call-v'].forEach(id => $(id).classList.add('hidden'));
   if (!cur || cur.kind !== 'dm') return;
-  try { if (await rpc('chat_can_call', { p_chat: cur.id })) ['btn-call-a','btn-call-v'].forEach(id => $(id).classList.remove('hidden')); } catch (e) {}
+  try { if (await rpc('chat_can_call', { p_chat: cur.id })) { ['btn-call-a','btn-call-v'].forEach(id => $(id).classList.remove('hidden')); iceServers(); } } catch (e) {}
 }
 function ring(kind){ stopRing(); try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); ringCtx.resume && ringCtx.resume(); } catch (e) { return; }
   const beep = () => { try { const t = ringCtx.currentTime; [0, 0.45].forEach((d, i) => { if (kind === 'back' && i) return; const o = ringCtx.createOscillator(), g = ringCtx.createGain();
@@ -774,8 +774,17 @@ function callUi(state){
     (vid ? `<div><button id="c-cam" onclick="toggleCam()">📷</button><small>الكاميرا</small></div><div><button onclick="flipCam()">🔄</button><small>تبديل</small></div>` : '') +
     `<div><button class="end" onclick="hangup()">✆</button><small>إنهاء</small></div>`;
 }
-function newPc(){
-  const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+let turnCache = null;
+async function iceServers(){
+  if (!turnCache || turnCache.t < Date.now() - 6 * 3600e3) {
+    let extra = [];
+    try { if (sb.functions) { const { data } = await sb.functions.invoke('chat-push', { body: { action: 'ice' } }); extra = (data && data.iceServers) || []; } } catch (e) {}
+    turnCache = { t: Date.now(), list: extra };
+  }
+  return ICE_SERVERS.concat(turnCache.list);
+}
+function newPc(servers){
+  const pc = new RTCPeerConnection({ iceServers: servers || ICE_SERVERS });
   pc.onicecandidate = e => { if (!e.candidate || !call) return; const c = e.candidate.toJSON ? e.candidate.toJSON() : e.candidate;
     if (call.id) rpc('chat_call_ice_add', { p_call: call.id, p_candidate: c }).catch(() => {}); else call.outIce.push(c); };
   pc.ontrack = e => { const st = e.streams[0]; if (!st) return;
@@ -802,7 +811,7 @@ async function startCall(kind){
   const local = await getMedia(kind); if (!local) { cleanupCall(); return; }
   if (!call) { local.getTracks().forEach(t => t.stop()); return; }
   call.local = local; showLocal();
-  const pc = call.pc = newPc(); local.getTracks().forEach(t => pc.addTrack(t, local));
+  const pc = call.pc = newPc(await iceServers()); local.getTracks().forEach(t => pc.addTrack(t, local));
   const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
   try {
     const id = await rpc('chat_call_start', { p_chat: call.chatId, p_kind: kind, p_offer: { type: offer.type, sdp: offer.sdp } });
@@ -838,7 +847,7 @@ async function acceptCall(){
   stopRing(); call.answered = true; callUi('connecting');
   const local = await getMedia(call.kind); if (!local) { endCall('declined'); return; }
   call.local = local; showLocal();
-  const pc = call.pc = newPc(); local.getTracks().forEach(t => pc.addTrack(t, local));
+  const pc = call.pc = newPc(await iceServers()); local.getTracks().forEach(t => pc.addTrack(t, local));
   try {
     await pc.setRemoteDescription(call.offer);
     const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
