@@ -72,6 +72,17 @@ Deno.serve(async (req) => {
     // TURN relay servers for calls (Metered Open Relay). Set the secrets
     // METERED_DOMAIN (e.g. berrah.metered.live) and METERED_API_KEY in Supabase → Edge Functions → Secrets.
     if (body.action === "ice") {
+      // Option 1: a static Metered credential (secrets METERED_TURN_USERNAME + METERED_TURN_PASSWORD)
+      const tu = Deno.env.get("METERED_TURN_USERNAME"), tp = Deno.env.get("METERED_TURN_PASSWORD");
+      if (tu && tp) {
+        return json({ iceServers: [
+          { urls: "stun:stun.relay.metered.ca:80" },
+          { urls: ["turn:global.relay.metered.ca:80", "turn:global.relay.metered.ca:80?transport=tcp",
+                   "turn:global.relay.metered.ca:443", "turns:global.relay.metered.ca:443?transport=tcp"],
+            username: tu, credential: tp },
+        ] });
+      }
+      // Option 2: Metered REST API (secrets METERED_DOMAIN + METERED_API_KEY)
       const dom = Deno.env.get("METERED_DOMAIN"), key = Deno.env.get("METERED_API_KEY");
       if (!dom || !key) return json({ iceServers: [] });
       try {
