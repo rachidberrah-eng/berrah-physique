@@ -179,6 +179,23 @@ input,textarea{font:inherit;color:var(--text)}
 .gate .card{background:var(--panel);border-radius:18px;padding:28px 22px;max-width:380px}
 .gate h1{font-size:21px;margin:8px 0}
 .gate p{color:var(--muted);line-height:1.8;margin-bottom:16px}
+.call{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 30%,#1e3a8a,#020617 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(40px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.call video.rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.call video.lv{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;width:28vw;max-width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:#111;z-index:2;transform:scaleX(-1)}
+.call .ci{position:relative;z-index:1;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.call .ci .av{width:110px;height:110px;font-size:40px;margin:0 auto 14px;box-shadow:0 0 0 10px rgba(255,255,255,.06),0 0 0 22px rgba(255,255,255,.03)}
+.call.ringing .ci .av{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(255,255,255,.08),0 0 0 36px rgba(255,255,255,.04)}}
+.call .cn{font-size:24px;font-weight:700}
+.call .cs{font-size:15px;opacity:.85;margin-top:6px;direction:rtl}
+.call.has-video .ci{position:absolute;top:calc(20px + env(safe-area-inset-top));right:16px;text-align:right}
+.call.has-video .ci .av{display:none}
+.call .cb{margin-top:auto;position:relative;z-index:2;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.call .cb button{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);font-size:24px;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.call .cb button.off{background:#fff;color:#0f172a}
+.call .cb button.end{background:#ef4444}
+.call .cb button.ok{background:#22c55e}
+.call .cb small{display:block;text-align:center;font-size:11.5px;margin-top:5px;opacity:.85}
 .hidden{display:none!important}
 @media (max-width:760px){
   .app{border:0}
@@ -210,6 +227,8 @@ input,textarea{font:inherit;color:var(--text)}
         <button class="icon-btn back" onclick="closeChat()">→</button>
         <div id="h-av"></div>
         <div class="head-info" onclick="openInfo()"><div class="head-title" id="h-title"></div><div class="head-sub" id="h-sub"></div></div>
+        <button class="icon-btn hidden" id="btn-call-a" title="مكالمة صوتية" onclick="startCall('audio')">📞</button>
+        <button class="icon-btn hidden" id="btn-call-v" title="مكالمة فيديو" onclick="startCall('video')">🎥</button>
         <button class="icon-btn" onclick="openChatMenu(event)">⋮</button>
       </div>
       <div class="pinbar hidden" id="pinbar" onclick="jumpTo(cur.pinned_message_id)"><div class="bar"></div><div style="flex:1;min-width:0"><div class="t">📌 رسالة مثبتة</div><div class="b" id="pin-body"></div></div><button class="icon-btn hidden" id="unpin" onclick="event.stopPropagation();pin(null)">✕</button></div>
@@ -221,6 +240,13 @@ input,textarea{font:inherit;color:var(--text)}
 </div>
 <input type="file" id="file-in" class="hidden" accept="image/*,application/pdf">
 <div class="toast" id="toast"></div>
+<div class="call hidden" id="call">
+  <video class="rv hidden" id="rv" autoplay playsinline></video>
+  <video class="lv hidden" id="lv" autoplay playsinline muted></video>
+  <audio id="ra" autoplay></audio>
+  <div class="ci"><div id="c-av"></div><div class="cn" id="c-name"></div><div class="cs" id="c-status"></div></div>
+  <div class="cb" id="c-btns"></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -274,13 +300,14 @@ async function boot(){
   const { data } = await sb.auth.getSession();
   const s = data && data.session;
   if (!s) { gate(); return; }
-  me = s.user.id;
+  me = s.user.id; accessToken = s.access_token || '';
   try { const p = await rpc('chat_profiles', { p_ids: [me] }); if (p && p[0]) { profiles[me] = p[0]; isTeacher = !!p[0].is_teacher; } } catch (e) {}
   $('app').classList.remove('hidden');
   if (isTeacher) { $('btn-new').classList.remove('hidden'); $('btn-reports').classList.remove('hidden'); }
   await refreshList();
   subscribe();
   route();
+  checkRinging();
   window.addEventListener('hashchange', route);
   try { if ('Notification' in window && Notification.permission === 'default') setTimeout(() => Notification.requestPermission(), 4000); } catch (e) {}
 }
@@ -292,6 +319,7 @@ function gate(){
 async function route(){
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('join')) return showInvite(h.get('join'));
+  if (h.get('call')) { const cid = h.get('call'); history.replaceState(null, '', location.pathname); return openIncomingById(cid); }
   if (h.get('c')) { if (!cur || cur.id !== h.get('c')) openChat(h.get('c')); }
   else if (cur) { closeChat(true); }
 }
@@ -334,7 +362,7 @@ async function openChat(id){
   if (!c) { toast('المحادثة غير موجودة'); location.hash = ''; return; }
   cur = c; msgs = []; reactions = {}; replyTo = null; hasOlder = false;
   $('app').classList.add('open'); $('main-empty').classList.add('hidden'); $('conv').classList.remove('hidden');
-  renderList(); renderHead(); renderBottom(); cancelReply();
+  renderList(); renderHead(); renderBottom(); cancelReply(); checkCallable();
   $('msgs').innerHTML = '<div class="empty">جارِ التحميل…</div>';
   await loadMsgs();
   render(true);
@@ -585,6 +613,9 @@ function subscribe(){
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, p => onNew(p.new))
     .on('postgres_changes', { event:'UPDATE', schema:'public', table:'chat_messages' }, p => onUpd(p.new))
     .on('postgres_changes', { event:'*', schema:'public', table:'chat_reactions' }, p => onRx(p))
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_calls' }, p => onCallInsert(p.new))
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'chat_calls' }, p => onCallUpdate(p.new))
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_call_ice' }, p => onIce(p.new))
     .on('postgres_changes', { event:'UPDATE', schema:'public', table:'chats' }, p => { if (cur && p.new.id === cur.id) { cur.pinned_message_id = p.new.pinned_message_id; renderPin(); } scheduleList(); })
     .subscribe();
 }
@@ -709,6 +740,150 @@ async function showInvite(code){
   bg.querySelector('#jx').onclick = () => { bg.remove(); location.hash = ''; };
   bg.querySelector('#jn').onclick = async () => { try { const id = await rpc('chat_join', { p_code: code }); bg.remove(); await refreshList(); go(id); } catch (e) { toast(errMsg(e)); } };
 }
+
+// ---------- calls (WebRTC, one-to-one) ----------
+const ICE_SERVERS = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }].concat(window.BERRAH_TURN || []);
+let call = null, ringT = null, ringCtx = null, callTick = null, accessToken = '';
+sb.auth.onAuthStateChange && sb.auth.onAuthStateChange((_e, s) => { accessToken = s && s.access_token || ''; });
+async function checkCallable(){
+  ['btn-call-a','btn-call-v'].forEach(id => $(id).classList.add('hidden'));
+  if (!cur || cur.kind !== 'dm') return;
+  try { if (await rpc('chat_can_call', { p_chat: cur.id })) ['btn-call-a','btn-call-v'].forEach(id => $(id).classList.remove('hidden')); } catch (e) {}
+}
+function ring(kind){ stopRing(); try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); ringCtx.resume && ringCtx.resume(); } catch (e) { return; }
+  const beep = () => { try { const t = ringCtx.currentTime; [0, 0.45].forEach((d, i) => { if (kind === 'back' && i) return; const o = ringCtx.createOscillator(), g = ringCtx.createGain();
+      o.frequency.value = kind === 'back' ? 425 : (i ? 660 : 880); g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(kind === 'back' ? 0.05 : 0.12, t + d + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + (kind === 'back' ? 1.0 : 0.35)); o.connect(g).connect(ringCtx.destination); o.start(t + d); o.stop(t + d + 1.05); });
+    if (kind !== 'back' && navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {} };
+  beep(); ringT = setInterval(beep, kind === 'back' ? 3000 : 2000); }
+function stopRing(){ clearInterval(ringT); ringT = null; if (navigator.vibrate) navigator.vibrate(0); }
+function callUi(state){
+  const o = $('call'); o.classList.remove('hidden'); o.classList.toggle('ringing', state === 'ringing' || state === 'incoming');
+  const vid = call && call.kind === 'video';
+  $('c-av').innerHTML = avatar(call.peer, nameOf(call.peer));
+  $('c-name').textContent = nameOf(call.peer);
+  const st = { calling:'جارٍ الاتصال…', ringing:'يرنّ…', incoming: vid ? '🎥 مكالمة فيديو واردة' : '📞 مكالمة صوتية واردة', connecting:'جارٍ الربط…' }[state];
+  if (st) $('c-status').textContent = st;
+  const b = $('c-btns');
+  if (state === 'incoming') b.innerHTML = `<div><button class="end" onclick="hangup()">✆</button><small>رفض</small></div><div><button class="ok" onclick="acceptCall()">${vid ? '🎥' : '📞'}</button><small>ردّ</small></div>`;
+  else b.innerHTML = `<div><button id="c-mute" onclick="toggleMute()">🎙️</button><small>الميكروفون</small></div>` +
+    (vid ? `<div><button id="c-cam" onclick="toggleCam()">📷</button><small>الكاميرا</small></div><div><button onclick="flipCam()">🔄</button><small>تبديل</small></div>` : '') +
+    `<div><button class="end" onclick="hangup()">✆</button><small>إنهاء</small></div>`;
+}
+function newPc(){
+  const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  pc.onicecandidate = e => { if (!e.candidate || !call) return; const c = e.candidate.toJSON ? e.candidate.toJSON() : e.candidate;
+    if (call.id) rpc('chat_call_ice_add', { p_call: call.id, p_candidate: c }).catch(() => {}); else call.outIce.push(c); };
+  pc.ontrack = e => { const st = e.streams[0]; if (!st) return;
+    if (call && call.kind === 'video') { const v = $('rv'); v.srcObject = st; v.classList.remove('hidden'); $('call').classList.add('has-video'); }
+    $('ra').srcObject = st; $('ra').play().catch(() => {}); };
+  pc.onconnectionstatechange = () => { if (!call) return; const s = pc.connectionState;
+    if (s === 'connected') { stopRing(); if (!call.t0) { call.t0 = Date.now(); clearInterval(callTick); callTick = setInterval(() => { $('c-status').textContent = fmtDur((Date.now() - call.t0) / 1000); }, 1000); $('c-status').textContent = '0:00'; } }
+    if (s === 'failed') { toast('تعذّر الاتصال: قد تمنع شبكتك الاتصال المباشر'); endCall('failed'); }
+    if (s === 'disconnected') $('c-status').textContent = 'انقطع الاتصال… جارٍ المحاولة'; };
+  return pc;
+}
+async function getMedia(kind){
+  try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true },
+    video: kind === 'video' ? { facingMode:'user', width:{ ideal:640 }, height:{ ideal:480 } } : false }); }
+  catch (e) { toast(kind === 'video' ? 'اسمح باستعمال الكاميرا والميكروفون' : 'اسمح باستعمال الميكروفون'); return null; }
+}
+function showLocal(){ if (call.kind !== 'video' || !call.local) return; const v = $('lv'); v.srcObject = call.local; v.classList.remove('hidden'); }
+async function startCall(kind){
+  if (call) { toast('أنت في مكالمة'); return; }
+  if (!window.RTCPeerConnection || !navigator.mediaDevices) { toast('المكالمات غير مدعومة في هذا المتصفح'); return; }
+  const peer = cur.other_user; await loadProfiles([peer]);
+  call = { role:'caller', kind, chatId: cur.id, peer, outIce: [], inIce: [] };
+  callUi('calling');
+  const local = await getMedia(kind); if (!local) { cleanupCall(); return; }
+  if (!call) { local.getTracks().forEach(t => t.stop()); return; }
+  call.local = local; showLocal();
+  const pc = call.pc = newPc(); local.getTracks().forEach(t => pc.addTrack(t, local));
+  const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+  try {
+    const id = await rpc('chat_call_start', { p_chat: call.chatId, p_kind: kind, p_offer: { type: offer.type, sdp: offer.sdp } });
+    if (!call) { rpc('chat_call_end', { p_call: id, p_status: 'missed' }).catch(() => {}); return; }
+    call.id = id;
+    const { data } = await sb.from('chat_calls').select('status').eq('id', id);
+    if (data && data[0] && data[0].status === 'busy') { toast(nameOf(peer) + ' في مكالمة أخرى'); cleanupCall(); return; }
+    call.outIce.splice(0).forEach(c => rpc('chat_call_ice_add', { p_call: id, p_candidate: c }).catch(() => {}));
+    callUi('ringing'); ring('back');
+    call.timeout = setTimeout(() => { if (call && call.id === id && !call.answered) { toast('لم يُجب'); endCall('missed'); } }, 45000);
+  } catch (e) { toast(errMsg(e)); cleanupCall(); }
+}
+async function onCallInsert(r){
+  if (r.callee !== me || r.status !== 'ringing') return;
+  if (call) { if (call.id !== r.id) rpc('chat_call_end', { p_call: r.id, p_status: 'declined' }).catch(() => {}); return; }
+  if (Date.now() - new Date(r.created_at).getTime() > 50000) return;
+  await loadProfiles([r.caller]);
+  call = { role:'callee', id: r.id, kind: r.kind, chatId: r.chat_id, peer: r.caller, offer: r.offer, outIce: [], inIce: [] };
+  callUi('incoming'); ring('in');
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    try { const n = new Notification((r.kind === 'video' ? '🎥 ' : '📞 ') + nameOf(r.caller), { body:'مكالمة واردة', icon:'/icon-192.png', tag:'call-' + r.id, requireInteraction:true }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
+  }
+  call.timeout = setTimeout(() => { if (call && call.id === r.id && !call.answered) cleanupCall(); }, 50000);
+}
+async function checkRinging(){
+  try { const { data } = await sb.from('chat_calls').select('*').eq('callee', me).eq('status', 'ringing').order('created_at', { ascending:false }).limit(1);
+    if (data && data[0]) onCallInsert(data[0]); } catch (e) {} }
+async function openIncomingById(id){ try { const { data } = await sb.from('chat_calls').select('*').eq('id', id); if (data && data[0]) onCallInsert(data[0]); else toast('انتهت المكالمة'); } catch (e) {} }
+async function acceptCall(){
+  if (!call || call.role !== 'callee') return;
+  stopRing(); call.answered = true; callUi('connecting');
+  const local = await getMedia(call.kind); if (!local) { endCall('declined'); return; }
+  call.local = local; showLocal();
+  const pc = call.pc = newPc(); local.getTracks().forEach(t => pc.addTrack(t, local));
+  try {
+    await pc.setRemoteDescription(call.offer);
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    await rpc('chat_call_answer', { p_call: call.id, p_answer: { type: ans.type, sdp: ans.sdp } });
+    await pullIce(); callUi('connecting');
+  } catch (e) { toast('انتهت المكالمة'); cleanupCall(); }
+}
+async function pullIce(){ if (!call || !call.pc) return;
+  const { data } = await sb.from('chat_call_ice').select('*').eq('call_id', call.id).eq('from_user', call.peer).order('id', { ascending:true });
+  call.seen = call.seen || new Set();
+  for (const r of (data || [])) { if (call.seen.has(r.id)) continue; call.seen.add(r.id); try { await call.pc.addIceCandidate(r.candidate); } catch (e) {} }
+  for (const c of call.inIce.splice(0)) { try { await call.pc.addIceCandidate(c); } catch (e) {} } }
+async function onIce(r){
+  if (!call || r.call_id !== call.id || r.from_user === me) return;
+  call.seen = call.seen || new Set(); if (call.seen.has(r.id)) return;
+  if (call.pc && call.pc.remoteDescription) { call.seen.add(r.id); try { await call.pc.addIceCandidate(r.candidate); } catch (e) {} } else call.inIce.push(r.candidate);
+}
+async function onCallUpdate(r){
+  if (!call || r.id !== call.id) return;
+  if (r.status === 'accepted' && call.role === 'caller' && !call.answered) {
+    call.answered = true; clearTimeout(call.timeout); stopRing(); callUi('connecting');
+    try { await call.pc.setRemoteDescription(r.answer); await pullIce(); } catch (e) { endCall('failed'); }
+  } else if (['declined','missed','ended','failed','busy'].includes(r.status)) {
+    if (r.status === 'declined' && call.role === 'caller') toast('رُفضت المكالمة');
+    else if (r.status === 'missed' && call.role === 'callee' && !call.answered) toast('مكالمة فائتة من ' + nameOf(call.peer));
+    else if (r.status === 'ended') toast('انتهت المكالمة');
+    cleanupCall();
+  }
+}
+function hangup(){ if (!call) return; endCall(call.answered ? 'ended' : (call.role === 'caller' ? 'missed' : 'declined')); }
+function endCall(status){ const c = call; if (!c) return; if (c.id) rpc('chat_call_end', { p_call: c.id, p_status: status }).catch(() => {}); cleanupCall(); }
+function cleanupCall(){
+  const c = call; call = null; stopRing(); clearInterval(callTick);
+  if (c) { clearTimeout(c.timeout); try { c.pc && c.pc.close(); } catch (e) {} if (c.local) c.local.getTracks().forEach(t => t.stop()); }
+  ['rv','lv','ra'].forEach(id => { const el = $(id); el.srcObject = null; }); $('rv').classList.add('hidden'); $('lv').classList.add('hidden');
+  const o = $('call'); o.classList.add('hidden'); o.classList.remove('has-video', 'ringing');
+  if (cur && c && cur.id === c.chatId) setTimeout(async () => { const n = msgs.length; await loadMsgs(); if (msgs.length !== n) render(true); }, 900);
+  scheduleList();
+}
+function toggleMute(){ if (!call || !call.local) return; const t = call.local.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('c-mute').classList.toggle('off', !t.enabled); $('c-mute').textContent = t.enabled ? '🎙️' : '🔇'; }
+function toggleCam(){ if (!call || !call.local) return; const t = call.local.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('c-cam').classList.toggle('off', !t.enabled); }
+async function flipCam(){ if (!call || !call.local || !call.pc) return;
+  call.facing = call.facing === 'environment' ? 'user' : 'environment';
+  try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: call.facing, width:{ ideal:640 }, height:{ ideal:480 } } });
+    const nt = s.getVideoTracks()[0], old = call.local.getVideoTracks()[0];
+    const snd = call.pc.getSenders().find(x => x.track && x.track.kind === 'video'); if (snd) await snd.replaceTrack(nt);
+    if (old) { call.local.removeTrack(old); old.stop(); } call.local.addTrack(nt); $('lv').style.transform = call.facing === 'user' ? 'scaleX(-1)' : 'none'; $('lv').srcObject = call.local;
+  } catch (e) { toast('تعذّر تبديل الكاميرا'); } }
+window.addEventListener('pagehide', () => { if (!call || !call.id || !accessToken) return;
+  try { fetch(SB_URL + '/rest/v1/rpc/chat_call_end', { method:'POST', keepalive:true, headers:{ 'Content-Type':'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + accessToken },
+    body: JSON.stringify({ p_call: call.id, p_status: call.answered ? 'ended' : (call.role === 'caller' ? 'missed' : 'declined') }) }); } catch (e) {} });
 
 boot().catch(e => { console.error(e); toast('تعذّر الاتصال'); });
 </script>
