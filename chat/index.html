@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>رسائل براح</title>
+<meta name="theme-color" content="#091329">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://exouvznkkgptvgqanawf.supabase.co">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(function(){ try { if (localStorage.getItem('bp-theme') === 'light') document.documentElement.setAttribute('data-theme','light'); } catch(e){} })();
+</script>
+<style>
+:root{
+  --bg:#040714;--panel:#0b132b;--panel2:#0f1b3b;--line:rgba(148,163,184,.16);
+  --text:#e8eefc;--muted:#8a98b8;--accent:#38bdf8;--accent2:#2563eb;--danger:#ff6b7f;
+  --in:#13224a;--out:#1d4ed8;--out-text:#fff;--chatbg:#060c1f;--hover:rgba(56,189,248,.08);
+  --sel:rgba(56,189,248,.16);--badge:#38bdf8;--badge-muted:#475569;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#eef4ff;--panel:#ffffff;--panel2:#f1f5fb;--line:rgba(15,23,42,.10);
+  --text:#0f172a;--muted:#64748b;--accent:#1d4ed8;--accent2:#0284c7;--danger:#dc2626;
+  --in:#ffffff;--out:#dbeafe;--out-text:#0f172a;--chatbg:#e6eefb;--hover:rgba(29,78,216,.06);
+  --sel:rgba(29,78,216,.12);--badge:#1d4ed8;--badge-muted:#94a3b8;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--text)}
+.app{display:flex;height:100dvh;max-width:1400px;margin:0 auto;border-inline:1px solid var(--line)}
+/* sidebar */
+.side{width:380px;flex-shrink:0;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.side-top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:17px;flex:1;display:flex;align-items:center;gap:8px}
+.brand a{color:var(--muted);text-decoration:none;font-size:20px;line-height:1}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--muted);flex-shrink:0}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.search{margin:8px 12px;position:relative}
+.search input{width:100%;padding:9px 38px 9px 12px;border-radius:22px;border:1px solid var(--line);background:var(--panel2);outline:none}
+.search input:focus{border-color:var(--accent)}
+.search span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.list{flex:1;overflow-y:auto}
+.sec-title{padding:10px 16px 4px;font-size:12px;color:var(--muted);font-weight:600}
+.item{display:flex;gap:11px;align-items:center;padding:8px 12px;cursor:pointer;border-radius:10px;margin:1px 6px}
+.item:hover{background:var(--hover)}
+.item.active{background:var(--sel)}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:18px;flex-shrink:0;position:relative}
+.av.sm{width:36px;height:36px;font-size:14px}
+.av .k{position:absolute;bottom:-2px;left:-2px;background:var(--panel);border-radius:50%;width:19px;height:19px;display:grid;place-items:center;font-size:11px}
+.it-main{flex:1;min-width:0}
+.it-row{display:flex;align-items:center;gap:6px}
+.it-title{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it-time{font-size:12px;color:var(--muted);flex-shrink:0}
+.it-last{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.it-last b{color:var(--text);font-weight:500}
+.badge{background:var(--badge);color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;font-size:12px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.badge.mut{background:var(--badge-muted)}
+.empty{color:var(--muted);text-align:center;padding:30px 16px;font-size:14px;line-height:1.8}
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--chatbg);position:relative}
+.main-empty{flex:1;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.main-empty .pill{background:var(--panel);padding:8px 16px;border-radius:18px;font-size:14px}
+.head{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);min-height:58px}
+.head .back{display:none}
+.head-info{flex:1;min-width:0;cursor:pointer}
+.head-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-sub{font-size:13px;color:var(--muted)}
+.pinbar{display:flex;align-items:center;gap:10px;padding:6px 14px;background:var(--panel);border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.pinbar .bar{width:3px;align-self:stretch;background:var(--accent);border-radius:2px}
+.pinbar .t{color:var(--accent);font-weight:600;font-size:12.5px}
+.pinbar .b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.msgs{flex:1;overflow-y:auto;overflow-anchor:none;padding:10px 4% 6px;display:flex;flex-direction:column;gap:2px}
+.day{align-self:center;background:rgba(0,0,0,.25);color:#fff;font-size:12.5px;padding:3px 11px;border-radius:12px;margin:10px 0 6px}
+[data-theme="light"] .day{background:rgba(15,23,42,.35)}
+.sys{align-self:center;background:rgba(0,0,0,.2);color:#e2e8f0;font-size:12.5px;padding:3px 11px;border-radius:12px;margin:4px 0}
+.row{display:flex;gap:6px;align-items:flex-end;max-width:100%}
+.row.out{flex-direction:row-reverse;align-self:flex-end}
+.row.in{align-self:flex-start}
+.row .av.sm{visibility:hidden}
+.row.tail .av.sm{visibility:visible}
+.bub{max-width:min(520px,78vw);background:var(--in);padding:6px 10px 5px;border-radius:14px;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.12);word-wrap:break-word;overflow-wrap:anywhere}
+.row.out .bub{background:var(--out);color:var(--out-text)}
+.row.in.tail .bub{border-bottom-right-radius:4px}
+.row.out.tail .bub{border-bottom-left-radius:4px}
+.bub.hl{animation:hl 1.4s}
+@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
+.who{font-size:13px;font-weight:700;margin-bottom:2px}
+.who .tch{font-size:11px;font-weight:500;opacity:.8}
+.txt{white-space:pre-wrap;line-height:1.55}
+.txt a{color:inherit;text-decoration:underline}
+.meta{font-size:11px;opacity:.65;float:left;margin:6px 8px 0 0;white-space:nowrap;direction:ltr}
+.quote{border-right:3px solid var(--accent);background:rgba(127,127,127,.12);border-radius:6px;padding:3px 8px;margin-bottom:4px;font-size:13px;cursor:pointer}
+.row.out .quote{border-right-color:currentColor}
+.quote .qn{font-weight:700;font-size:12.5px;color:var(--accent)}
+.row.out .quote .qn{color:inherit}
+.quote .qb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;max-width:420px}
+.img{display:block;max-width:100%;max-height:300px;border-radius:10px;margin:-2px -6px 4px;cursor:zoom-in;min-width:120px;min-height:80px;background:rgba(127,127,127,.15);object-fit:cover}
+.file{display:flex;align-items:center;gap:10px;padding:4px 0;cursor:pointer;min-width:200px}
+.file .fi{width:44px;height:44px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0}
+.row.out .file .fi{background:rgba(255,255,255,.25)}
+[data-theme="light"] .row.out .file .fi{background:var(--accent)}
+.file .fn{font-weight:600;font-size:14px;word-break:break-all;unicode-bidi:plaintext}
+.file .fs{font-size:12px;opacity:.7;direction:ltr;text-align:right}
+.voice{display:flex;align-items:center;gap:10px;min-width:220px;padding:2px 0}
+.voice .pb{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.row.out .voice .pb{background:rgba(255,255,255,.25)}
+[data-theme="light"] .row.out .voice .pb{background:var(--accent)}
+.voice .wave{flex:1;height:26px;display:flex;align-items:center;gap:2px;direction:ltr}
+.voice .wave i{display:block;width:3px;border-radius:2px;background:currentColor;opacity:.35}
+.voice .wave i.on{opacity:1}
+.voice .vd{font-size:12px;opacity:.75;direction:ltr;min-width:34px}
+.reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;clear:both}
+.rc{background:rgba(127,127,127,.18);border-radius:12px;padding:1px 8px;font-size:13px;display:flex;gap:4px;align-items:center}
+.rc.me{background:var(--accent);color:#fff}
+.row.out .rc.me{background:rgba(255,255,255,.9);color:#1d4ed8}
+.deleted{font-style:italic;opacity:.6}
+.older{align-self:center;margin:6px;font-size:13px;color:var(--accent);padding:4px 12px;border-radius:12px;background:var(--panel)}
+/* composer */
+.reply-bar{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.reply-bar .bar{width:3px;align-self:stretch;background:var(--accent);border-radius:2px}
+.reply-bar .x{flex:1;min-width:0;font-size:13px}
+.reply-bar .x b{color:var(--accent);display:block;font-size:12.5px}
+.reply-bar .x span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.comp{display:flex;align-items:flex-end;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.comp textarea{flex:1;resize:none;border:0;outline:none;background:var(--panel2);border-radius:20px;padding:9px 14px;max-height:140px;line-height:1.45;min-height:40px}
+.send{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.send:disabled{opacity:.5}
+.rec{display:flex;align-items:center;gap:10px;flex:1;padding:0 8px;color:var(--danger);font-weight:600;direction:ltr;justify-content:flex-end}
+.rec .dot{width:10px;height:10px;border-radius:50%;background:var(--danger);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.notice{padding:12px;text-align:center;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.notice button{color:var(--accent);font-weight:600}
+/* menus & modals */
+.menu{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:6px;min-width:200px}
+.menu .emo{display:flex;gap:2px;padding:4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu .emo button{font-size:22px;padding:4px;border-radius:8px;transition:transform .1s}
+.menu .emo button:hover{transform:scale(1.25)}
+.menu .mi{display:flex;width:100%;gap:12px;align-items:center;padding:9px 12px;border-radius:8px;font-size:14.5px;text-align:right}
+.menu .mi:hover{background:var(--hover)}
+.menu .mi.red{color:var(--danger)}
+.veil{position:fixed;inset:0;z-index:40}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);border-radius:16px;width:min(440px,100%);max-height:88dvh;overflow:auto;padding:18px}
+.modal h3{font-size:17px;margin-bottom:12px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.fld input,.fld textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);outline:none}
+.fld input:focus,.fld textarea:focus{border-color:var(--accent)}
+.btns{display:flex;gap:8px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}
+.btn{padding:9px 18px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.red{background:var(--danger)}
+.kinds{display:flex;gap:8px;margin-bottom:12px}
+.kinds button{flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);text-align:center}
+.kinds button.on{border-color:var(--accent);background:var(--sel)}
+.kinds small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.info-top{text-align:center;margin-bottom:14px}
+.info-top .av{margin:0 auto 8px;width:80px;height:80px;font-size:30px}
+.info-top h2{font-size:19px}
+.info-top p{color:var(--muted);font-size:14px;margin-top:4px;white-space:pre-wrap}
+.link-box{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px;direction:ltr}
+.link-box code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem{display:flex;align-items:center;gap:10px;padding:7px 4px;border-radius:8px}
+.mem .n{flex:1;font-size:14.5px}
+.mem .r{font-size:12px;color:var(--accent)}
+.mem .r.mu{color:var(--danger)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:90;display:grid;place-items:center;cursor:zoom-out}
+.viewer img{max-width:96vw;max-height:92dvh}
+.report{background:var(--panel2);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
+.report .s{color:var(--muted);font-size:12.5px;margin-bottom:4px}
+.gate{display:grid;place-items:center;height:100dvh;text-align:center;padding:20px}
+.gate .card{background:var(--panel);border-radius:18px;padding:28px 22px;max-width:380px}
+.gate h1{font-size:21px;margin:8px 0}
+.gate p{color:var(--muted);line-height:1.8;margin-bottom:16px}
+.hidden{display:none!important}
+@media (max-width:760px){
+  .app{border:0}
+  .side{width:100%;border:0}
+  .app.open .side{display:none}
+  .app:not(.open) .main{display:none}
+  .head .back{display:grid}
+  .msgs{padding:8px 8px 4px}
+  .bub{max-width:84vw}
+}
+</style>
+</head>
+<body>
+<div id="gate" class="gate hidden"></div>
+<div class="app hidden" id="app">
+  <aside class="side">
+    <div class="side-top">
+      <div class="brand"><a href="/" title="العودة إلى المنصة">→</a> 💬 رسائل براح</div>
+      <button class="icon-btn hidden" id="btn-reports" title="البلاغات" onclick="openReports()">🚩</button>
+      <button class="icon-btn hidden" id="btn-new" title="مجموعة أو قناة جديدة" onclick="openCreate()">✏️</button>
+    </div>
+    <div class="search"><span>🔍</span><input id="q" placeholder="ابحث عن محادثة أو شخص…" autocomplete="off"></div>
+    <div class="list" id="list"><div class="empty">جارِ التحميل…</div></div>
+  </aside>
+  <main class="main" id="main">
+    <div class="main-empty" id="main-empty"><div class="pill">اختر محادثة لبدء المراسلة</div></div>
+    <div id="conv" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="head">
+        <button class="icon-btn back" onclick="closeChat()">→</button>
+        <div id="h-av"></div>
+        <div class="head-info" onclick="openInfo()"><div class="head-title" id="h-title"></div><div class="head-sub" id="h-sub"></div></div>
+        <button class="icon-btn" onclick="openChatMenu(event)">⋮</button>
+      </div>
+      <div class="pinbar hidden" id="pinbar" onclick="jumpTo(cur.pinned_message_id)"><div class="bar"></div><div style="flex:1;min-width:0"><div class="t">📌 رسالة مثبتة</div><div class="b" id="pin-body"></div></div><button class="icon-btn hidden" id="unpin" onclick="event.stopPropagation();pin(null)">✕</button></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="reply-bar hidden" id="reply-bar"><div class="bar"></div><div class="x"><b id="rb-name"></b><span id="rb-body"></span></div><button class="icon-btn" onclick="cancelReply()">✕</button></div>
+      <div id="bottom"></div>
+    </div>
+  </main>
+</div>
+<input type="file" id="file-in" class="hidden" accept="image/*,application/pdf">
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SB_URL = 'https://exouvznkkgptvgqanawf.supabase.co';
+const SB_KEY = 'sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi';
+const sb = window.__CHAT_MOCK__ || window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage } });
+const EMOJIS = ['👍','❤️','😂','😮','😢','🔥','👏','🙏'];
+const PAGE = 50;
+const ERR = {
+  only_teacher:'الإنشاء للأستاذ فقط', channel_read_only:'هذه قناة: النشر للمشرفين فقط', muted:'تم كتمك في هذه المجموعة',
+  blocked:'لا يمكن الإرسال: يوجد حظر بينكما', not_member:'لست عضوًا في هذه المحادثة', forbidden:'غير مسموح',
+  bad_link:'رابط الدعوة غير صالح', too_long:'الرسالة طويلة جدًا', title_required:'اكتب اسمًا', empty:'الرسالة فارغة',
+  cannot_change_owner:'لا يمكن تغيير صاحب المحادثة', not_logged_in:'سجّل الدخول أولًا'
+};
+let stick = true, lastProg = 0, me = null, isTeacher = false, chats = [], cur = null, msgs = [], profiles = {}, reactions = {}, replyTo = null,
+    hasOlder = false, urlCache = {}, rt = null, searchUsers = [], listTimer = null, rec = null;
+
+// ---------- utils ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function linkify(s){ return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+function errMsg(e){ const m = (e && (e.message || e.error_description || e)) + ''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return 'حدث خطأ، أعد المحاولة'; }
+async function rpc(fn, args){ const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; }
+const COLORS = ['#e17076','#7bc862','#e5ca77','#65aadd','#a695e7','#ee7aae','#6ec9cb','#faa774'];
+function color(id){ let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
+function initials(n){ const p = String(n || '؟').trim().split(/\s+/); return (p[0] || '؟').charAt(0) + (p[1] ? p[1].charAt(0) : ''); }
+function avatar(id, name, cls, kind){ const k = kind === 'channel' ? '📢' : kind === 'group' ? '👥' : ''; return `<div class="av ${cls||''}" style="background:${color(id)}">${esc(initials(name))}${k && !cls ? `<span class="k">${k}</span>` : ''}</div>`; }
+function fmtTime(d){ return new Date(d).toLocaleTimeString('ar-DZ-u-nu-latn', { hour:'2-digit', minute:'2-digit', hour12:false }); }
+function fmtListTime(d){ const x = new Date(d), n = new Date(); if (x.toDateString() === n.toDateString()) return fmtTime(d);
+  const diff = (n - x) / 864e5; if (diff < 6) return x.toLocaleDateString('ar-DZ-u-nu-latn', { weekday:'short' });
+  return x.toLocaleDateString('ar-DZ-u-nu-latn', { day:'numeric', month:'numeric' }); }
+function fmtDay(d){ const x = new Date(d), n = new Date(); if (x.toDateString() === n.toDateString()) return 'اليوم';
+  const y = new Date(n); y.setDate(n.getDate() - 1); if (x.toDateString() === y.toDateString()) return 'أمس';
+  return x.toLocaleDateString('ar-DZ-u-nu-latn', { day:'numeric', month:'long', year: x.getFullYear() === n.getFullYear() ? undefined : 'numeric' }); }
+function fmtSize(b){ if (!b) return ''; return b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+function fmtDur(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function preview(m){ if (!m) return ''; if (m.deleted) return 'رسالة محذوفة';
+  const t = { image:'🖼️ صورة', file:'📄 ' + (m.file_name || 'ملف'), voice:'🎤 رسالة صوتية' }[m.kind];
+  return t ? (t + (m.body && m.kind !== 'file' ? ' · ' + m.body : '')) : (m.body || ''); }
+function nameOf(uid){ return (profiles[uid] && profiles[uid].name) || 'مستخدم'; }
+async function loadProfiles(ids){ const need = [...new Set(ids)].filter(x => x && !profiles[x]); if (!need.length) return;
+  try { (await rpc('chat_profiles', { p_ids: need }) || []).forEach(p => profiles[p.user_id] = p); } catch (e) {} }
+async function signed(path){ if (!path) return ''; const c = urlCache[path]; if (c && c.t > Date.now()) return c.u;
+  const { data } = await sb.storage.from('chat-media').createSignedUrl(path, 3600); const u = data && data.signedUrl || '';
+  urlCache[path] = { u, t: Date.now() + 3300e3 }; return u; }
+
+// ---------- boot ----------
+async function boot(){
+  const { data } = await sb.auth.getSession();
+  const s = data && data.session;
+  if (!s) { gate(); return; }
+  me = s.user.id;
+  try { const p = await rpc('chat_profiles', { p_ids: [me] }); if (p && p[0]) { profiles[me] = p[0]; isTeacher = !!p[0].is_teacher; } } catch (e) {}
+  $('app').classList.remove('hidden');
+  if (isTeacher) { $('btn-new').classList.remove('hidden'); $('btn-reports').classList.remove('hidden'); }
+  await refreshList();
+  subscribe();
+  route();
+  window.addEventListener('hashchange', route);
+  try { if ('Notification' in window && Notification.permission === 'default') setTimeout(() => Notification.requestPermission(), 4000); } catch (e) {}
+}
+function gate(){
+  const g = $('gate'); g.classList.remove('hidden');
+  try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
+  g.innerHTML = `<div class="card"><div style="font-size:44px">💬</div><h1>رسائل براح</h1><p>سجّل الدخول إلى حسابك في المنصة أولًا، وستعود إلى الرسائل تلقائيًا.</p><a class="btn" style="display:inline-block;text-decoration:none" href="/">تسجيل الدخول</a></div>`;
+}
+async function route(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('join')) return showInvite(h.get('join'));
+  if (h.get('c')) { if (!cur || cur.id !== h.get('c')) openChat(h.get('c')); }
+  else if (cur) { closeChat(true); }
+}
+
+// ---------- chat list ----------
+async function refreshList(){
+  try { chats = await rpc('chat_list') || []; } catch (e) { chats = []; }
+  if (cur) { const c = chats.find(x => x.id === cur.id); if (c) { Object.assign(cur, c); renderHead(); } }
+  renderList(); updateTitle();
+}
+function scheduleList(){ clearTimeout(listTimer); listTimer = setTimeout(refreshList, 400); }
+function updateTitle(){ const n = chats.filter(c => c.notify).reduce((a, c) => a + (c.unread || 0), 0); document.title = (n ? `(${n}) ` : '') + 'رسائل براح'; }
+function renderList(){
+  const q = $('q').value.trim();
+  const items = chats.filter(c => !q || (c.title || '').includes(q));
+  let h = '';
+  if (!items.length && !q) h = `<div class="empty">لا توجد محادثات بعد.<br>${isTeacher ? 'أنشئ مجموعة أو قناة بالزر ✏️، أو ' : ''}ابحث عن شخص بالاسم لمراسلته.</div>`;
+  h += items.map(c => {
+    const last = c.last_id ? (c.kind === 'group' && c.last_sender_name ? `<b>${esc(c.last_sender_name.split(' ')[0])}:</b> ` : '') + esc(preview({ kind:c.last_kind, body:c.last_body, file_name:c.last_body })) : `<span>${c.kind === 'channel' ? 'قناة' : c.kind === 'group' ? 'مجموعة' : ''}</span>`;
+    return `<div class="item ${cur && cur.id === c.id ? 'active' : ''}" onclick="go('${c.id}')">${avatar(c.kind === 'dm' ? c.other_user : c.id, c.title, '', c.kind)}
+      <div class="it-main"><div class="it-row"><div class="it-title">${c.notify ? '' : '🔕 '}${esc(c.title)}</div><div class="it-time">${c.last_at ? fmtListTime(c.last_at) : ''}</div></div>
+      <div class="it-row"><div class="it-last">${last}</div>${c.unread ? `<div class="badge ${c.notify ? '' : 'mut'}">${c.unread}</div>` : ''}</div></div></div>`;
+  }).join('');
+  if (q.length >= 2 && searchUsers.length) {
+    h += '<div class="sec-title">أشخاص</div>' + searchUsers.map(u => `<div class="item" onclick="startDm('${u.user_id}')">${avatar(u.user_id, u.name)}<div class="it-main"><div class="it-title">${esc(u.name)}${u.is_teacher ? ' 🎓' : ''}</div><div class="it-last">${u.is_teacher ? 'الأستاذ' : esc(u.level || '')}</div></div></div>`).join('');
+  } else if (q && !items.length) h += '<div class="empty">لا نتائج</div>';
+  $('list').innerHTML = h;
+}
+let qTimer;
+$('q').addEventListener('input', () => { renderList(); clearTimeout(qTimer); const q = $('q').value.trim();
+  if (q.length < 2) { searchUsers = []; return; }
+  qTimer = setTimeout(async () => { try { searchUsers = await rpc('chat_search_users', { p_q: q }) || []; } catch (e) { searchUsers = []; } renderList(); }, 300); });
+function go(id){ location.hash = 'c=' + id; }
+async function startDm(uid){ try { const id = await rpc('chat_open_dm', { p_other: uid }); $('q').value = ''; searchUsers = []; await refreshList(); go(id); } catch (e) { toast(errMsg(e)); } }
+
+// ---------- open chat ----------
+async function openChat(id){
+  let c = chats.find(x => x.id === id);
+  if (!c) { await refreshList(); c = chats.find(x => x.id === id); }
+  if (!c) { toast('المحادثة غير موجودة'); location.hash = ''; return; }
+  cur = c; msgs = []; reactions = {}; replyTo = null; hasOlder = false;
+  $('app').classList.add('open'); $('main-empty').classList.add('hidden'); $('conv').classList.remove('hidden');
+  renderList(); renderHead(); renderBottom(); cancelReply();
+  $('msgs').innerHTML = '<div class="empty">جارِ التحميل…</div>';
+  await loadMsgs();
+  render(true);
+  markRead();
+}
+function closeChat(fromRoute){ cur = null; $('app').classList.remove('open'); $('conv').classList.add('hidden'); $('main-empty').classList.remove('hidden'); renderList(); if (!fromRoute) location.hash = ''; }
+function canPost(){ if (!cur) return false; if (cur.kind === 'channel') return cur.role === 'owner' || cur.role === 'admin'; return true; }
+function isAdmin(){ return cur && (cur.role === 'owner' || cur.role === 'admin'); }
+function renderHead(){
+  if (!cur) return;
+  $('h-av').innerHTML = avatar(cur.kind === 'dm' ? cur.other_user : cur.id, cur.title, 'sm');
+  $('h-title').textContent = cur.title || '';
+  $('h-sub').textContent = cur.kind === 'dm' ? (profiles[cur.other_user] && profiles[cur.other_user].is_teacher ? 'الأستاذ' : 'رسالة خاصة')
+    : (cur.kind === 'channel' ? 'قناة · ' : 'مجموعة · ') + cur.members + (cur.kind === 'channel' ? ' مشترك' : ' عضو');
+  renderPin();
+}
+function renderBottom(){
+  const b = $('bottom');
+  if (cur.kind === 'channel' && !canPost()) { b.innerHTML = `<div class="notice"><button onclick="toggleNotify()">${cur.notify ? '🔕 كتم الإشعارات' : '🔔 تفعيل الإشعارات'}</button></div>`; return; }
+  if (cur.kind === 'dm' && cur.blocked) { b.innerHTML = `<div class="notice">لقد حظرت هذا الشخص. <button onclick="block(false)">إلغاء الحظر</button></div>`; return; }
+  if (cur.muted && !isAdmin()) { b.innerHTML = '<div class="notice">تم كتمك في هذه المجموعة، لا يمكنك الإرسال.</div>'; return; }
+  b.innerHTML = `<div class="comp" id="comp">
+    <button class="icon-btn" title="إرفاق صورة أو PDF" onclick="$('file-in').click()">📎</button>
+    <textarea id="ta" rows="1" placeholder="${cur.kind === 'channel' ? 'انشر في القناة…' : 'اكتب رسالة…'}"></textarea>
+    <button class="send" id="sendbtn" title="تسجيل صوتي">🎤</button></div>`;
+  const ta = $('ta');
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; updSend(); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendText(); } });
+  $('sendbtn').onclick = () => ta.value.trim() ? sendText() : startRec();
+  updSend();
+}
+function updSend(){ const ta = $('ta'), b = $('sendbtn'); if (!ta || !b) return; const t = ta.value.trim(); b.textContent = t ? '➤' : '🎤'; b.title = t ? 'إرسال' : 'تسجيل صوتي'; b.style.transform = t ? 'scaleX(-1)' : ''; }
+
+// ---------- messages ----------
+async function loadMsgs(before){
+  let q = sb.from('chat_messages').select('*').eq('chat_id', cur.id).order('id', { ascending: false }).limit(PAGE);
+  if (before) q = q.lt('id', before);
+  const { data, error } = await q;
+  if (error) { toast(errMsg(error)); return; }
+  const rows = (data || []).reverse();
+  hasOlder = (data || []).length === PAGE;
+  msgs = before ? rows.concat(msgs) : rows;
+  const ids = rows.map(m => m.id);
+  if (ids.length) {
+    const { data: rx } = await sb.from('chat_reactions').select('*').in('message_id', ids);
+    (rx || []).forEach(r => { (reactions[r.message_id] = reactions[r.message_id] || {})[r.user_id] = r.emoji; });
+  }
+  const need = rows.map(m => m.sender);
+  rows.forEach(m => { if (m.reply_to) { const t = msgs.find(x => x.id === m.reply_to); if (t) need.push(t.sender); } });
+  await loadProfiles(need.concat(cur.other_user ? [cur.other_user] : []));
+  renderHead();
+}
+async function loadOlder(){ const box = $('msgs'), h0 = box.scrollHeight; await loadMsgs(msgs[0] && msgs[0].id); render(false); box.scrollTop = box.scrollHeight - h0; }
+function render(toBottom){
+  const box = $('msgs'); const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  let h = hasOlder ? '<button class="older" onclick="loadOlder()">عرض الرسائل الأقدم</button>' : '';
+  if (!msgs.length) h += `<div class="empty">${cur.kind === 'dm' ? 'لا رسائل بعد — قل مرحبًا 👋' : 'لا رسائل بعد'}</div>`;
+  let lastDay = '';
+  msgs.forEach((m, i) => {
+    const day = new Date(m.created_at).toDateString();
+    if (day !== lastDay) { h += `<div class="day">${fmtDay(m.created_at)}</div>`; lastDay = day; }
+    if (m.kind === 'system') { h += `<div class="sys">${esc(m.body)}</div>`; return; }
+    const nx = msgs[i + 1];
+    const tail = !nx || nx.sender !== m.sender || nx.kind === 'system' || new Date(nx.created_at).toDateString() !== day || (new Date(nx.created_at) - new Date(m.created_at)) > 6e5;
+    const pv = msgs[i - 1];
+    const first = !pv || pv.sender !== m.sender || pv.kind === 'system' || new Date(pv.created_at).toDateString() !== day;
+    h += msgHtml(m, tail, first);
+  });
+  box.innerHTML = h;
+  hydrate(box);
+  if (toBottom || atBottom) { lastProg = Date.now(); box.scrollTop = box.scrollHeight; stick = true; }
+}
+function msgHtml(m, tail, first){
+  const out = cur.kind === 'channel' ? false : m.sender === me;
+  const showName = cur.kind === 'group' && !out && first;
+  const p = profiles[m.sender] || {};
+  let inner = '';
+  if (cur.kind === 'channel' && first) inner += `<div class="who" style="color:${color(cur.id)}">${esc(cur.title)}</div>`;
+  if (showName) inner += `<div class="who" style="color:${color(m.sender)}">${esc(nameOf(m.sender))}${p.is_teacher ? ' <span class="tch">· الأستاذ</span>' : ''}</div>`;
+  if (m.deleted) inner += '<div class="txt deleted">🚫 تم حذف هذه الرسالة</div>';
+  else {
+    if (m.reply_to) { const r = msgs.find(x => x.id === m.reply_to);
+      inner += `<div class="quote" onclick="jumpTo(${m.reply_to})"><div class="qn">${r ? esc(cur.kind === 'channel' ? cur.title : nameOf(r.sender)) : 'رسالة'}</div><div class="qb">${r ? esc(preview(r)) : 'رسالة أقدم'}</div></div>`; }
+    if (m.kind === 'image') inner += `<img class="img" data-path="${esc(m.file_path)}" alt="صورة" onclick="viewImg(this)">`;
+    if (m.kind === 'file') inner += `<div class="file" onclick="openFile('${esc(m.file_path)}')"><div class="fi">PDF</div><div><div class="fn">${esc(m.file_name || 'ملف')}</div><div class="fs">${fmtSize(m.file_size)}</div></div></div>`;
+    if (m.kind === 'voice') inner += `<div class="voice" data-path="${esc(m.file_path)}" data-dur="${m.duration || 0}"><button class="pb" onclick="playVoice(this)">▶</button><div class="wave">${wave(m.id)}</div><div class="vd">${fmtDur(m.duration)}</div></div>`;
+    if (m.body && m.kind !== 'file') inner += `<div class="txt">${linkify(m.body)}`;
+    else inner += '<div class="txt">';
+    inner += `<span class="meta">${m.edited_at ? 'معدّلة · ' : ''}${fmtTime(m.created_at)}</span></div>`;
+  }
+  const rx = reactions[m.id];
+  if (rx && Object.keys(rx).length) { const cnt = {}; Object.values(rx).forEach(e => cnt[e] = (cnt[e] || 0) + 1);
+    inner += '<div class="reacts">' + Object.entries(cnt).map(([e, n]) => `<button class="rc ${rx[me] === e ? 'me' : ''}" onclick="react(${m.id},'${e}')">${e} ${n}</button>`).join('') + '</div>'; }
+  const av = cur.kind === 'group' && !out ? `<div onclick="startDm('${m.sender}')" style="cursor:pointer">${avatar(m.sender, nameOf(m.sender), 'sm')}</div>` : '';
+  return `<div class="row ${out ? 'out' : 'in'} ${tail ? 'tail' : ''}" id="m${m.id}">${av}<div class="bub" data-id="${m.id}">${inner}</div></div>`;
+}
+function wave(id){ let s = id * 9301 + 49297, h = ''; for (let i = 0; i < 32; i++) { s = (s * 9301 + 49297) % 233280; h += `<i style="height:${6 + Math.round(s / 233280 * 20)}px"></i>`; } return h; }
+async function hydrate(box){
+  box.querySelectorAll('img.img[data-path]').forEach(async im => { im.onload = keepBottom; im.src = await signed(im.dataset.path); });
+  box.querySelectorAll('.bub').forEach(b => {
+    b.addEventListener('contextmenu', e => { e.preventDefault(); msgMenu(+b.dataset.id, e.clientX, e.clientY); });
+    let t; b.addEventListener('touchstart', e => { const p = e.touches[0]; t = setTimeout(() => { msgMenu(+b.dataset.id, p.clientX, p.clientY); }, 450); }, { passive:true });
+    b.addEventListener('touchend', () => clearTimeout(t)); b.addEventListener('touchmove', () => clearTimeout(t));
+    b.addEventListener('dblclick', () => setReply(+b.dataset.id));
+  });
+}
+function keepBottom(){ const b = $('msgs'); if (stick) { lastProg = Date.now(); b.scrollTop = b.scrollHeight; } }
+$('msgs').addEventListener('scroll', () => { if (Date.now() - lastProg < 600) return; const b = $('msgs'); stick = b.scrollHeight - b.scrollTop - b.clientHeight < 80; }, { passive:true });
+function jumpTo(id){ const el = $('m' + id); if (!el) { toast('الرسالة أقدم، اضغط «عرض الرسائل الأقدم»'); return; }
+  el.scrollIntoView({ block:'center', behavior:'smooth' }); const b = el.querySelector('.bub'); b.classList.remove('hl'); void b.offsetWidth; b.classList.add('hl'); }
+async function viewImg(im){ const v = document.createElement('div'); v.className = 'viewer'; v.innerHTML = `<img src="${im.src}">`; v.onclick = () => v.remove(); document.body.appendChild(v); }
+async function openFile(path){ const w = window.open('', '_blank'); const u = await signed(path); if (w) w.location = u; else location.href = u; }
+let playing = null;
+async function playVoice(btn){
+  const box = btn.closest('.voice');
+  if (playing && playing.box === box) { if (playing.a.paused) { playing.a.play(); btn.textContent = '❚❚'; } else { playing.a.pause(); btn.textContent = '▶'; } return; }
+  if (playing) { playing.a.pause(); playing.btn.textContent = '▶'; }
+  const a = new Audio(await signed(box.dataset.path)); playing = { a, box, btn };
+  const bars = box.querySelectorAll('.wave i'), vd = box.querySelector('.vd'), dur = +box.dataset.dur || 0;
+  a.ontimeupdate = () => { const d = isFinite(a.duration) ? a.duration : dur; const f = d ? a.currentTime / d : 0; bars.forEach((b, i) => b.classList.toggle('on', i / bars.length <= f)); vd.textContent = fmtDur(a.currentTime); };
+  a.onended = () => { btn.textContent = '▶'; bars.forEach(b => b.classList.remove('on')); vd.textContent = fmtDur(dur); playing = null; };
+  a.play(); btn.textContent = '❚❚';
+}
+
+// ---------- message menu ----------
+function closeMenus(){ document.querySelectorAll('.menu,.veil').forEach(x => x.remove()); }
+function showMenu(html, x, y){
+  closeMenus(); const v = document.createElement('div'); v.className = 'veil'; v.onclick = closeMenus; v.oncontextmenu = e => { e.preventDefault(); closeMenus(); };
+  const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = html; document.body.append(v, m);
+  const r = m.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(x - r.width / 2, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+  m.addEventListener('click', e => { if (e.target.closest('button')) setTimeout(closeMenus, 0); });
+}
+function msgMenu(id, x, y){
+  const m = msgs.find(z => z.id === id); if (!m || m.deleted) return;
+  const mine = m.sender === me, adm = isAdmin();
+  let h = '<div class="emo">' + EMOJIS.map(e => `<button onclick="react(${id},'${e}')">${e}</button>`).join('') + '</div>';
+  if (canPost() && !(cur.muted && !adm)) h += `<button class="mi" onclick="setReply(${id})">↩️ رد</button>`;
+  if (m.body) h += `<button class="mi" onclick="copyMsg(${id})">📋 نسخ النص</button>`;
+  if (mine && m.kind === 'text') h += `<button class="mi" onclick="editMsg(${id})">✏️ تعديل</button>`;
+  if (adm || cur.kind === 'dm') h += cur.pinned_message_id === id ? `<button class="mi" onclick="pin(null)">📌 إلغاء التثبيت</button>` : `<button class="mi" onclick="pin(${id})">📌 تثبيت</button>`;
+  if (m.file_path) h += `<button class="mi" onclick="openFile('${esc(m.file_path)}')">⬇️ فتح / تحميل</button>`;
+  if (!mine) h += `<button class="mi" onclick="reportMsg(${id})">🚩 إبلاغ</button>`;
+  if (mine || adm) h += `<button class="mi red" onclick="delMsg(${id})">🗑️ حذف</button>`;
+  showMenu(h, x, y);
+}
+function setReply(id){ const m = msgs.find(z => z.id === id); if (!m || m.deleted || !$('ta')) return; replyTo = id;
+  $('rb-name').textContent = cur.kind === 'channel' ? cur.title : nameOf(m.sender); $('rb-body').textContent = preview(m);
+  $('reply-bar').classList.remove('hidden'); $('ta').focus(); }
+function cancelReply(){ replyTo = null; $('reply-bar').classList.add('hidden'); }
+function copyMsg(id){ const m = msgs.find(z => z.id === id); navigator.clipboard.writeText(m.body || '').then(() => toast('تم النسخ')); }
+async function react(id, e){ const mineE = reactions[id] && reactions[id][me]; const v = mineE === e ? '' : e;
+  (reactions[id] = reactions[id] || {}); if (v) reactions[id][me] = v; else delete reactions[id][me]; rerenderMsg(id);
+  try { await rpc('chat_react', { p_msg: id, p_emoji: v }); } catch (err) { toast(errMsg(err)); } }
+async function editMsg(id){ const m = msgs.find(z => z.id === id);
+  const v = await prompt2('تعديل الرسالة', [{ k:'b', label:'النص', value:m.body, area:true }]); if (!v) return;
+  try { await rpc('chat_edit', { p_msg: id, p_body: v.b }); m.body = v.b.trim(); m.edited_at = new Date().toISOString(); rerenderMsg(id); } catch (e) { toast(errMsg(e)); } }
+async function delMsg(id){ if (!confirm('حذف هذه الرسالة للجميع؟')) return;
+  try { await rpc('chat_delete_message', { p_msg: id }); const m = msgs.find(z => z.id === id); if (m) { m.deleted = true; m.body = null; } rerenderMsg(id); if (cur.pinned_message_id === id) { cur.pinned_message_id = null; renderPin(); } } catch (e) { toast(errMsg(e)); } }
+async function pin(id){ try { await rpc('chat_pin', { p_chat: cur.id, p_msg: id }); cur.pinned_message_id = id; renderPin(); toast(id ? 'تم التثبيت' : 'أُلغي التثبيت'); } catch (e) { toast(errMsg(e)); } }
+async function reportMsg(id){ const v = await prompt2('إبلاغ عن رسالة', [{ k:'r', label:'السبب (يصل إلى الأستاذ فقط)', value:'', area:true }], 'إرسال البلاغ'); if (!v) return;
+  try { await rpc('chat_report', { p_msg: id, p_reason: v.r || '' }); toast('وصل البلاغ إلى الأستاذ، شكرًا'); } catch (e) { toast(errMsg(e)); } }
+function rerenderMsg(id){ const i = msgs.findIndex(z => z.id === id); if (i < 0) return; const el = $('m' + id); if (!el) return;
+  const m = msgs[i], nx = msgs[i + 1], pv = msgs[i - 1], day = new Date(m.created_at).toDateString();
+  const tail = !nx || nx.sender !== m.sender || nx.kind === 'system' || new Date(nx.created_at).toDateString() !== day || (new Date(nx.created_at) - new Date(m.created_at)) > 6e5;
+  const first = !pv || pv.sender !== m.sender || pv.kind === 'system' || new Date(pv.created_at).toDateString() !== day;
+  const t = document.createElement('div'); t.innerHTML = msgHtml(m, tail, first); const n = t.firstElementChild; el.replaceWith(n); hydrateOne(n); }
+function hydrateOne(n){ const b = n.querySelector('.bub'); const im = n.querySelector('img.img[data-path]'); if (im) signed(im.dataset.path).then(u => im.src = u);
+  if (!b) return; b.addEventListener('contextmenu', e => { e.preventDefault(); msgMenu(+b.dataset.id, e.clientX, e.clientY); });
+  let t; b.addEventListener('touchstart', e => { const p = e.touches[0]; t = setTimeout(() => msgMenu(+b.dataset.id, p.clientX, p.clientY), 450); }, { passive:true });
+  b.addEventListener('touchend', () => clearTimeout(t)); b.addEventListener('touchmove', () => clearTimeout(t)); b.addEventListener('dblclick', () => setReply(+b.dataset.id)); }
+function renderPin(){
+  const id = cur && cur.pinned_message_id; const bar = $('pinbar');
+  if (!id) { bar.classList.add('hidden'); return; }
+  const m = msgs.find(z => z.id === id);
+  $('pin-body').textContent = m ? preview(m) : 'اضغط للانتقال';
+  $('unpin').classList.toggle('hidden', !(isAdmin() || cur.kind === 'dm'));
+  bar.classList.remove('hidden');
+}
+
+// ---------- sending ----------
+async function sendText(){
+  const ta = $('ta'); const body = ta.value.trim(); if (!body) return;
+  ta.value = ''; ta.style.height = 'auto'; updSend();
+  await doSend({ p_kind:'text', p_body: body });
+}
+async function doSend(args){
+  const tmpId = -Date.now();
+  const tmp = Object.assign({ id: tmpId, chat_id: cur.id, sender: me, created_at: new Date().toISOString(), kind: args.p_kind, body: args.p_body, reply_to: replyTo,
+    file_path: args.p_file_path, file_name: args.p_file_name, file_size: args.p_file_size, duration: args.p_duration, _pending: true });
+  msgs.push(tmp); const rto = replyTo; cancelReply(); render(true);
+  try {
+    const id = await rpc('chat_send', Object.assign({ p_chat: cur.id, p_reply_to: rto, p_body: null, p_file_path: null, p_file_name: null, p_file_size: null, p_duration: null }, args));
+    const i = msgs.findIndex(z => z.id === tmpId);
+    if (msgs.some(z => z.id === id)) msgs.splice(i, 1); else if (i >= 0) { msgs[i].id = id; delete msgs[i]._pending; }
+    render(true); scheduleList();
+  } catch (e) { msgs = msgs.filter(z => z.id !== tmpId); render(true); toast(errMsg(e)); if (args.p_kind === 'text' && $('ta')) { $('ta').value = args.p_body; updSend(); } }
+}
+async function upload(blob, ext, contentType){
+  const path = `${cur.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from('chat-media').upload(path, blob, { contentType, upsert:false });
+  if (error) throw error; return path;
+}
+$('file-in').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !cur) return;
+  const isImg = f.type.startsWith('image/'), isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  if (!isImg && !isPdf) { toast('الصور وملفات PDF فقط'); return; }
+  if (f.size > 20 * 1048576) { toast('الحد الأقصى 20 ميغابايت'); return; }
+  const caption = $('ta') ? $('ta').value.trim() : '';
+  toast('جارِ الرفع…');
+  try {
+    if (isImg) { const blob = await shrink(f); const p = await upload(blob, 'jpg', 'image/jpeg'); if ($('ta')) { $('ta').value = ''; updSend(); }
+      await doSend({ p_kind:'image', p_body: caption || null, p_file_path: p, p_file_name: f.name, p_file_size: blob.size }); }
+    else { const p = await upload(f, 'pdf', 'application/pdf'); await doSend({ p_kind:'file', p_body: null, p_file_path: p, p_file_name: f.name, p_file_size: f.size }); }
+  } catch (err) { toast('فشل الرفع: ' + errMsg(err)); }
+});
+function shrink(file){ return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  c.toBlob(b => b ? res(b) : rej('img'), 'image/jpeg', 0.85); URL.revokeObjectURL(img.src); }; img.onerror = rej; img.src = URL.createObjectURL(file); }); }
+
+// ---------- voice ----------
+async function startRec(){
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('التسجيل الصوتي غير مدعوم في هذا المتصفح'); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); } catch (e) { toast('اسمح للمنصة باستعمال الميكروفون'); return; }
+  const type = ['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const mr = new MediaRecorder(stream, type ? { mimeType:type } : undefined); const chunks = [];
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec = { mr, stream, chunks, t0: Date.now(), cancel:false };
+  mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); clearInterval(rec.timer); const r = rec; rec = null; renderBottom();
+    if (r.cancel) return; const dur = (Date.now() - r.t0) / 1000; if (dur < 0.8) { toast('التسجيل قصير جدًا'); return; }
+    const mt = (mr.mimeType || 'audio/webm').split(';')[0]; const ext = mt.includes('mp4') ? 'm4a' : mt.includes('ogg') ? 'ogg' : 'webm';
+    const blob = new Blob(r.chunks, { type: mt });
+    try { const p = await upload(blob, ext, mt); await doSend({ p_kind:'voice', p_body:null, p_file_path:p, p_file_name:'voice.' + ext, p_file_size: blob.size, p_duration: Math.round(dur * 10) / 10 }); }
+    catch (e) { toast('فشل إرسال التسجيل'); } };
+  mr.start(250);
+  $('comp').innerHTML = `<button class="icon-btn" title="إلغاء" onclick="stopRec(true)">🗑️</button><div class="rec"><span id="rec-t">0:00</span><span class="dot"></span></div><button class="send" title="إرسال" onclick="stopRec(false)" style="transform:scaleX(-1)">➤</button>`;
+  rec.timer = setInterval(() => { const el = $('rec-t'); if (el) el.textContent = fmtDur((Date.now() - rec.t0) / 1000); if (Date.now() - rec.t0 > 300e3) stopRec(false); }, 250);
+}
+function stopRec(cancel){ if (!rec) return; rec.cancel = cancel; rec.mr.stop(); }
+
+// ---------- read state & realtime ----------
+async function markRead(){ if (!cur || document.hidden) return; const last = msgs.filter(m => m.id > 0).slice(-1)[0]; if (!last) return;
+  const c = chats.find(x => x.id === cur.id); if (c && c.unread) { c.unread = 0; renderList(); updateTitle(); }
+  try { await rpc('chat_mark_read', { p_chat: cur.id, p_upto: last.id }); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) markRead(); });
+function subscribe(){
+  if (!sb.channel) return;
+  rt = sb.channel('chat-' + me)
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, p => onNew(p.new))
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'chat_messages' }, p => onUpd(p.new))
+    .on('postgres_changes', { event:'*', schema:'public', table:'chat_reactions' }, p => onRx(p))
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'chats' }, p => { if (cur && p.new.id === cur.id) { cur.pinned_message_id = p.new.pinned_message_id; renderPin(); } scheduleList(); })
+    .subscribe();
+}
+async function onNew(m){
+  if (cur && m.chat_id === cur.id) {
+    if (msgs.some(z => z.id === m.id)) return;
+    if (m.sender === me && msgs.some(z => z._pending)) { scheduleList(); return; }
+    await loadProfiles([m.sender]); msgs.push(m); render(false); markRead();
+  } else if (m.sender !== me && m.kind !== 'system') notify(m);
+  scheduleList();
+}
+function onUpd(m){ if (!cur || m.chat_id !== cur.id) { scheduleList(); return; } const i = msgs.findIndex(z => z.id === m.id); if (i < 0) return;
+  msgs[i] = Object.assign(msgs[i], m); if (m.deleted) delete reactions[m.id]; rerenderMsg(m.id); renderPin(); scheduleList(); }
+function onRx(p){ const r = p.new && p.new.message_id ? p.new : p.old; if (!r || !cur || r.chat_id !== cur.id) return;
+  if (p.eventType === 'DELETE') { if (reactions[r.message_id]) delete reactions[r.message_id][r.user_id]; }
+  else (reactions[r.message_id] = reactions[r.message_id] || {})[r.user_id] = r.emoji;
+  rerenderMsg(r.message_id); }
+let actx;
+async function notify(m){
+  const c = chats.find(x => x.id === m.chat_id); if (c && !c.notify) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(0.06, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.25); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.26); } catch (e) {}
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    await loadProfiles([m.sender]);
+    const title = c ? c.title : 'رسالة جديدة'; const body = (c && c.kind === 'group' ? nameOf(m.sender) + ': ' : '') + preview(m);
+    try { const n = new Notification(title, { body, icon:'/icon-192.png', tag: m.chat_id }); n.onclick = () => { window.focus(); go(m.chat_id); n.close(); }; } catch (e) {}
+  }
+}
+
+// ---------- chat menu / info ----------
+function openChatMenu(e){
+  const r = e.currentTarget.getBoundingClientRect(); let h = `<button class="mi" onclick="openInfo()">ℹ️ معلومات</button>`;
+  h += `<button class="mi" onclick="toggleNotify()">${cur.notify ? '🔕 كتم الإشعارات' : '🔔 تفعيل الإشعارات'}</button>`;
+  if (cur.kind === 'dm') h += cur.blocked ? `<button class="mi" onclick="block(false)">✅ إلغاء الحظر</button>` : `<button class="mi red" onclick="block(true)">⛔ حظر هذا الشخص</button>`;
+  if (cur.kind !== 'dm' && cur.role !== 'owner') h += `<button class="mi red" onclick="leave()">🚪 مغادرة</button>`;
+  if (cur.kind !== 'dm' && isTeacher) h += `<button class="mi red" onclick="delChat()">🗑️ حذف ${cur.kind === 'channel' ? 'القناة' : 'المجموعة'}</button>`;
+  showMenu(h, r.left, r.bottom + 4);
+}
+async function toggleNotify(){ try { await rpc('chat_set_notify', { p_chat: cur.id, p_on: !cur.notify }); cur.notify = !cur.notify; toast(cur.notify ? 'الإشعارات مفعّلة' : 'تم كتم الإشعارات'); renderBottom(); refreshList(); } catch (e) { toast(errMsg(e)); } }
+async function block(on){ if (on && !confirm('حظر هذا الشخص؟ لن يستطيع مراسلتك.')) return;
+  try { await rpc('chat_block', { p_user: cur.other_user, p_on: on }); cur.blocked = on; renderBottom(); toast(on ? 'تم الحظر' : 'أُلغي الحظر'); } catch (e) { toast(errMsg(e)); } }
+async function leave(){ if (!confirm('مغادرة ' + cur.title + '؟')) return; try { await rpc('chat_leave', { p_chat: cur.id }); closeChat(); refreshList(); } catch (e) { toast(errMsg(e)); } }
+async function delChat(){ if (!confirm('حذف «' + cur.title + '» نهائيًا مع كل رسائلها؟ لا يمكن التراجع.')) return;
+  try { await rpc('chat_delete', { p_chat: cur.id }); closeChat(); refreshList(); toast('تم الحذف'); } catch (e) { toast(errMsg(e)); } }
+function modal(html){ const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.innerHTML = `<div class="modal">${html}</div>`; bg.onclick = e => { if (e.target === bg) bg.remove(); }; document.body.appendChild(bg); return bg; }
+function prompt2(title, fields, ok){ return new Promise(res => {
+  const bg = modal(`<h3>${esc(title)}</h3>` + fields.map(f => `<div class="fld"><label>${esc(f.label)}</label>${f.area ? `<textarea rows="3" data-k="${f.k}">${esc(f.value || '')}</textarea>` : `<input data-k="${f.k}" value="${esc(f.value || '')}">`}</div>`).join('') +
+    `<div class="btns"><button class="btn" data-ok>${esc(ok || 'حفظ')}</button><button class="btn ghost" data-no>إلغاء</button></div>`);
+  bg.querySelector('[data-ok]').onclick = () => { const v = {}; bg.querySelectorAll('[data-k]').forEach(i => v[i.dataset.k] = i.value); bg.remove(); res(v); };
+  bg.querySelector('[data-no]').onclick = () => { bg.remove(); res(null); }; const f = bg.querySelector('[data-k]'); if (f) f.focus(); }); }
+function inviteUrl(code){ return location.origin + '/chat/#join=' + code; }
+async function openInfo(){
+  if (!cur) return;
+  let h = `<div class="info-top">${avatar(cur.kind === 'dm' ? cur.other_user : cur.id, cur.title)}<h2>${esc(cur.title)}</h2><p>${cur.kind === 'dm' ? 'رسالة خاصة' : esc(cur.about || (cur.kind === 'channel' ? 'قناة' : 'مجموعة'))}</p></div>`;
+  if (isAdmin() && cur.kind !== 'dm') {
+    h += `<div class="fld"><label>رابط الدعوة — من يفتحه ينضم مباشرة</label><div class="link-box"><code id="inv">${esc(inviteUrl(cur.invite_code))}</code><button class="btn" style="padding:5px 12px" onclick="copyInv()">نسخ</button></div>
+      <button class="btn ghost" style="padding:4px 0" onclick="newInvite()">🔄 إنشاء رابط جديد (يُبطل القديم)</button></div>
+      <div class="btns" style="margin-top:0;margin-bottom:12px"><button class="btn" onclick="editChat()">✏️ تعديل الاسم والوصف</button><button class="btn ghost" onclick="addMembers()">➕ إضافة أعضاء</button></div>`;
+  }
+  if (cur.kind === 'dm') h += `<div class="btns"><button class="btn ghost" onclick="document.querySelector('.modal-bg').remove()">إغلاق</button></div>`;
+  const bg = modal(h + '<div id="mem-list"></div>');
+  if (cur.kind !== 'dm' && (cur.kind === 'group' || isAdmin())) {
+    try { const ms = await rpc('chat_members_list', { p_chat: cur.id }) || [];
+      bg.querySelector('#mem-list').innerHTML = `<div class="sec-title" style="padding:6px 0">${ms.length} ${cur.kind === 'channel' ? 'مشترك' : 'عضو'}</div>` + ms.map(u => `<div class="mem">${avatar(u.user_id, u.name, 'sm')}<div class="n">${esc(u.name)}${u.is_teacher ? ' 🎓' : ''}</div>
+        <span class="r ${u.muted ? 'mu' : ''}">${u.role === 'owner' ? 'المالك' : u.role === 'admin' ? 'مشرف' : u.muted ? 'مكتوم' : ''}</span>
+        ${isAdmin() && u.role !== 'owner' && u.user_id !== me ? `<button class="icon-btn" onclick="memberMenu(event,'${u.user_id}','${u.role}',${u.muted})">⋮</button>` : (u.user_id !== me ? `<button class="icon-btn" title="مراسلة" onclick="document.querySelector('.modal-bg').remove();startDm('${u.user_id}')">💬</button>` : '')}</div>`).join('');
+    } catch (e) {}
+  }
+}
+function copyInv(){ navigator.clipboard.writeText($('inv').textContent).then(() => toast('تم نسخ الرابط')); }
+async function newInvite(){ try { cur.invite_code = await rpc('chat_new_invite', { p_chat: cur.id }); $('inv').textContent = inviteUrl(cur.invite_code); toast('رابط جديد'); } catch (e) { toast(errMsg(e)); } }
+async function editChat(){ document.querySelector('.modal-bg').remove(); const v = await prompt2('تعديل', [{ k:'t', label:'الاسم', value:cur.title }, { k:'a', label:'الوصف', value:cur.about, area:true }]); if (!v) return;
+  try { await rpc('chat_update', { p_chat: cur.id, p_title: v.t, p_about: v.a }); await refreshList(); toast('تم الحفظ'); } catch (e) { toast(errMsg(e)); } }
+function memberMenu(e, uid, role, muted){
+  const r = e.currentTarget.getBoundingClientRect(); let h = `<button class="mi" onclick="document.querySelector('.modal-bg').remove();startDm('${uid}')">💬 مراسلة</button>`;
+  if (cur.role === 'owner') h += role === 'admin' ? `<button class="mi" onclick="memAct('${uid}','member')">⬇️ إزالة الإشراف</button>` : `<button class="mi" onclick="memAct('${uid}','admin')">⭐ تعيين مشرفًا</button>`;
+  if (cur.kind === 'group') h += muted ? `<button class="mi" onclick="memAct('${uid}','unmute')">🔊 إلغاء الكتم</button>` : `<button class="mi" onclick="memAct('${uid}','mute')">🔇 كتم (يقرأ ولا يكتب)</button>`;
+  h += `<button class="mi red" onclick="memAct('${uid}','remove')">🚫 طرد</button>`;
+  showMenu(h, r.left, r.bottom);
+}
+async function memAct(uid, a){ if (a === 'remove' && !confirm('طرد هذا العضو؟')) return;
+  try { await rpc('chat_set_member', { p_chat: cur.id, p_user: uid, p_action: a }); document.querySelector('.modal-bg') && document.querySelector('.modal-bg').remove(); openInfo(); toast('تم'); refreshList(); } catch (e) { toast(errMsg(e)); } }
+async function addMembers(){
+  document.querySelector('.modal-bg').remove(); const sel = new Set();
+  const bg = modal(`<h3>إضافة أعضاء</h3><div class="fld"><input id="am-q" placeholder="ابحث بالاسم…"></div><div id="am-res" style="max-height:50dvh;overflow:auto"></div>
+    <div class="btns"><button class="btn" id="am-ok">إضافة</button><button class="btn ghost" onclick="this.closest('.modal-bg').remove()">إلغاء</button></div>`);
+  let t; bg.querySelector('#am-q').oninput = e => { clearTimeout(t); t = setTimeout(async () => { const q = e.target.value.trim(); if (q.length < 2) return;
+    const us = await rpc('chat_search_users', { p_q: q }).catch(() => []) || [];
+    bg.querySelector('#am-res').innerHTML = us.map(u => `<label class="mem" style="cursor:pointer"><input type="checkbox" value="${u.user_id}" ${sel.has(u.user_id) ? 'checked' : ''}>${avatar(u.user_id, u.name, 'sm')}<div class="n">${esc(u.name)}</div><span class="r">${esc(u.level || '')}</span></label>`).join('') || '<div class="empty">لا نتائج</div>';
+    bg.querySelectorAll('#am-res input').forEach(c => c.onchange = () => c.checked ? sel.add(c.value) : sel.delete(c.value)); }, 300); };
+  bg.querySelector('#am-ok').onclick = async () => { if (!sel.size) { bg.remove(); return; }
+    try { const n = await rpc('chat_add_members', { p_chat: cur.id, p_users: [...sel] }); bg.remove(); toast(`أُضيف ${n}`); refreshList(); } catch (e) { toast(errMsg(e)); } };
+}
+
+// ---------- create (teacher) ----------
+function openCreate(){
+  let kind = 'group';
+  const bg = modal(`<h3>إنشاء جديد</h3><div class="kinds"><button class="on" data-k="group">👥 مجموعة<small>الجميع يكتب</small></button><button data-k="channel">📢 قناة<small>أنت تنشر، الباقي يقرأ</small></button></div>
+    <div class="fld"><label>الاسم</label><input id="cr-t" placeholder="مثال: الثالثة ثانوي — فوج A"></div><div class="fld"><label>الوصف (اختياري)</label><textarea id="cr-a" rows="2"></textarea></div>
+    <div class="btns"><button class="btn" id="cr-ok">إنشاء</button><button class="btn ghost" onclick="this.closest('.modal-bg').remove()">إلغاء</button></div>`);
+  bg.querySelectorAll('.kinds button').forEach(b => b.onclick = () => { kind = b.dataset.k; bg.querySelectorAll('.kinds button').forEach(x => x.classList.toggle('on', x === b)); });
+  bg.querySelector('#cr-ok').onclick = async () => { try { const id = await rpc('chat_create', { p_kind: kind, p_title: bg.querySelector('#cr-t').value, p_about: bg.querySelector('#cr-a').value });
+    bg.remove(); await refreshList(); go(id); setTimeout(openInfo, 400); } catch (e) { toast(errMsg(e)); } };
+  bg.querySelector('#cr-t').focus();
+}
+async function openReports(){
+  const bg = modal('<h3>🚩 البلاغات</h3><div id="rp">جارِ التحميل…</div>');
+  try { const rs = await rpc('chat_reports_list') || [];
+    bg.querySelector('#rp').innerHTML = rs.length ? rs.map(r => `<div class="report"><div class="s">${esc(r.chat_title)} · من ${esc(r.reporter)} · ${fmtListTime(r.created_at)}</div><div>${esc(r.snapshot || '')}</div>${r.reason ? `<div class="s" style="margin-top:4px">السبب: ${esc(r.reason)}</div>` : ''}
+      <div class="btns" style="margin-top:8px"><button class="btn red" onclick="resolveRep(${r.id},true,this)">حذف الرسالة</button><button class="btn ghost" onclick="resolveRep(${r.id},false,this)">تجاهل</button>${r.sender ? `<button class="btn ghost" onclick="this.closest('.modal-bg').remove();startDm('${r.sender}')">مراسلة المرسل</button>` : ''}</div></div>`).join('') : '<div class="empty">لا توجد بلاغات 👍</div>';
+  } catch (e) { bg.querySelector('#rp').textContent = errMsg(e); }
+}
+async function resolveRep(id, del, btn){ try { await rpc('chat_resolve_report', { p_id: id, p_delete: del }); btn.closest('.report').remove(); toast(del ? 'حُذفت الرسالة' : 'تم'); } catch (e) { toast(errMsg(e)); } }
+
+// ---------- invites ----------
+async function showInvite(code){
+  let info; try { info = await rpc('chat_invite_info', { p_code: code }); } catch (e) {}
+  if (!info) { toast('رابط الدعوة غير صالح'); location.hash = ''; return; }
+  if (info.joined) { await refreshList(); go(info.id); return; }
+  const bg = modal(`<div class="info-top">${avatar(info.id, info.title, '', info.kind)}<h2>${esc(info.title)}</h2><p>${info.kind === 'channel' ? 'قناة' : 'مجموعة'} · ${info.members} ${info.kind === 'channel' ? 'مشترك' : 'عضو'}</p>${info.about ? `<p>${esc(info.about)}</p>` : ''}</div>
+    <div class="btns" style="justify-content:center"><button class="btn" id="jn">${info.kind === 'channel' ? 'اشترك في القناة' : 'انضم إلى المجموعة'}</button><button class="btn ghost" id="jx">لاحقًا</button></div>`);
+  bg.querySelector('#jx').onclick = () => { bg.remove(); location.hash = ''; };
+  bg.querySelector('#jn').onclick = async () => { try { const id = await rpc('chat_join', { p_code: code }); bg.remove(); await refreshList(); go(id); } catch (e) { toast(errMsg(e)); } };
+}
+
+boot().catch(e => { console.error(e); toast('تعذّر الاتصال'); });
+</script>
+</body>
+</html>
