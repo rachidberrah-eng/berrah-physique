@@ -244,7 +244,7 @@ input,textarea{font:inherit;color:var(--text)}
 <input type="file" id="file-in" class="hidden" accept="image/*,application/pdf">
 <div class="toast" id="toast"></div>
 <div class="call hidden" id="call">
-  <video class="rv hidden" id="rv" autoplay playsinline></video>
+  <video class="rv hidden" id="rv" autoplay playsinline muted></video>
   <video class="lv hidden" id="lv" autoplay playsinline muted></video>
   <audio id="ra" autoplay></audio>
   <div class="ci"><div id="c-av"></div><div class="cn" id="c-name"></div><div class="cs" id="c-status"></div></div>
@@ -755,11 +755,15 @@ async function checkCallable(){
   try { if (await rpc('chat_can_call', { p_chat: cur.id })) { ['btn-call-a','btn-call-v'].forEach(id => $(id).classList.remove('hidden')); iceServers(); } } catch (e) {}
 }
 function ring(kind){ stopRing(); try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); ringCtx.resume && ringCtx.resume(); } catch (e) { return; }
-  const beep = () => { try { const t = ringCtx.currentTime; [0, 0.45].forEach((d, i) => { if (kind === 'back' && i) return; const o = ringCtx.createOscillator(), g = ringCtx.createGain();
-      o.frequency.value = kind === 'back' ? 425 : (i ? 660 : 880); g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(kind === 'back' ? 0.05 : 0.12, t + d + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d + (kind === 'back' ? 1.0 : 0.35)); o.connect(g).connect(ringCtx.destination); o.start(t + d); o.stop(t + d + 1.05); });
-    if (kind !== 'back' && navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (e) {} };
-  beep(); ringT = setInterval(beep, kind === 'back' ? 3000 : 2000); }
+  const tone = (f, t0, dur, vol, type) => { const o = ringCtx.createOscillator(), g = ringCtx.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.setValueAtTime(vol, t0 + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ringCtx.destination); o.start(t0); o.stop(t0 + dur + 0.02); };
+  const beep = () => { try { const t = ringCtx.currentTime;
+      if (kind === 'back') { tone(425, t, 1.0, 0.25, 'sine'); }
+      else { [0, 0.18, 0.36, 0.54].forEach((d, i) => { tone(i % 2 ? 1175 : 880, t + d, 0.16, 0.7, 'square'); tone(i % 2 ? 1568 : 1319, t + d, 0.16, 0.35, 'triangle'); });
+             [1.0, 1.18, 1.36, 1.54].forEach((d, i) => { tone(i % 2 ? 1175 : 880, t + d, 0.16, 0.7, 'square'); tone(i % 2 ? 1568 : 1319, t + d, 0.16, 0.35, 'triangle'); }); }
+    if (kind !== 'back' && navigator.vibrate) navigator.vibrate([700, 300, 700, 300]); } catch (e) {} };
+  beep(); ringT = setInterval(beep, kind === 'back' ? 3000 : 2600); }
 function stopRing(){ clearInterval(ringT); ringT = null; if (navigator.vibrate) navigator.vibrate(0); }
 function callUi(state){
   const o = $('call'); o.classList.remove('hidden'); o.classList.toggle('ringing', state === 'ringing' || state === 'incoming');
@@ -770,7 +774,7 @@ function callUi(state){
   if (st) $('c-status').textContent = st;
   const b = $('c-btns');
   if (state === 'incoming') b.innerHTML = `<div><button class="end" onclick="hangup()">✆</button><small>رفض</small></div><div><button class="ok" onclick="acceptCall()">${vid ? '🎥' : '📞'}</button><small>ردّ</small></div>`;
-  else b.innerHTML = `<div><button id="c-mute" onclick="toggleMute()">🎙️</button><small>الميكروفون</small></div>` +
+  else b.innerHTML = `<div><button id="c-spk" onclick="toggleSpeaker()">🔈</button><small>مكبر الصوت</small></div><div><button id="c-mute" onclick="toggleMute()">🎙️</button><small>الميكروفون</small></div>` +
     (vid ? `<div><button id="c-cam" onclick="toggleCam()">📷</button><small>الكاميرا</small></div><div><button onclick="flipCam()">🔄</button><small>تبديل</small></div>` : '') +
     `<div><button class="end" onclick="hangup()">✆</button><small>إنهاء</small></div>`;
 }
@@ -880,13 +884,38 @@ async function onCallUpdate(r){
 function hangup(){ if (!call) return; endCall(call.answered ? 'ended' : (call.role === 'caller' ? 'missed' : 'declined')); }
 function endCall(status){ const c = call; if (!c) return; if (c.id) rpc('chat_call_end', { p_call: c.id, p_status: status }).catch(() => {}); cleanupCall(); }
 function cleanupCall(){
-  const c = call; call = null; stopRing(); clearInterval(callTick);
+  const c = call; call = null; stopRing(); stopBoost(); clearInterval(callTick);
   if (c) { clearTimeout(c.timeout); try { c.pc && c.pc.close(); } catch (e) {} if (c.local) c.local.getTracks().forEach(t => t.stop()); }
   ['rv','lv','ra'].forEach(id => { const el = $(id); el.srcObject = null; }); $('rv').classList.add('hidden'); $('lv').classList.add('hidden');
   const o = $('call'); o.classList.add('hidden'); o.classList.remove('has-video', 'ringing');
   if (cur && c && cur.id === c.chatId) setTimeout(async () => { const n = msgs.length; await loadMsgs(); if (msgs.length !== n) render(true); }, 900);
   scheduleList();
 }
+let boost = null;
+async function speakerSink(on){
+  const a = $('ra'); if (!a.setSinkId || !navigator.mediaDevices.enumerateDevices) return false;
+  try { const outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput');
+    const sp = outs.find(d => /speaker|haut-parleur|altavoz|مكبر/i.test(d.label)), ear = outs.find(d => /earpiece|receiver|écouteur/i.test(d.label));
+    if (on && sp) { await a.setSinkId(sp.deviceId); return true; }
+    if (!on) { await a.setSinkId(ear ? ear.deviceId : 'default'); return true; } } catch (e) {}
+  return false;
+}
+async function toggleSpeaker(){
+  if (!call) return; const st = $('ra').srcObject; if (!st) { toast('انتظر حتى يبدأ الصوت'); return; }
+  call.speaker = !call.speaker;
+  await speakerSink(call.speaker);
+  try {
+    if (call.speaker && !boost) {
+      ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); await ringCtx.resume();
+      const src = ringCtx.createMediaStreamSource(st), g = ringCtx.createGain(), comp = ringCtx.createDynamicsCompressor();
+      g.gain.value = 3.5; src.connect(g).connect(comp).connect(ringCtx.destination);
+      boost = { src, comp }; $('ra').muted = true;
+    } else if (!call.speaker) stopBoost();
+  } catch (e) { stopBoost(); }
+  const b = $('c-spk'); if (b) { b.classList.toggle('off', !!call.speaker); b.textContent = call.speaker ? '🔊' : '🔈'; }
+  toast(call.speaker ? 'مكبر الصوت مفعّل' : 'مكبر الصوت متوقف');
+}
+function stopBoost(){ if (boost) { try { boost.src.disconnect(); boost.comp.disconnect(); } catch (e) {} boost = null; } $('ra').muted = false; }
 function toggleMute(){ if (!call || !call.local) return; const t = call.local.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('c-mute').classList.toggle('off', !t.enabled); $('c-mute').textContent = t.enabled ? '🎙️' : '🔇'; }
 function toggleCam(){ if (!call || !call.local) return; const t = call.local.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('c-cam').classList.toggle('off', !t.enabled); }
 async function flipCam(){ if (!call || !call.local || !call.pc) return;
