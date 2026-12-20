@@ -1940,6 +1940,25 @@ function escHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+const LESSON_COLUMNS = 'id,title,level,stream,unit,order,price,hidden,is_free_preview,created_at,updated_at';
+// { lessonId: { youtube, pdf_url } } for the lessons the server lets this user open.
+async function fetchLessonMedia(ids) {
+  const out = {};
+  if (!supabaseClient) return out;
+  try {
+    const { data, error } = await supabaseClient.rpc('lesson_media', { p_ids: ids });
+    if (!error && Array.isArray(data)) data.forEach(m => { out[m.id] = { youtube: m.youtube || '', pdf_url: m.pdf_url || '' }; });
+    else if (error) console.warn('lesson_media:', error.message);
+  } catch (e) { console.warn('lesson_media failed', e); }
+  return out;
+}
+// lesson-pdfs is a private bucket: turn its stored public URL into a 1-hour signed link.
+async function signedLessonPdf(url) {
+  const m = /\/storage\/v1\/object\/(?:public|sign)\/lesson-pdfs\/([^?]+)/.exec(url || '');
+  if (!m || !supabaseClient) return url;
+  const { data } = await supabaseClient.storage.from('lesson-pdfs').createSignedUrl(decodeURIComponent(m[1]), 3600);
+  return (data && data.signedUrl) || url;
+}
 const USER_COLUMNS = 'id,auth_user_id,name,lastname,phone,level,wilaya,stream,stream_name,balance,is_teacher,purchased_lessons,purchased_packages,purchased_exams,wallet_history,has_active_subscription,subscription_expires_at,streak_count,streak_last_date,created_at,updated_at';
 // CRITICAL: correction_text/correction_file_url are REVOKEd at the DB
 // level for students, so select('*') on exams would fail. Never use * on exams.
@@ -2112,8 +2131,13 @@ const DB = {
   // ===== LESSONS =====
   async getAllLessons() {
     if (supabaseClient) {
-      const { data, error } = await supabaseClient.from('lessons').select('*');
-      if (!error && data) return data.map(l => this.mapLesson(l));
+      // Video and PDF links are not in the table read anymore: the server
+      // returns them only to the teacher, subscribers and buyers (lesson_media).
+      const { data, error } = await supabaseClient.from('lessons').select(LESSON_COLUMNS);
+      if (!error && data) {
+        const media = await fetchLessonMedia(null);
+        return data.map(l => this.mapLesson(Object.assign({}, l, media[l.id] || {})));
+      }
     }
     return JSON.parse(safeStorage.getItem('bp_lessons') || '[]');
   },
@@ -4974,10 +4998,19 @@ function loadUnitLessons(unitTitle) {
   }).join('')}</div>`;
 }
 
-function openPlayer(lessonId) {
+function openPlayer(lessonId, _mediaTried) {
   if (!requireSub()) return;
   const lesson = allLessons.find(l => l.id === lessonId);
   if (!lesson) return;
+  // Links missing (e.g. subscription renewed after the page loaded): ask the server once.
+  if (!lesson.youtube && !_mediaTried && supabaseClient) {
+    fetchLessonMedia([lessonId]).then(media => {
+      const m = media[lessonId];
+      if (m) { lesson.youtube = m.youtube; lesson.pdfUrl = m.pdf_url; }
+      openPlayer(lessonId, true);
+    });
+    return;
+  }
   if (lesson.price > 0 && !currentUser.purchasedLessons?.includes(lessonId) && !hasFullAccess(lesson)) { showToast('يجب شراء الدرس أولاً', 'error'); return; }
   if (!currentUser.isTeacher) {
     const unitLessons = allLessons.filter(x => !x.hidden).filter(x => x.unit === lesson.unit && x.level === lesson.level).filter(x => matchesStream(x.stream, currentUser.stream)).sort((a,b) => (a.order||0) - (b.order||0));
@@ -5008,7 +5041,10 @@ function openPlayer(lessonId) {
   cpLoadVideo(ytId);
   // PDF button
   const pdfLink = document.getElementById('player-pdf-link');
-  if (lesson.pdfUrl) { pdfLink.href = lesson.pdfUrl; pdfLink.classList.remove('hidden'); } else { pdfLink.classList.add('hidden'); }
+  if (lesson.pdfUrl) {
+    pdfLink.href = lesson.pdfUrl; pdfLink.classList.remove('hidden');
+    signedLessonPdf(lesson.pdfUrl).then(u => { if (currentPlayerLessonId === lessonId) pdfLink.href = u; });
+  } else { pdfLink.classList.add('hidden'); }
   // Quiz button
   const quizBtn = document.getElementById('player-quiz-btn');
   quizBtn.classList.add('hidden');
