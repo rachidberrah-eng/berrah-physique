@@ -4,7 +4,7 @@
 -- Tables are closed to clients: everything goes through RPCs.
 -- ============================================================
 
-create table if not exists public.live_sessions (
+create table if not exists public.free_live_sessions (
   id           uuid primary key default gen_random_uuid(),
   title        text not null,
   description  text,
@@ -16,8 +16,8 @@ create table if not exists public.live_sessions (
   created_at   timestamptz not null default now()
 );
 
-create table if not exists public.live_registrations (
-  session_id uuid not null references public.live_sessions(id) on delete cascade,
+create table if not exists public.free_live_registrations (
+  session_id uuid not null references public.free_live_sessions(id) on delete cascade,
   user_id    uuid not null,
   whatsapp   text not null,
   stream     text,
@@ -26,20 +26,20 @@ create table if not exists public.live_registrations (
   primary key (session_id, user_id)
 );
 
-alter table public.live_sessions enable row level security;
-alter table public.live_registrations enable row level security;
-revoke all on public.live_sessions, public.live_registrations from anon, authenticated;
+alter table public.free_live_sessions enable row level security;
+alter table public.free_live_registrations enable row level security;
+revoke all on public.free_live_sessions, public.free_live_registrations from anon, authenticated;
 
 -- Current session: the one running now, else the next one, else the last one.
 create or replace function public.live_current() returns json
 language plpgsql stable security definer set search_path = public as $$
 declare s record; reg boolean := false; teacher boolean := public.bs_is_teacher(); n int; ph text;
 begin
-  select * into s from live_sessions
+  select * into s from free_live_sessions
    where starts_at + make_interval(mins => duration_min) > now()
    order by starts_at limit 1;
   if not found then
-    select * into s from live_sessions order by starts_at desc limit 1;
+    select * into s from free_live_sessions order by starts_at desc limit 1;
   end if;
   if auth.uid() is not null then
     select coalesce(u.phone,'') into ph from users u where u.auth_user_id::text = auth.uid()::text limit 1;
@@ -48,9 +48,9 @@ begin
     return json_build_object('session', null, 'logged_in', auth.uid() is not null, 'is_teacher', teacher, 'my_phone', ph);
   end if;
   if auth.uid() is not null then
-    reg := exists(select 1 from live_registrations r where r.session_id = s.id and r.user_id = auth.uid());
+    reg := exists(select 1 from free_live_registrations r where r.session_id = s.id and r.user_id = auth.uid());
   end if;
-  select count(*) into n from live_registrations r where r.session_id = s.id;
+  select count(*) into n from free_live_registrations r where r.session_id = s.id;
   return json_build_object(
     'session', json_build_object(
       'id', s.id, 'title', s.title, 'description', s.description,
@@ -73,8 +73,8 @@ begin
   if not coalesce(p_consent, false) then raise exception 'consent_required'; end if;
   w := regexp_replace(coalesce(p_whatsapp,''), '[^0-9+]', '', 'g');
   if length(regexp_replace(w, '[^0-9]', '', 'g')) not between 9 and 15 then raise exception 'bad_phone'; end if;
-  if not exists(select 1 from live_sessions where id = p_session) then raise exception 'not_found'; end if;
-  insert into live_registrations(session_id, user_id, whatsapp, stream, consent)
+  if not exists(select 1 from free_live_sessions where id = p_session) then raise exception 'not_found'; end if;
+  insert into free_live_registrations(session_id, user_id, whatsapp, stream, consent)
   values (p_session, auth.uid(), w, left(coalesce(p_stream,''), 40), true)
   on conflict (session_id, user_id) do update set whatsapp = excluded.whatsapp, stream = excluded.stream, consent = true;
   return json_build_object('ok', true);
@@ -91,12 +91,12 @@ begin
   if p_youtube_id is not null and p_youtube_id <> '' and p_youtube_id !~ '^[A-Za-z0-9_-]{6,20}$' then raise exception 'bad_youtube'; end if;
   if p_offer_url is not null and p_offer_url <> '' and p_offer_url !~ '^https://' then raise exception 'bad_url'; end if;
   if p_id is null then
-    insert into live_sessions(title, description, starts_at, duration_min, youtube_id, offer_title, offer_url)
+    insert into free_live_sessions(title, description, starts_at, duration_min, youtube_id, offer_title, offer_url)
     values (trim(p_title), nullif(trim(p_description),''), p_starts_at, greatest(15, least(coalesce(p_duration_min,90), 300)),
             nullif(p_youtube_id,''), nullif(trim(p_offer_title),''), nullif(p_offer_url,''))
     returning id into v;
   else
-    update live_sessions set title = trim(p_title), description = nullif(trim(p_description),''), starts_at = p_starts_at,
+    update free_live_sessions set title = trim(p_title), description = nullif(trim(p_description),''), starts_at = p_starts_at,
            duration_min = greatest(15, least(coalesce(p_duration_min,90), 300)), youtube_id = nullif(p_youtube_id,''),
            offer_title = nullif(trim(p_offer_title),''), offer_url = nullif(p_offer_url,'')
      where id = p_id returning id into v;
@@ -112,7 +112,7 @@ begin
   if not public.bs_is_teacher() then raise exception 'forbidden'; end if;
   return query
     select coalesce(nullif(trim(coalesce(u.name,'') || ' ' || coalesce(u.lastname,'')), ''), '—'), r.whatsapp, r.stream, r.created_at
-      from live_registrations r left join users u on u.auth_user_id::text = r.user_id::text
+      from free_live_registrations r left join users u on u.auth_user_id::text = r.user_id::text
      where r.session_id = p_session order by r.created_at;
 end $$;
 
@@ -120,7 +120,7 @@ create or replace function public.live_delete(p_id uuid) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if not public.bs_is_teacher() then raise exception 'forbidden'; end if;
-  delete from live_sessions where id = p_id;
+  delete from free_live_sessions where id = p_id;
 end $$;
 
 revoke all on function public.live_current(), public.live_register(uuid,text,text,boolean),
