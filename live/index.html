@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>حصة مباشرة مجانية · براح للفيزياء</title>
+<meta name="description" content="حصة فيزياء مباشرة ومجانية لتلاميذ البكالوريا مع الأستاذ براح عبد الرشيد.">
+<meta name="theme-color" content="#091329">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://exouvznkkgptvgqanawf.supabase.co">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#040714;--panel:#0b132b;--panel2:#0f1b3b;--line:rgba(148,163,184,.16);--text:#e8eefc;--muted:#8a98b8;
+  --accent:#38bdf8;--amber:#e8b54a;--danger:#ff6b7f;--ok:#34d399;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:hidden}
+body{background:radial-gradient(1200px 600px at 50% -200px,#16305a 0,var(--bg) 70%) fixed;min-height:100vh}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo{width:40px;height:40px;border-radius:50%;border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--amber);background:#0b1626}
+.brand b{font-size:17px;direction:ltr}.brand b span{color:var(--amber)}
+.home{font-size:14px;color:var(--muted);text-decoration:none}
+.card{background:linear-gradient(180deg,var(--panel),#0a1124);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+.live-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,107,127,.12);color:var(--danger);border-radius:30px;padding:4px 12px;font-weight:700;font-size:13px}
+.live-badge i{width:8px;height:8px;border-radius:50%;background:var(--danger);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.free{display:inline-block;background:rgba(232,181,74,.14);color:var(--amber);border-radius:30px;padding:4px 12px;font-weight:700;font-size:13px;margin-inline-start:6px}
+h1{font-size:26px;line-height:1.4;margin:12px 0 6px}
+.desc{color:#c3cde4;line-height:1.8;white-space:pre-line}
+.when{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;color:var(--muted);font-size:15px}
+.when b{color:var(--text)}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.cd div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.cd b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+.cd small{color:var(--muted);font-size:12px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 17px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;text-align:center;text-decoration:none;background:var(--amber);color:#0b1626;margin-top:12px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn:disabled{opacity:.5}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:16px 'IBM Plex Sans Arabic',sans-serif}
+input[type=tel],input[type=url]{direction:ltr;text-align:right}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:#c3cde4;line-height:1.7}
+.chk input{width:20px;height:20px;flex:none;margin-top:3px}
+.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:var(--ok);border-radius:14px;padding:12px 14px;font-weight:600;margin-top:12px}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.chat{width:100%;height:420px;border:0;border-radius:16px;margin-top:12px;background:#fff}
+.offer{border-color:rgba(232,181,74,.45);background:linear-gradient(180deg,#1b1a12,#0b1124)}
+.offer h2{font-size:20px;margin-bottom:6px}
+.muted{color:var(--muted);font-size:14px;line-height:1.7}
+.adm h2{font-size:18px;margin-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}
+td a{text-decoration:none}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:#1e293b;color:#fff;padding:12px 18px;border-radius:12px;transition:.3s;z-index:9;max-width:90vw}
+.toast.on{transform:translateX(-50%)}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><div class="logo">B</div><b>Berrah <span>Physics</span></b></a>
+    <a class="home" href="/">← المنصة</a>
+  </div>
+  <div id="main"><div class="card"><p class="muted">جارٍ التحميل…</p></div></div>
+  <div id="admin" class="hidden"></div>
+  <div class="foot">الأستاذ براح عبد الرشيد · berrah.app · @berrah_phys_34</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SB_URL = 'https://exouvznkkgptvgqanawf.supabase.co';
+const SB_KEY = 'sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi';
+const sb = window.__LIVE_MOCK__ || window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage } });
+const TZ = 'Africa/Algiers';
+const STREAMS = ['علوم تجريبية','رياضيات','تقني رياضي','تسيير واقتصاد','آداب وفلسفة / لغات','أخرى'];
+const ERR = { not_logged_in:'سجّل الدخول أولًا', consent_required:'يجب الموافقة على التواصل عبر الواتساب', bad_phone:'رقم الواتساب غير صحيح',
+  forbidden:'غير مسموح', title_required:'اكتب عنوان الحصة', date_required:'اختر موعد الحصة', bad_youtube:'رابط YouTube غير صالح',
+  bad_url:'رابط العرض يجب أن يبدأ بـ https://', not_found:'الحصة غير موجودة' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2800); }
+function errMsg(e){ const m = (e && (e.message || e)) + ''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return 'حدث خطأ، أعد المحاولة'; }
+async function rpc(fn, args){ const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; }
+function fmtDate(d){ return new Date(d).toLocaleDateString('ar-DZ-u-nu-latn', { timeZone: TZ, weekday:'long', day:'numeric', month:'long' }); }
+function fmtTime(d){ return new Date(d).toLocaleTimeString('ar-DZ-u-nu-latn', { timeZone: TZ, hour:'2-digit', minute:'2-digit', hour12:false }); }
+function ytId(s){ s = String(s || '').trim(); if (!s) return '';
+  const m = s.match(/(?:youtu\.be\/|v=|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,20})/); if (m) return m[1];
+  return /^[A-Za-z0-9_-]{6,20}$/.test(s) ? s : null; }
+function localInput(d){ const x = new Date(d); const p = n => String(n).padStart(2,'0');
+  return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}T${p(x.getHours())}:${p(x.getMinutes())}`; }
+
+let st = null, tick = null, skew = 0;
+
+async function load(){
+  try { st = await rpc('live_current'); } catch (e) { $('main').innerHTML = `<div class="card"><p class="muted">تعذّر التحميل، أعد المحاولة.</p></div>`; return; }
+  if (st.now) skew = new Date(st.now) - Date.now();
+  render();
+  if (st.is_teacher) renderAdmin();
+}
+const now = () => Date.now() + skew;
+
+function phase(s){ const a = new Date(s.starts_at).getTime(), b = a + s.duration_min * 60000, n = now();
+  return n < a ? 'before' : n < b ? 'live' : 'after'; }
+
+function render(){
+  clearInterval(tick);
+  const s = st.session;
+  if (!s) { $('main').innerHTML = `<div class="card"><span class="free">مجانًا</span><h1>لا توجد حصة مباشرة مبرمجة حاليًا</h1>
+    <p class="muted">تابع حسابنا على Instagram ‎@berrah_phys_34 ليصلك موعد الحصة القادمة.</p></div>`; return; }
+  const ph = phase(s);
+  let h = `<div class="card">${ph === 'live' ? '<span class="live-badge"><i></i>مباشر الآن</span>' : ''}<span class="free">مجانًا</span>
+    <h1>${esc(s.title)}</h1>${s.description ? `<p class="desc">${esc(s.description)}</p>` : ''}
+    <div class="when">📅 <b>${fmtDate(s.starts_at)}</b> · 🕐 <b>${fmtTime(s.starts_at)}</b> <span>(توقيت الجزائر)</span></div>`;
+  if (ph === 'before') h += `<div class="cd" id="cd"></div>`;
+  h += `<div id="act"></div></div>`;
+  if (ph !== 'before' && s.youtube_id) {
+    h += `<div class="card" style="padding:12px"><div class="player"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(s.youtube_id)}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="البث المباشر"></iframe></div>`
+      + (ph === 'live' ? `<iframe class="chat" src="https://www.youtube.com/live_chat?v=${encodeURIComponent(s.youtube_id)}&embed_domain=${location.hostname}" title="الأسئلة"></iframe>
+         <p class="muted" style="margin-top:8px">اكتب سؤالك في الدردشة (يجب أن تكون داخلًا إلى حسابك في YouTube).</p>` : '') + `</div>`;
+  }
+  if (ph !== 'before' && s.offer_title && s.offer_url) {
+    h += `<div class="card offer"><h2>🎯 ${esc(s.offer_title)}</h2><p class="muted">واصل مع الأستاذ براح حتى البكالوريا.</p>
+      <a class="btn" href="${esc(s.offer_url)}">اكتشف العرض</a></div>`;
+  }
+  $('main').innerHTML = h;
+  renderAction(ph);
+  if (ph === 'before') { countdown(); tick = setInterval(countdown, 1000); }
+  else if (ph === 'live') { tick = setInterval(() => { if (phase(s) !== 'live') load(); }, 30000); }
+}
+
+function countdown(){
+  const s = st.session, el = $('cd'); if (!el) return;
+  let d = Math.max(0, Math.floor((new Date(s.starts_at).getTime() - now()) / 1000));
+  if (d <= 15 * 60 && st.registered && !s.youtube_id) { load(); return; }
+  if (d === 0) { load(); return; }
+  const D = Math.floor(d / 86400), H = Math.floor(d % 86400 / 3600), M = Math.floor(d % 3600 / 60), S = d % 60;
+  el.innerHTML = [[D,'يوم'],[H,'ساعة'],[M,'دقيقة'],[S,'ثانية']].map(([v,l]) => `<div><b>${String(v).padStart(2,'0')}</b><small>${l}</small></div>`).join('');
+}
+
+function renderAction(ph){
+  const s = st.session, el = $('act');
+  if (!st.logged_in) {
+    try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
+    el.innerHTML = `<p class="muted" style="margin-top:12px">${ph === 'after' ? 'سجّل الدخول لمشاهدة تسجيل الحصة.' : 'التسجيل مجاني. سجّل الدخول إلى حسابك في المنصة (أو أنشئ حسابًا) ثم ارجع إلى هذه الصفحة.'}</p>
+      <a class="btn" href="/">تسجيل الدخول / إنشاء حساب</a>`; return;
+  }
+  if (st.registered) {
+    el.innerHTML = `<div class="ok">✅ أنت مسجّل في الحصة.${ph === 'before' ? ' يظهر البث هنا قبل بدايته بـ15 دقيقة.' : ''}</div>`
+      + (ph === 'before' ? `<button class="btn ghost" onclick="addCal()">📅 أضف الموعد إلى التقويم</button>` : ''); return;
+  }
+  if (ph === 'after' && !s.youtube_id) { el.innerHTML = `<p class="muted" style="margin-top:12px">انتهت هذه الحصة.</p>`; }
+  el.innerHTML += `<form id="reg" onsubmit="register(event)">
+    <label for="wa">رقم الواتساب</label><input id="wa" type="tel" inputmode="tel" placeholder="0550 12 34 56" value="${esc(st.my_phone || '')}" required>
+    <label for="stream">الشعبة</label><select id="stream" required><option value="">اختر الشعبة</option>${STREAMS.map(x => `<option>${x}</option>`).join('')}</select>
+    <div class="chk"><input id="consent" type="checkbox" required><label for="consent" style="margin:0;font-weight:400">أوافق على أن يراسلني الأستاذ براح على الواتساب بخصوص الحصص والدورات.</label></div>
+    <button class="btn" id="regbtn">سجّلني في الحصة مجانًا</button></form>`;
+}
+
+async function register(e){
+  e.preventDefault(); const b = $('regbtn'); b.disabled = true;
+  try { await rpc('live_register', { p_session: st.session.id, p_whatsapp: $('wa').value, p_stream: $('stream').value, p_consent: $('consent').checked });
+    toast('تم تسجيلك ✅'); await load();
+  } catch (err) { toast(errMsg(err)); b.disabled = false; }
+}
+
+function addCal(){
+  const s = st.session, f = d => new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const end = new Date(new Date(s.starts_at).getTime() + s.duration_min * 60000);
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//berrah.app//live//AR','BEGIN:VEVENT','UID:' + s.id + '@berrah.app',
+    'DTSTAMP:' + f(Date.now()),'DTSTART:' + f(s.starts_at),'DTEND:' + f(end),'SUMMARY:' + s.title.replace(/[,;\n]/g,' '),
+    'URL:' + location.origin + '/live/','DESCRIPTION:' + location.origin + '/live/',
+    'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:الحصة المباشرة بعد 30 دقيقة','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type:'text/calendar' })); a.download = 'berrah-live.ics'; a.click();
+}
+
+// ---------- teacher panel ----------
+async function renderAdmin(){
+  const s = st.session, el = $('admin'); el.classList.remove('hidden');
+  const def = new Date(Date.now() + 86400e3); def.setHours(20, 0, 0, 0);
+  el.innerHTML = `<div class="card adm"><h2>🎛️ لوحة الأستاذ</h2><p class="muted">تظهر لك وحدك. أنشئ البث على YouTube بوضع «غير مُدرج» ثم الصق رابطه هنا.</p>
+    <form onsubmit="save(event)">
+      <label>عنوان الحصة</label><input id="a-title" value="${esc(s && s.title || '')}" placeholder="حصة مجانية: تمارين القذيفة في البكالوريا" required>
+      <label>وصف قصير</label><textarea id="a-desc" rows="3" placeholder="ماذا سيتعلم التلميذ؟">${esc(s && s.description || '')}</textarea>
+      <div class="row"><div><label>الموعد</label><input id="a-date" type="datetime-local" value="${localInput(s ? s.starts_at : def)}" required></div>
+      <div><label>المدة (دقيقة)</label><input id="a-dur" type="number" min="15" max="300" value="${s ? s.duration_min : 90}"></div></div>
+      <label>رابط البث على YouTube (يمكن إضافته لاحقًا)</label><input id="a-yt" type="url" placeholder="https://youtube.com/live/…" value="${s && s.youtube_id ? 'https://youtu.be/' + esc(s.youtube_id) : ''}">
+      <label>عنوان العرض بعد الحصة</label><input id="a-ot" value="${esc(s && s.offer_title || '')}" placeholder="دورة الزوم المكثفة">
+      <label>رابط العرض</label><input id="a-ou" type="url" placeholder="https://berrah.app/…" value="${esc(s && s.offer_url || '')}">
+      <button class="btn">${s ? 'حفظ التعديلات' : 'إنشاء الحصة'}</button>
+      ${s ? `<button type="button" class="btn ghost" onclick="newSession()">➕ حصة جديدة</button>` : ''}
+    </form></div>
+    ${s ? `<div class="card adm"><h2>👥 المسجّلون: ${s.registrations ?? 0}</h2><div id="regs" class="muted">…</div>
+      <button class="btn ghost" onclick="copyNums()">📋 نسخ أرقام الواتساب</button></div>` : ''}`;
+  if (s) listRegs();
+}
+let editId = undefined, regs = [];
+function newSession(){ st.session = null; editId = null; renderAdmin(); window.scrollTo(0, document.body.scrollHeight); }
+async function save(e){
+  e.preventDefault();
+  const yt = ytId($('a-yt').value); if (yt === null) { toast(ERR.bad_youtube); return; }
+  try {
+    await rpc('live_save', { p_id: editId === null ? null : (st.session ? st.session.id : null), p_title: $('a-title').value, p_description: $('a-desc').value,
+      p_starts_at: new Date($('a-date').value).toISOString(), p_duration_min: +$('a-dur').value || 90, p_youtube_id: yt || '',
+      p_offer_title: $('a-ot').value, p_offer_url: $('a-ou').value.trim() });
+    editId = undefined; toast('تم الحفظ ✅'); await load();
+  } catch (err) { toast(errMsg(err)); }
+}
+async function listRegs(){
+  try { regs = await rpc('live_registrations_list', { p_session: st.session.id }) || []; } catch (e) { $('regs').textContent = errMsg(e); return; }
+  if (!regs.length) { $('regs').textContent = 'لا يوجد مسجّلون بعد.'; return; }
+  const wa = n => { let d = String(n).replace(/\D/g,''); if (d.startsWith('0')) d = '213' + d.slice(1); return 'https://wa.me/' + d; };
+  $('regs').innerHTML = `<table><tr><th>الاسم</th><th>الواتساب</th><th>الشعبة</th></tr>${regs.map(r =>
+    `<tr><td>${esc(r.name)}</td><td><a href="${wa(r.whatsapp)}" target="_blank" rel="noopener" dir="ltr">${esc(r.whatsapp)}</a></td><td>${esc(r.stream || '')}</td></tr>`).join('')}</table>`;
+}
+async function copyNums(){
+  const t = regs.map(r => `${r.name}\t${r.whatsapp}\t${r.stream || ''}`).join('\n');
+  try { await navigator.clipboard.writeText(t); toast('تم النسخ'); } catch (e) { toast('تعذّر النسخ'); }
+}
+
+load();
+</script>
+</body>
+</html>
