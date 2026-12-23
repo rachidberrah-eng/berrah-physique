@@ -53,3 +53,12 @@ begin
     'mine', case when mine_slot = sl then mine end, 'mine_seat', mine, 'mine_slot', mine_slot,
     'taken', taken, 'taken_f', taken_f);
 end $$;
+
+-- first name: keep compound first names whole (نور الدين، عبد الرحمان، سيف الإسلام ...)
+create or replace function public.bs_first_name(p text) returns text
+language sql immutable as $$
+  select coalesce(
+    substring(regexp_replace(trim(coalesce(p,'')), '\s+', ' ', 'g')
+              from '((?:عبد|ابو|أبو) \S+|\S+ (?:الدين|الله|الإسلام|الاسلام|الحق|الرحمان|الرحمن)|\S+)$'),
+    trim(coalesce(p,'')))
+$$;
