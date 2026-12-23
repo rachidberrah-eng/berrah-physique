@@ -44,10 +44,20 @@ h2{font-size:20px;margin-bottom:6px}
   <div class="top"><div class="brand">BERRAH <span>SCHOOL</span></div><div class="muted">اختر مقعدك</div></div>
 
   <div class="card" id="login">
-    <h2>اكتب رقم بطاقتك</h2>
-    <p class="muted" style="margin-bottom:12px">الرقم المكتوب تحت الكود بار في بطاقة التلميذ.</p>
-    <input id="code" inputmode="numeric" autocomplete="off" placeholder="مثال: 0508329938146" style="direction:ltr;text-align:center;letter-spacing:1px">
-    <button class="btn" id="go" style="margin-top:12px">متابعة</button>
+    <div class="days" style="margin-top:0"><button class="on" id="tName">بالاسم واللقب</button><button id="tCode">برقم البطاقة</button></div>
+    <div id="byName">
+      <h2>اكتب اسمك ولقبك</h2>
+      <p class="muted" style="margin-bottom:12px">كما هو مكتوب في وصل الدفع، مثال: براح جنة</p>
+      <input id="nm" autocomplete="name" placeholder="الاسم واللقب">
+      <div id="grps" class="days" hidden></div>
+      <button class="btn" id="goN" style="margin-top:12px">متابعة</button>
+    </div>
+    <div id="byCode" hidden>
+      <h2>اكتب رقم بطاقتك</h2>
+      <p class="muted" style="margin-bottom:12px">الرقم المكتوب تحت الكود بار في بطاقة التلميذ.</p>
+      <input id="code" inputmode="numeric" autocomplete="off" placeholder="مثال: 0508329938146" style="direction:ltr;text-align:center;letter-spacing:1px">
+      <button class="btn" id="go" style="margin-top:12px">متابعة</button>
+    </div>
     <p class="err" id="lerr"></p>
   </div>
 
@@ -161,6 +171,26 @@ function draw(){
   else { $('msg').textContent = st.date ? 'لم تحجز بعد. إن لم تحجز، ستأخذ أول مقعد فارغ من الأمام.' : 'لا توجد حصة مفتوحة للحجز.'; $('book').disabled = true; $('book').textContent = 'احجز هذا المقعد'; }
   $('cancel').hidden = !st.mine_seat;
 }
+
+// ---------- login with name + family name ----------
+const GL = g => ({ '3AS-A':'الثالثة · الفوج A', '3AS-B':'الثالثة · الفوج B', '3AS-E':'الثالثة · الفوج الخاص', '2AS-A':'الثانية ثانوي' }[g] || g);
+let dev = ''; try { dev = localStorage.getItem('bs-seat-dev') || ''; if (!dev) { dev = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('bs-seat-dev', dev); } } catch (e) { dev = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); }
+function loginTab(byName){ $('byName').hidden = !byName; $('byCode').hidden = byName; $('tName').classList.toggle('on', byName); $('tCode').classList.toggle('on', !byName); $('lerr').textContent = ''; }
+$('tName').onclick = () => loginTab(true); $('tCode').onclick = () => loginTab(false);
+async function nameLogin(grp){
+  const nmv = $('nm').value.trim(); $('lerr').textContent = '';
+  if (nmv.split(/\s+/).length < 2) { $('lerr').textContent = 'اكتب الاسم واللقب معًا.'; return; }
+  $('goN').disabled = true; const { data, error } = await sb.rpc('seat_name_login', { p_name: nmv, p_device: dev, p_grp: grp || null }); $('goN').disabled = false;
+  if (error || !data) { $('lerr').textContent = 'تعذّر الاتصال، أعد المحاولة.'; return; }
+  if (data.ok) { code = data.code; $('grps').hidden = true; const ok = await load(); if (ok) { try { localStorage.setItem('bs-seat-code', code); } catch (e) {} loadPhoto(); } return; }
+  if (data.error === 'choose_group') { $('grps').hidden = false; $('lerr').textContent = 'يوجد أكثر من تلميذ بهذا الاسم، اختر فوجك:';
+    $('grps').innerHTML = data.groups.map(g => `<button data-g="${esc(g)}">${esc(GL(g))}</button>`).join('');
+    $('grps').querySelectorAll('button').forEach(b => b.onclick = () => nameLogin(b.dataset.g)); return; }
+  $('lerr').textContent = { not_found: 'لم نجد هذا الاسم في سجل المدرسة. اكتبه كما في وصل الدفع، أو ادخل برقم البطاقة.',
+    need_card: 'هذا الاسم مسجَّل من هاتف آخر. ادخل برقم بطاقتك.', need_full_name: 'اكتب الاسم واللقب معًا.' }[data.error] || 'تعذّر الدخول.';
+  if (data.error === 'need_card') loginTab(false);
+}
+$('goN').onclick = () => nameLogin(); $('nm').onkeydown = e => { if (e.key === 'Enter') nameLogin(); };
 $('go').onclick = async () => {
   const v = $('code').value.replace(/\D/g, ''); if (v.length < 6) { $('lerr').textContent = 'اكتب الرقم كاملًا.'; return; }
   code = v; $('lerr').textContent = ''; $('go').disabled = true;
@@ -169,7 +199,7 @@ $('go').onclick = async () => {
   if (ok) loadPhoto();
 };
 $('code').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
-$('out').onclick = () => { code = ''; st = null; try { localStorage.removeItem('bs-seat-code'); } catch (e) {} $('lerr').textContent = ''; showLogin(); $('code').value = ''; };
+$('out').onclick = () => { code = ''; st = null; try { localStorage.removeItem('bs-seat-code'); } catch (e) {} $('lerr').textContent = ''; showLogin(); $('code').value = ''; $('nm').value = ''; loginTab(true); };
 document.querySelectorAll('#gcard [data-g]').forEach(b => b.onclick = async () => {
   const { data, error } = await sb.rpc('seat_set_gender', { p_code: code, p_gender: b.dataset.g });
   if (error || !data.ok) { toast('تعذّر الحفظ، أعد المحاولة'); return; }
