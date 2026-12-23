@@ -287,8 +287,8 @@ async function drawCard(){
   const gl = GRP[phData.grp] || ['', '']; x.font = `700 ${3 * k}px CairoCard`; x.fillStyle = '#9fc3e6'; x.fillText(gl[0], tx, 28 * k); x.fillText(gl[1], tx, 32 * k);
   // barcode
   const bx = 4 * k, by = H - 3 * k - 11.5 * k, bwid = W - 8 * k, bh = 11.5 * k; rr(bx, by, bwid, bh, 1.5 * k); x.fillStyle = '#fff'; x.fill();
-  const bits = eanBits(phData.code), m = .33 * k, total = (bits.length + 11) * m, ox = bx + (bwid - total) / 2 + 9 * m, guards = new Set([0,1,2,45,46,47,48,49,92,93,94]);
-  x.fillStyle = '#000'; for (let i = 0; i < bits.length; i++) if (bits[i] === '1') x.fillRect(ox + i * m, by + 1 * k, m, (guards.has(i) ? 8.2 : 7) * k);
+  const bits = eanBits(phData.code), m = Math.round(.33 * k), total = (bits.length + 11) * m, ox = Math.round(bx + (bwid - total) / 2 + 9 * m), guards = new Set([0,1,2,45,46,47,48,49,92,93,94]);
+  x.fillStyle = '#000'; for (let i = 0; i < bits.length; i++) if (bits[i] === '1') x.fillRect(ox + i * m, Math.round(by + 1 * k), m, Math.round((guards.has(i) ? 8.2 : 7) * k));
   x.direction = 'ltr'; x.textAlign = 'center'; x.font = `700 ${2.4 * k}px CairoCard`; x.textBaseline = 'alphabetic';
   x.fillText(phData.code[0], ox - 5 * m, by + 10.6 * k); x.fillText(phData.code.slice(1, 7).split('').join(' '), ox + 24 * m, by + 10.6 * k); x.fillText(phData.code.slice(7).split('').join(' '), ox + 71 * m, by + 10.6 * k);
   x.restore(); return c;
