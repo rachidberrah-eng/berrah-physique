@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>تصحيح الاختبارات بالكاميرا · Berrah School</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h2{font-size:19px;margin-bottom:10px}.card{margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.kq{display:flex;align-items:center;gap:6px;background:#0a1226;border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.kq b{width:24px;text-align:center}
+.kq button{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:6px 0;font:700 15px sans-serif;cursor:pointer}
+.kq button.on{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+.big{display:block;width:100%;padding:18px;font-size:20px}
+#cv{width:100%;border-radius:14px;margin-top:10px;display:none}
+.res{font-size:22px;font-weight:700}.score{font-size:42px;color:var(--amber);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border-radius:8px;padding:4px 8px;font-size:14px;}
+.ok{background:rgba(52,211,153,.18);color:#7CF0A9}.no{background:rgba(255,107,127,.18);color:#FF9A9A}.em{background:#1c2a4a;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.err{color:var(--bad);margin-top:8px}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div class="brand">BERRAH <span>SCHOOL</span></div><div class="muted">تصحيح بالكاميرا</div></div>
+
+  <div class="card"><h2>1 · الإجابات الصحيحة</h2>
+    <div class="row"><input id="exam" placeholder="اسم الاختبار" style="flex:2"><input id="nq" type="number" min="1" max="20" value="20" style="flex:1" title="عدد الأسئلة"></div>
+    <div class="key" id="key"></div>
+  </div>
+
+  <div class="card"><h2>2 · صوّر ورقة التلميذ</h2>
+    <p class="muted" style="margin-bottom:10px">صوّر الورقة كاملة من فوق، والمربعات السوداء الأربعة ظاهرة. التصحيح يتم في هاتفك، ولا تُرسل الصورة لأي مكان.</p>
+    <label class="btn big">📷 صوّر ورقة<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+    <div id="out"></div><canvas id="cv"></canvas>
+  </div>
+
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">3 · النتائج (<span id="cnt">0</span>)</h2>
+    <div class="row"><button class="btn ghost" style="width:auto;padding:8px 14px;font-size:15px" id="csv">تحميل Excel (CSV)</button><button class="btn ghost" style="width:auto;padding:8px 14px;font-size:15px" id="clr">مسح</button></div></div>
+    <table><thead><tr><th>التلميذ</th><th>العلامة</th><th>/20</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="/grade/omr.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2600); }
+const LS = 'bs-grade-v1';
+let st = (() => { try { return JSON.parse(localStorage.getItem(LS)) || null; } catch (e) { return null; } })() || { exam:'', nq:20, key:Array(20).fill(''), results:[] };
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} };
+
+function drawKey(){
+  $('exam').value = st.exam; $('nq').value = st.nq;
+  $('key').innerHTML = Array.from({ length: st.nq }, (_, i) => `<div class="kq"><b>${i+1}</b>${'ABCD'.split('').map(l => `<button data-q="${i}" data-l="${l}" class="${st.key[i] === l ? 'on' : ''}">${l}</button>`).join('')}</div>`).join('');
+  $('key').querySelectorAll('button').forEach(b => b.onclick = () => { st.key[+b.dataset.q] = b.dataset.l; save(); drawKey(); });
+}
+$('exam').oninput = e => { st.exam = e.target.value; save(); };
+$('nq').onchange = e => { st.nq = Math.max(1, Math.min(20, +e.target.value || 20)); save(); drawKey(); };
+
+function mark(ans){ let ok = 0; for (let i = 0; i < st.nq; i++) if (ans[i] && ans[i] === st.key[i]) ok++; return ok; }
+function on20(ok){ return Math.round(ok * 20 / st.nq * 4) / 4; }
+
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (st.key.slice(0, st.nq).some(k => !k)) { toast('أدخل كل الإجابات الصحيحة أولًا'); return; }
+  const url = URL.createObjectURL(f), im = new Image(); im.src = url;
+  try { await im.decode(); } catch (err) { toast('لم أستطع فتح الصورة'); return; }
+  const r = OMR.read(im, st.nq); URL.revokeObjectURL(url);
+  if (r.error) { $('out').innerHTML = `<p class="err">لم أجد المربعات السوداء الأربعة. صوّر الورقة كاملة، من فوق، في ضوء جيد.</p>`; $('cv').style.display = 'none'; return; }
+  // overlay
+  const cv = $('cv'), G = r.G; cv.width = G.w; cv.height = G.h; const x = cv.getContext('2d'); x.drawImage(G.canvas, 0, 0);
+  const px = (mx, my) => r.map(mx, my);
+  for (const col of r.S.cols) for (let i = 0; i < r.S.rows; i++){ const q = col.first + i; if (q > st.nq) continue; const y = r.S.row_y0 + i*r.S.row_dy;
+    col.bub_x.forEach((bx, k) => { const L = 'ABCD'[k], given = r.answers[q-1] === L, right = st.key[q-1] === L; if (!given && !right) return;
+      const [u, v] = px(bx, y), [u2] = px(bx + r.S.bub_r, y); x.lineWidth = 4; x.strokeStyle = given ? (right ? '#22c55e' : '#ef4444') : '#f59e0b';
+      x.beginPath(); x.arc(u, v, Math.abs(u2 - u) * 1.3, 0, 7); x.stroke(); }); }
+  cv.style.display = 'block';
+  const ok = mark(r.answers), s = r.student;
+  let name = s ? s.name : '', code = s ? s.code : '';
+  if (!s) { name = prompt('لم أقرأ رمز التلميذ. اكتب اسمه:') || 'بدون اسم'; code = 'x' + Date.now(); }
+  const rec = { code, name, answers: r.answers.slice(0, st.nq).join(','), ok, mark: on20(ok), at: Date.now() };
+  st.results = st.results.filter(z => z.code !== code); st.results.unshift(rec); save(); drawResults();
+  $('out').innerHTML = `<p class="res" style="margin-top:12px">${esc(name)}</p><p style="direction:ltr;text-align:right"><span class="score">${rec.mark}</span> <span class="muted" style="font-size:22px">/ 20</span></p><p class="muted">${ok} إجابة صحيحة من ${st.nq}</p>
+    <div class="chips">${r.answers.slice(0, st.nq).map((a, i) => `<span class="${!a ? 'em' : a === st.key[i] ? 'ok' : 'no'}"><bdi dir="ltr">${i+1}: ${a === '*' ? '<bdi dir="rtl">متعدد</bdi>' : a || '—'}</bdi></span>`).join('')}</div>
+    <p class="muted" style="margin-top:8px">🟢 صحيح · 🔴 خطأ · 🟠 الإجابة الصحيحة · «متعدد» = اختار أكثر من خانة</p>`;
+  if (navigator.vibrate) navigator.vibrate(60);
+};
+function drawResults(){
+  $('cnt').textContent = st.results.length;
+  $('tb').innerHTML = st.results.map(z => `<tr><td>${esc(z.name)}</td><td>${z.ok} / ${st.nq}</td><td><b>${z.mark}</b></td></tr>`).join('');
+}
+$('csv').onclick = () => {
+  const head = ['الاسم','الرقم','الصحيحة','العلامة على 20', ...Array.from({ length: st.nq }, (_, i) => 'س' + (i+1))];
+  const rows = st.results.map(z => [z.name, z.code.startsWith('x') ? '' : "'" + z.code, z.ok, z.mark, ...z.answers.split(',')]);
+  const csv = '\ufeff' + [head, ...rows].map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = (st.exam || 'نتائج') + '.csv'; a.click();
+};
+$('clr').onclick = () => { if (confirm('مسح كل النتائج وبدء اختبار جديد؟')) { st.results = []; save(); drawResults(); } };
+drawKey(); drawResults();
+</script></body></html>
