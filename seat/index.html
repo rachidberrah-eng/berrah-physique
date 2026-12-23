@@ -61,8 +61,6 @@ h2{font-size:20px;margin-bottom:6px}
           <li>لا اختلاط في الطاولة: أول من يجلس يحدد إن كانت للإناث أو للذكور.</li>
           <li>الطاولات الأمامية تُملأ أولًا، ثم تُفتح الطاولتان 4 و5.</li>
           <li>يُغلق الحجز قبل الحصة بـ 30 دقيقة.</li>
-          <li>من تأخر أكثر من 5 دقائق لا يدخل ويُحرَّر مقعده.</li>
-          <li>من حجز وغاب مرتين خلال 14 يومًا يُوقف حجزه من الهاتف 7 أيام.</li>
         </ul></details>
       <div class="days" id="days"></div>
       <div class="days" id="slots" hidden></div>
@@ -89,7 +87,7 @@ const slotName = x => /^\d\d:\d\d$/.test(x || '') ? 'حصة ' + x : 'حصة ال
 const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const dayName = d => { const x = new Date(d + 'T12:00:00'); return DAYS[x.getDay()] + ' ' + x.getDate() + '/' + (x.getMonth() + 1); };
 const where = n => { const side = n <= 20 ? 'يمين' : 'يسار', t = Math.floor(((n - 1) % 20) / 4) + 1; return `الطاولة ${t} (${side})`; };
-const ERR = { unknown_code:'هذا الرقم غير موجود. تأكد منه أو اسأل الإدارة.', closed:'الحجز مغلق لهذا اليوم.', taken:'سبقك أحد إلى هذا المقعد، اختر مقعدًا آخر.', bad_seat:'مقعد غير صالح.', not_allowed:'هذا المقعد غير متاح لك الآن.', no_gender:'اختر ذكر أو أنثى أولًا.', blocked:'الحجز من الهاتف موقوف مؤقتًا بسبب الغياب بعد الحجز.' };
+const ERR = { unknown_code:'هذا الرقم غير موجود. تأكد منه أو اسأل الإدارة.', closed:'الحجز مغلق لهذا اليوم.', taken:'سبقك أحد إلى هذا المقعد، اختر مقعدًا آخر.', bad_seat:'مقعد غير صالح.', not_allowed:'هذا المقعد غير متاح لك الآن.', no_gender:'اختر ذكر أو أنثى أولًا.' };
 
 let code = '', st = null, pick = null, busy = false;
 try { code = localStorage.getItem('bs-seat-code') || ''; } catch (e) {}
@@ -119,7 +117,7 @@ function draw(){
   $('slots').querySelectorAll('button').forEach(b => b.onclick = () => load(st.date, b.dataset.s));
   const taken = new Set(st.taken || []), girls = new Set(st.taken_f || []), allowed = new Set(st.allowed || []);
   const locked = n => !taken.has(n) && n !== st.mine && !allowed.has(n);
-  const frozen = st.closed || !!st.blocked_until;
+  const frozen = !!st.closed;
   const tbl = (base, t) => { let h = `<div class="tbl" data-n="طاولة ${t}">`;
     for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p;
       const cls = n === st.mine ? 'me' : taken.has(n) ? 'tk' + (girls.has(n) ? ' f' : '') : locked(n) ? 'lk' : ''; h += `<button class="st ${cls} ${n === pick ? 'pick' : ''}" data-n="${n}" ${taken.has(n) || locked(n) || frozen ? 'disabled' : ''}>${n}</button>`; }
@@ -129,7 +127,6 @@ function draw(){
   document.querySelectorAll('.st:not([disabled])').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (n === st.mine) return; pick = n; draw(); });
   if (frozen) pick = null;
   if (st.closed) { $('msg').innerHTML = (st.mine ? `مقعدك: <b>${st.mine}</b> · ${where(st.mine)}<br>` : '') + 'أُغلق الحجز لهذه الحصة (30 دقيقة قبل بدايتها). من لم يحجز يأخذ مقعده عند الباب.'; $('book').disabled = true; $('book').textContent = 'الحجز مغلق'; $('cancel').hidden = true; return; }
-  if (st.blocked_until) { $('msg').innerHTML = 'غبت مرتين بعد الحجز، فالحجز من الهاتف موقوف حتى ' + esc(dayName(st.blocked_until)) + '. ستأخذ مقعدك عند الباب.'; $('book').disabled = true; $('book').textContent = 'الحجز موقوف'; $('cancel').hidden = true; return; }
   if (pick) { $('msg').innerHTML = `المقعد <b>${pick}</b> · ${where(pick)}`; $('book').disabled = false; $('book').textContent = st.mine_seat ? 'انقل حجزي إلى هذا المقعد' : 'احجز هذا المقعد'; }
   else if (st.mine) { $('msg').innerHTML = `مقعدك يوم ${esc(dayName(st.date))}، ${esc(slotName(st.slot))}: <b>${st.mine}</b> · ${where(st.mine)}`; $('book').disabled = true; $('book').textContent = 'محجوز ✓'; }
   else if (st.mine_seat) { $('msg').innerHTML = `حجزت هذا اليوم في ${esc(slotName(st.mine_slot))}، المقعد <b>${st.mine_seat}</b>. إن اخترت مقعدًا هنا ينتقل حجزك إلى ${esc(slotName(st.slot))}.`; $('book').disabled = true; $('book').textContent = 'احجز هذا المقعد'; }
