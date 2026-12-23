@@ -117,10 +117,15 @@ function draw(){
   $('slots').querySelectorAll('button').forEach(b => b.onclick = () => load(st.date, b.dataset.s));
   const taken = new Set(st.taken || []), girls = new Set(st.taken_f || []), allowed = new Set(st.allowed || []);
   const locked = n => !taken.has(n) && n !== st.mine && !allowed.has(n);
+  // a table taken by the other gender shows all its seats as reserved, in that gender's colour
+  const tblOf = n => Math.floor((n - 1) / 4);
+  const tblG = {}; taken.forEach(n => { const t = tblOf(n); tblG[t] = tblG[t] || {}; tblG[t][girls.has(n) ? 'f' : 'm'] = true; });
+  const otherG = n => { const g = tblG[tblOf(n)] || {}; return st.gender === 'm' && g.f ? 'f' : st.gender === 'f' && g.m ? 'm' : null; };
   const frozen = !!st.closed;
   const tbl = (base, t) => { let h = `<div class="tbl" data-n="طاولة ${t}">`;
     for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p;
-      const cls = n === st.mine ? 'me' : taken.has(n) ? 'tk' + (girls.has(n) ? ' f' : '') : locked(n) ? 'lk' : ''; h += `<button class="st ${cls} ${n === pick ? 'pick' : ''}" data-n="${n}" ${taken.has(n) || locked(n) || frozen ? 'disabled' : ''}>${n}</button>`; }
+      const og = !taken.has(n) && n !== st.mine ? otherG(n) : null;
+      const cls = n === st.mine ? 'me' : taken.has(n) ? 'tk' + (girls.has(n) ? ' f' : '') : og ? 'tk' + (og === 'f' ? ' f' : '') : locked(n) ? 'lk' : ''; h += `<button class="st ${cls} ${n === pick ? 'pick' : ''}" data-n="${n}" ${taken.has(n) || locked(n) || frozen ? 'disabled' : ''}>${n}</button>`; }
     return h + '</div>'; };
   $('right').innerHTML = [1,2,3,4,5].map(t => tbl(0, t)).join('');
   $('left').innerHTML = [1,2,3,4,5].map(t => tbl(20, t)).join('');
