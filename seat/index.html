@@ -278,10 +278,10 @@ async function drawCard(){
   x.direction = 'rtl'; x.font = `700 ${u(24)}px CairoCard`; x.fillStyle = '#9fc3e6'; x.fillText('مدرسة الدعم في الفيزياء · برج بوعريريج', u(806), u(128));
   // photo with white frame and shadow
   const im = new Image(); im.src = phData.img; await im.decode();
-  x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = u(24); x.shadowOffsetY = u(8); rr(50, 95, 210, 252, 24); x.fillStyle = '#fff'; x.fill(); x.restore();
-  x.save(); rr(58, 103, 194, 236, 17); x.clip(); x.drawImage(im, u(58), u(103), u(194), u(236)); x.restore();
+  x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = u(24); x.shadowOffsetY = u(8); rr(40, 58, 270, 324, 26); x.fillStyle = '#fff'; x.fill(); x.restore();
+  x.save(); rr(48, 66, 254, 308, 19); x.clip(); x.drawImage(im, u(48), u(66), u(254), u(308)); x.restore();
   // text block
-  const R = 806, maxW = 506; x.direction = 'rtl'; x.textAlign = 'right';
+  const R = 806, maxW = 456; x.direction = 'rtl'; x.textAlign = 'right';
   x.font = `900 ${u(22)}px CairoCard`; x.fillStyle = '#E8B54A'; x.fillText('بطاقة التلميذ · 2026/2027', u(R), u(220));
   const nm = (phData.full_name || '').replace(/\s+/g, ' ').trim(); let fs = 64; do { x.font = `900 ${u(fs)}px CairoCard`; fs -= 2; } while (x.measureText(nm).width > u(maxW) && fs > 30);
   x.fillStyle = '#0d1b2a'; x.fillText(nm, u(R), u(292));
