@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخطط الجلوس · Berrah School</title><link rel="icon" href="/icon-192.png"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:#eef1f6;color:#111;padding:16px}
+.bar{max-width:1000px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#0D1B2A;color:#fff;padding:12px 14px;border-radius:14px}
+.bar input,.bar select{font:500 16px inherit;padding:8px 10px;border-radius:10px;border:0}
+.bar button{font:700 16px inherit;padding:9px 16px;border-radius:10px;border:0;background:#E8B54A;color:#1a1205;cursor:pointer}
+.sheet{max-width:1000px;margin:0 auto;background:#fff;border-radius:12px;padding:18px 20px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0D1B2A;padding-bottom:6px;margin-bottom:10px}
+.hd h1{font-size:22px}.hd .br{direction:ltr;font-weight:700;font-size:18px}.hd .br span{color:#C98A12}
+.sub{color:#444;font-size:14px}
+.board{width:60%;margin:6px auto 14px;text-align:center;background:#1d3b2f;color:#fff;border-radius:6px;padding:5px;font-weight:700}
+.cols{display:grid;grid-template-columns:1fr 26px 1fr;gap:0}
+.col{display:flex;flex-direction:column;gap:9px}
+.aisle{display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;writing-mode:vertical-rl}
+.tbl{border:2px solid #0D1B2A;border-radius:8px;padding:4px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:relative}
+.tbl b.t{position:absolute;top:-10px;right:8px;background:#fff;padding:0 5px;font-size:12px}
+.st{border:1px solid #bbb;border-radius:5px;min-height:56px;padding:3px 4px;font-size:12.5px;line-height:1.25;display:flex;flex-direction:column}
+.st i{font-style:normal;font-weight:700;font-size:11px;color:#555}
+.st.f{background:#fbe3ee;border-color:#d58aab}.st.m{background:#e2eafa;border-color:#8ea6d6}
+.st .nm{font-weight:700;margin-top:2px}
+.leg{margin-top:10px;font-size:13px;color:#444;display:flex;gap:16px;justify-content:center}
+.leg span i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:5px;vertical-align:-1px}
+.msg{text-align:center;padding:30px;font-size:18px}
+@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff;padding:0}.bar{display:none}.sheet{max-width:none;border-radius:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="bar">
+  <b>مخطط الجلوس</b>
+  <input type="date" id="d">
+  <select id="s"><option value="08:00">حصة 08:00</option><option value="14:00">حصة 14:00</option><option value="18:00">حصة 18:00 (الخاص)</option><option value="2AS-A">الثانية ثانوي</option></select>
+  <button id="show">عرض</button><button id="pr">🖨️ طباعة</button>
+</div>
+<div class="sheet" id="sheet"><p class="msg">اختر اليوم والحصة.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+// next Friday or Saturday (today included), Algeria time
+(function(){ const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Algiers' }));
+  for (let i = 0; i < 7; i++) { const x = new Date(now); x.setDate(now.getDate() + i); if (x.getDay() === 5 || x.getDay() === 6) { $('d').value = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); break; } }
+  const p = new URLSearchParams(location.search); if (p.get('d')) $('d').value = p.get('d'); if (p.get('s')) $('s').value = p.get('s');
+})();
+async function show(){
+  const { data: ses } = await sb.auth.getSession();
+  if (!ses || !ses.session) { sessionStorage.setItem('bp-next', location.href); $('sheet').innerHTML = '<p class="msg">سجّل الدخول بحساب الأستاذ في <a href="/">berrah.app</a> ثم ارجع هنا.</p>'; return; }
+  const { data, error } = await sb.rpc('seat_board', { p_date: $('d').value, p_slot: $('s').value });
+  if (error || !data || !data.ok) { $('sheet').innerHTML = '<p class="msg">' + (data && data.error === 'forbidden' ? 'هذه الصفحة للأستاذ فقط.' : 'تعذّر التحميل، أعد المحاولة.') + '</p>'; return; }
+  const by = {}; data.seats.forEach(x => by[x.seat] = x);
+  const d = new Date($('d').value + 'T12:00:00'), slotTxt = $('s').selectedOptions[0].textContent;
+  const tbl = (base, t) => { let h = `<div class="tbl"><b class="t">طاولة ${t}</b>`;
+    for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p, x = by[n];
+      h += `<div class="st ${x ? (x.gender || '') : ''}"><i>${n}</i>${x ? `<span class="nm">${esc(x.name)}</span>` : ''}</div>`; }
+    return h + '</div>'; };
+  const girls = data.seats.filter(x => x.gender === 'f').length, boys = data.seats.filter(x => x.gender === 'm').length;
+  $('sheet').innerHTML = `<div class="hd"><div><h1>مخطط الجلوس · ${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} · ${esc(slotTxt)}</h1>
+    <p class="sub">${data.seats.length} تلميذًا · ${girls} إناث · ${boys} ذكور</p></div><div class="br">BERRAH <span>SCHOOL</span></div></div>
+    <div class="board">السبورة</div>
+    <div class="cols"><div class="col">${[1,2,3,4,5].map(t => tbl(0, t)).join('')}</div><div class="aisle">الممر</div><div class="col">${[1,2,3,4,5].map(t => tbl(20, t)).join('')}</div></div>
+    <div class="leg"><span><i style="background:#fbe3ee;border:1px solid #d58aab"></i>أنثى</span><span><i style="background:#e2eafa;border:1px solid #8ea6d6"></i>ذكر</span><span>يمين: 1–20 · يسار: 21–40</span></div>`;
+}
+$('show').onclick = show; $('d').onchange = show; $('s').onchange = show;
+$('pr').onclick = async () => { await show(); setTimeout(() => window.print(), 300); };
+show();
+</script></body></html>
