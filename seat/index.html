@@ -136,7 +136,9 @@ async function load(date, slot){
   if (error) { toast('تعذّر الاتصال، أعد المحاولة'); return false; }
   if (!data.ok) {
     if (data.error === 'login') { showGate(); return false; }
-    if (data.error === 'not_linked') { showLogin(); return false; }
+    if (data.error === 'not_linked') { let t = false; try { t = (await sb.rpc('bs_is_teacher')).data === true; } catch (e) {}
+      if (t) { location.replace(PHOTO ? '/seat/photos.html' : '/seat/print.html'); return false; }
+      showLogin(); return false; }
     st = Object.assign(st || {}, { dates: data.dates || [], taken: [], mine: null, date: null, name: data.name || (st && st.name), gender: data.gender || (st && st.gender) });
     st.name = st.name || '';
     if (PHOTO) { draw(); return true; }
