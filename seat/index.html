@@ -266,31 +266,34 @@ async function cardFonts(){ const base = 'https://cdn.jsdelivr.net/npm/@fontsour
 const GRP = { '3AS-A':['الفوج A · الجمعة والسبت 08:00','الثالثة ثانوي'], '3AS-B':['الفوج B · الجمعة والسبت 14:00','الثالثة ثانوي'], '3AS-E':['الفوج الخاص · الجمعة والسبت 18:00','الثالثة ثانوي'], '2AS-A':['الفوج A','الثانية ثانوي'] };
 async function drawCard(){
   await cardFonts();
-  const k = 12, W = 85.6 * k, H = 54 * k, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
-  rr(0, 0, W, H, 3.2 * k); x.save(); x.clip();
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d1b2a'); g.addColorStop(.7, '#173455'); g.addColorStop(1, '#1e4170'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(0, 0, W, 11 * k); x.fillStyle = '#E8B54A'; x.fillRect(0, 11 * k - .4 * k, W, .4 * k);
-  x.textBaseline = 'middle'; x.direction = 'ltr'; x.textAlign = 'left'; x.font = `900 ${4.2 * k}px CairoCard`; x.fillStyle = '#fff'; x.fillText('BERRAH ', 4 * k, 5.5 * k);
-  const bw = x.measureText('BERRAH ').width; x.fillStyle = '#E8B54A'; x.fillText('SCHOOL', 4 * k + bw, 5.5 * k);
-  x.textAlign = 'right'; x.font = `700 ${2.6 * k}px CairoCard`; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('2026 / 2027', W - 4 * k, 5.5 * k);
-  // photo
-  const px = W - 4 * k - 20 * k, py = 14 * k, pw = 20 * k, ph = 24 * k;
+  // design «أبيض أنيق», laid out on 856 x 540 units (1 unit = 0.1 mm), drawn at 1.2 px per unit
+  const S = 1.2, W = 856 * S, H = 540 * S, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const u = v => v * S, rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(u(X), u(Y), u(w), u(h), u(r)); };
+  rr(0, 0, 856, 540, 32); x.save(); x.clip();
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, W, u(150)); g.addColorStop(0, '#0d1b2a'); g.addColorStop(1, '#1e4170'); x.fillStyle = g; x.fillRect(0, 0, W, u(150));
+  // brand (right) + subtitle
+  x.direction = 'ltr'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.font = `900 ${u(44)}px CairoCard`;
+  const sw = x.measureText('SCHOOL').width; x.fillStyle = '#E8B54A'; x.fillText('SCHOOL', u(806), u(86)); x.fillStyle = '#fff'; x.fillText('BERRAH ', u(806) - sw, u(86));
+  x.direction = 'rtl'; x.font = `700 ${u(24)}px CairoCard`; x.fillStyle = '#9fc3e6'; x.fillText('مدرسة الدعم في الفيزياء · برج بوعريريج', u(806), u(128));
+  // photo with white frame and shadow
   const im = new Image(); im.src = phData.img; await im.decode();
-  x.save(); rr(px, py, pw, ph, 2 * k); x.clip(); x.drawImage(im, px, py, pw, ph); x.restore();
-  rr(px, py, pw, ph, 2 * k); x.lineWidth = .6 * k; x.strokeStyle = '#E8B54A'; x.stroke();
-  // text (right-aligned, right edge at 27 mm from the right)
-  const tx = W - 27 * k; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
-  x.font = `700 ${2.3 * k}px CairoCard`; x.fillStyle = 'rgba(255,255,255,.65)'; x.fillText('بطاقة التلميذ', tx, 17 * k);
-  const nm = (phData.full_name || '').replace(/\s+/g, ' ').trim(); let fs = nm.length <= 16 ? 5 : nm.length <= 21 ? 4.3 : 3.7;
-  x.font = `900 ${fs * k}px CairoCard`; x.fillStyle = '#fff'; x.fillText(nm, tx, 23 * k);
-  const gl = GRP[phData.grp] || ['', '']; x.font = `700 ${3 * k}px CairoCard`; x.fillStyle = '#9fc3e6'; x.fillText(gl[0], tx, 28 * k); x.fillText(gl[1], tx, 32 * k);
-  // barcode
-  const bx = 4 * k, by = H - 3 * k - 11.5 * k, bwid = W - 8 * k, bh = 11.5 * k; rr(bx, by, bwid, bh, 1.5 * k); x.fillStyle = '#fff'; x.fill();
-  const bits = eanBits(phData.code), m = Math.round(.33 * k), total = (bits.length + 11) * m, ox = Math.round(bx + (bwid - total) / 2 + 9 * m), guards = new Set([0,1,2,45,46,47,48,49,92,93,94]);
-  x.fillStyle = '#000'; for (let i = 0; i < bits.length; i++) if (bits[i] === '1') x.fillRect(ox + i * m, Math.round(by + 1 * k), m, Math.round((guards.has(i) ? 8.2 : 7) * k));
-  x.direction = 'ltr'; x.textAlign = 'center'; x.font = `700 ${2.4 * k}px CairoCard`; x.textBaseline = 'alphabetic';
-  x.fillText(phData.code[0], ox - 5 * m, by + 10.6 * k); x.fillText(phData.code.slice(1, 7).split('').join(' '), ox + 24 * m, by + 10.6 * k); x.fillText(phData.code.slice(7).split('').join(' '), ox + 71 * m, by + 10.6 * k);
+  x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = u(24); x.shadowOffsetY = u(8); rr(50, 95, 210, 252, 24); x.fillStyle = '#fff'; x.fill(); x.restore();
+  x.save(); rr(58, 103, 194, 236, 17); x.clip(); x.drawImage(im, u(58), u(103), u(194), u(236)); x.restore();
+  // text block
+  const R = 806, maxW = 506; x.direction = 'rtl'; x.textAlign = 'right';
+  x.font = `900 ${u(22)}px CairoCard`; x.fillStyle = '#E8B54A'; x.fillText('بطاقة التلميذ · 2026/2027', u(R), u(220));
+  const nm = (phData.full_name || '').replace(/\s+/g, ' ').trim(); let fs = 64; do { x.font = `900 ${u(fs)}px CairoCard`; fs -= 2; } while (x.measureText(nm).width > u(maxW) && fs > 30);
+  x.fillStyle = '#0d1b2a'; x.fillText(nm, u(R), u(292));
+  const G = { '3AS-A':['الفوج A','الجمعة والسبت 08:00','الثالثة ثانوي'], '3AS-B':['الفوج B','الجمعة والسبت 14:00','الثالثة ثانوي'], '3AS-E':['الفوج الخاص','الجمعة والسبت 18:00','الثالثة ثانوي'], '2AS-A':['الفوج A','','الثانية ثانوي'] }[phData.grp] || ['', '', ''];
+  let px = R; const pill = (t, bg, fg) => { if (!t) return; x.font = `700 ${u(26)}px CairoCard`; const w = x.measureText(t).width / S + 40; rr(px - w, 312, w, 52, 26); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, u(px - 20), u(347)); px -= w + 12; };
+  pill(G[0], '#0d1b2a', '#fff'); pill(G[1], '#fdf3dc', '#8a6212');
+  x.font = `700 ${u(26)}px CairoCard`; x.fillStyle = '#5b6b82'; x.fillText(G[2], u(R), u(405));
+  // barcode (whole-pixel modules so scanners read it)
+  const bits = eanBits(phData.code), m = 4, bh = Math.round(u(80)), total = (bits.length + 11) * m, ox = Math.round((W - total) / 2 + 9 * m), oy = Math.round(u(418)), guards = new Set([0,1,2,45,46,47,48,49,92,93,94]);
+  x.fillStyle = '#000'; for (let i = 0; i < bits.length; i++) if (bits[i] === '1') x.fillRect(ox + i * m, oy, m, guards.has(i) ? bh + Math.round(u(10)) : bh);
+  x.direction = 'ltr'; x.textAlign = 'center'; x.font = `700 ${u(22)}px CairoCard`;
+  const ty = oy + bh + Math.round(u(24)); x.fillText(phData.code[0], ox - 6 * m, ty); x.fillText(phData.code.slice(1, 7).split('').join(' '), ox + 24 * m, ty); x.fillText(phData.code.slice(7).split('').join(' '), ox + 71 * m, ty);
   x.restore(); return c;
 }
 $('myCard').onclick = async () => { $('myCard').disabled = true;
