@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>اختر مقعدك · Berrah School</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h2{font-size:20px;margin-bottom:6px}
+.days{display:flex;gap:8px;margin:12px 0}
+.days button{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:12px;padding:10px 6px;font:700 15px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.days button.on{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+.room{margin-top:8px;padding:14px 10px 10px;border:1px solid var(--line);border-radius:18px;background:#070e20}
+.board{margin:0 auto 14px;width:70%;text-align:center;padding:6px;border-radius:8px;background:#1d3b2f;color:#bfe8d2;font-weight:700;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 22px 1fr}
+.aisle{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;writing-mode:vertical-rl}
+.col{display:flex;flex-direction:column;gap:12px}
+.tbl{background:#16213d;border-radius:10px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:relative}
+.tbl::before{content:attr(data-n);position:absolute;top:-9px;right:6px;font-size:10px;color:var(--muted);background:#070e20;padding:0 4px}
+.st{aspect-ratio:1/1.05;border-radius:8px 8px 4px 4px;border:1.5px solid #34d39999;background:rgba(52,211,153,.12);color:#9ff0c9;font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.st.tk{background:#2a3450;border-color:#2a3450;color:#5b6a8c;cursor:not-allowed}
+.st.me{background:var(--amber);border-color:var(--amber);color:#1a1205}
+.st.pick{outline:3px solid #fff;outline-offset:1px}
+.leg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:5px;vertical-align:-1px}
+.bar{position:sticky;bottom:10px;margin-top:14px}
+.msg{margin-top:12px;text-align:center;font-size:17px}
+.msg b{color:var(--amber)}
+.err{color:var(--bad);margin-top:8px}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div class="brand">BERRAH <span>SCHOOL</span></div><div class="muted">اختر مقعدك</div></div>
+
+  <div class="card" id="login">
+    <h2>اكتب رقم بطاقتك</h2>
+    <p class="muted" style="margin-bottom:12px">الرقم المكتوب تحت الكود بار في بطاقة التلميذ.</p>
+    <input id="code" inputmode="numeric" autocomplete="off" placeholder="مثال: 0508329938146" style="direction:ltr;text-align:center;letter-spacing:1px">
+    <button class="btn" id="go" style="margin-top:12px">متابعة</button>
+    <p class="err" id="lerr"></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 id="hello"></h2><button class="link" id="out">لست أنا</button>
+      </div>
+      <p class="muted">اختر يوم الحصة ثم اضغط على مقعد أخضر.</p>
+      <div class="days" id="days"></div>
+      <div class="room">
+        <div class="board">السبورة</div>
+        <div class="cols"><div class="col" id="right"></div><div class="aisle">الممر</div><div class="col" id="left"></div></div>
+        <div class="leg"><span><i style="background:rgba(52,211,153,.5)"></i>فارغ</span><span><i style="background:#2a3450"></i>محجوز</span><span><i style="background:var(--amber)"></i>مقعدك</span></div>
+      </div>
+      <p class="msg" id="msg"></p>
+      <div class="bar"><button class="btn" id="book" disabled>احجز هذا المقعد</button></div>
+      <p style="text-align:center;margin-top:10px"><button class="link" id="cancel" hidden>إلغاء حجزي</button></p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:false}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2600); }
+const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dayName = d => { const x = new Date(d + 'T12:00:00'); return DAYS[x.getDay()] + ' ' + x.getDate() + '/' + (x.getMonth() + 1); };
+const where = n => { const side = n <= 20 ? 'يمين' : 'يسار', t = Math.floor(((n - 1) % 20) / 4) + 1; return `الطاولة ${t} (${side})`; };
+const ERR = { unknown_code:'هذا الرقم غير موجود. تأكد منه أو اسأل الإدارة.', closed:'الحجز مغلق لهذا اليوم.', taken:'سبقك أحد إلى هذا المقعد، اختر مقعدًا آخر.', bad_seat:'مقعد غير صالح.' };
+
+let code = '', st = null, pick = null, busy = false;
+try { code = localStorage.getItem('bs-seat-code') || ''; } catch (e) {}
+
+async function load(date){
+  const { data, error } = await sb.rpc('seat_get', { p_code: code, p_date: date || null });
+  if (error) { toast('تعذّر الاتصال، أعد المحاولة'); return false; }
+  if (!data.ok) {
+    if (data.error === 'unknown_code') { $('lerr').textContent = ERR.unknown_code; showLogin(); return false; }
+    st = Object.assign(st || {}, { dates: data.dates || [], taken: [], mine: null, date: null });
+    if (!st.name) { $('lerr').textContent = 'لا توجد حصة مفتوحة للحجز الآن.'; showLogin(); return false; }
+    draw(); return true;
+  }
+  const keep = (st && st.date === data.date) ? pick : null; st = data; pick = (keep && !(data.taken || []).includes(keep)) ? keep : null; draw(); return true;
+}
+function showLogin(){ $('login').hidden = false; $('app').hidden = true; $('code').value = code; }
+function draw(){
+  $('login').hidden = true; $('app').hidden = false;
+  $('hello').textContent = 'مرحبًا ' + (st.name || '');
+  $('days').innerHTML = (st.dates || []).map(d => `<button data-d="${d}" class="${d === st.date ? 'on' : ''}">${dayName(d)}</button>`).join('');
+  $('days').querySelectorAll('button').forEach(b => b.onclick = () => load(b.dataset.d));
+  const taken = new Set(st.taken || []);
+  const tbl = (base, t) => { let h = `<div class="tbl" data-n="طاولة ${t}">`;
+    for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p;
+      const cls = n === st.mine ? 'me' : taken.has(n) ? 'tk' : ''; h += `<button class="st ${cls} ${n === pick ? 'pick' : ''}" data-n="${n}" ${taken.has(n) ? 'disabled' : ''}>${n}</button>`; }
+    return h + '</div>'; };
+  $('right').innerHTML = [1,2,3,4,5].map(t => tbl(0, t)).join('');
+  $('left').innerHTML = [1,2,3,4,5].map(t => tbl(20, t)).join('');
+  document.querySelectorAll('.st:not([disabled])').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (n === st.mine) return; pick = n; draw(); });
+  if (pick) { $('msg').innerHTML = `المقعد <b>${pick}</b> · ${where(pick)}`; $('book').disabled = false; $('book').textContent = st.mine ? 'غيّر إلى هذا المقعد' : 'احجز هذا المقعد'; }
+  else if (st.mine) { $('msg').innerHTML = `مقعدك يوم ${esc(dayName(st.date))}: <b>${st.mine}</b> · ${where(st.mine)}`; $('book').disabled = true; $('book').textContent = 'محجوز ✓'; }
+  else { $('msg').textContent = st.date ? 'لم تحجز بعد. إن لم تحجز، ستأخذ أول مقعد فارغ من الأمام.' : 'لا توجد حصة مفتوحة للحجز.'; $('book').disabled = true; $('book').textContent = 'احجز هذا المقعد'; }
+  $('cancel').hidden = !st.mine;
+}
+$('go').onclick = async () => {
+  const v = $('code').value.replace(/\D/g, ''); if (v.length < 6) { $('lerr').textContent = 'اكتب الرقم كاملًا.'; return; }
+  code = v; $('lerr').textContent = ''; $('go').disabled = true;
+  const ok = await load(); $('go').disabled = false;
+  if (ok) try { localStorage.setItem('bs-seat-code', code); } catch (e) {}
+};
+$('code').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+$('out').onclick = () => { code = ''; st = null; try { localStorage.removeItem('bs-seat-code'); } catch (e) {} $('lerr').textContent = ''; showLogin(); $('code').value = ''; };
+$('book').onclick = async () => {
+  if (!pick || busy) return; busy = true; $('book').disabled = true;
+  const { data, error } = await sb.rpc('seat_book', { p_code: code, p_date: st.date, p_seat: pick });
+  busy = false;
+  if (error || !data.ok) { toast(ERR[data && data.error] || 'تعذّر الحجز، أعد المحاولة'); await load(st.date); return; }
+  toast('تم الحجز ✓'); if (navigator.vibrate) navigator.vibrate(60); await load(st.date);
+};
+$('cancel').onclick = async () => {
+  if (!confirm('إلغاء حجز مقعدك؟')) return;
+  await sb.rpc('seat_cancel', { p_code: code, p_date: st.date }); toast('أُلغي الحجز'); await load(st.date);
+};
+setInterval(() => { if (st && st.date && !document.hidden && !busy) load(st.date); }, 15000);
+if (code) load(); else showLogin();
+</script></body></html>
