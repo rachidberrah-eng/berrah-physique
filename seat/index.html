@@ -99,6 +99,7 @@ h2{font-size:20px;margin-bottom:6px}
         <label class="btn">📸 التقط صورة<input type="file" accept="image/*" capture="user" hidden class="phIn"></label>
         <label class="btn ghost">🖼️ من المعرض<input type="file" accept="image/*" hidden class="phIn"></label>
       </div>
+      <button class="btn" id="myCard" hidden style="margin-top:12px;padding:12px;font-size:16px">⬇️ تحميل بطاقتي</button>
       <p class="muted" style="font-size:12px;margin-top:10px">بإضافة صورتك توافق أنت ووليّك على ظهورها في بطاقتك وعلى شاشة المدرسة فقط. لا تظهر لأحد قبل أن يوافق عليها الأستاذ.</p>
     </div>
   </div>
@@ -225,6 +226,7 @@ $('cancel').onclick = async () => {
 // ---------- photo for the card (300x360 = 20x24 mm frame) ----------
 const PH = { pending:'⏳ صورتك قيد مراجعة الأستاذ.', approved:'✅ صورتك مقبولة وستظهر في بطاقتك.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
 async function loadPhoto(){ if (!code) return; try { const { data } = await sb.rpc('seat_photo_get', { p_code: code });
+  phData = data; $('myCard').hidden = !(data && data.ok && data.img && data.status === 'approved');
   if (data && data.ok && data.img) { $('phImg').style.backgroundImage = `url(${data.img})`; $('phImg').textContent = ''; $('phSt').textContent = PH[data.status] || ''; }
   else { $('phImg').style.backgroundImage = ''; $('phImg').textContent = '؟'; $('phSt').textContent = 'لم تُضف صورة بعد.'; } } catch (e) {} }
 let cImg = null, cz = 1, cx = 0, cy = 0;
@@ -249,6 +251,51 @@ $('cOk').onclick = async () => {
   $('cOk').disabled = true; const { data, error } = await sb.rpc('seat_photo_set', { p_code: code, p_img: img }); $('cOk').disabled = false;
   if (error || !data || !data.ok) { toast('تعذّر الإرسال، أعد المحاولة'); return; }
   $('crop').hidden = true; toast('أُرسلت الصورة ✓'); loadPhoto(); };
+
+// ---------- "my card": drawn on the phone once the photo is approved ----------
+let phData = null;
+const EAN_L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const EAN_G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+const EAN_P = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function eanBits(c){ const d = c.split('').map(Number), p = EAN_P[d[0]]; let b = '101';
+  for (let i = 1; i <= 6; i++) b += (p[i-1] === 'L' ? EAN_L : EAN_G)[d[i]]; b += '01010';
+  for (let i = 7; i <= 12; i++) b += EAN_L[d[i]].split('').map(x => x === '1' ? '0' : '1').join(''); return b + '101'; }
+async function cardFonts(){ const base = 'https://cdn.jsdelivr.net/npm/@fontsource/cairo@5/files/cairo-';
+  const fs = [['arabic',700],['arabic',900],['latin',700],['latin',900]].map(([s, w]) => new FontFace('CairoCard', `url(${base}${s}-${w}-normal.woff2)`, { weight: String(w), unicodeRange: s === 'latin' ? 'U+0000-00FF' : 'U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF' }));
+  for (const f of fs) { try { document.fonts.add(await f.load()); } catch (e) {} } }
+const GRP = { '3AS-A':['الفوج A · الجمعة والسبت 08:00','الثالثة ثانوي'], '3AS-B':['الفوج B · الجمعة والسبت 14:00','الثالثة ثانوي'], '3AS-E':['الفوج الخاص · الجمعة والسبت 18:00','الثالثة ثانوي'], '2AS-A':['الفوج A','الثانية ثانوي'] };
+async function drawCard(){
+  await cardFonts();
+  const k = 12, W = 85.6 * k, H = 54 * k, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+  rr(0, 0, W, H, 3.2 * k); x.save(); x.clip();
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d1b2a'); g.addColorStop(.7, '#173455'); g.addColorStop(1, '#1e4170'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(0, 0, W, 11 * k); x.fillStyle = '#E8B54A'; x.fillRect(0, 11 * k - .4 * k, W, .4 * k);
+  x.textBaseline = 'middle'; x.direction = 'ltr'; x.textAlign = 'left'; x.font = `900 ${4.2 * k}px CairoCard`; x.fillStyle = '#fff'; x.fillText('BERRAH ', 4 * k, 5.5 * k);
+  const bw = x.measureText('BERRAH ').width; x.fillStyle = '#E8B54A'; x.fillText('SCHOOL', 4 * k + bw, 5.5 * k);
+  x.textAlign = 'right'; x.font = `700 ${2.6 * k}px CairoCard`; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('2026 / 2027', W - 4 * k, 5.5 * k);
+  // photo
+  const px = W - 4 * k - 20 * k, py = 14 * k, pw = 20 * k, ph = 24 * k;
+  const im = new Image(); im.src = phData.img; await im.decode();
+  x.save(); rr(px, py, pw, ph, 2 * k); x.clip(); x.drawImage(im, px, py, pw, ph); x.restore();
+  rr(px, py, pw, ph, 2 * k); x.lineWidth = .6 * k; x.strokeStyle = '#E8B54A'; x.stroke();
+  // text (right-aligned, right edge at 27 mm from the right)
+  const tx = W - 27 * k; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
+  x.font = `700 ${2.3 * k}px CairoCard`; x.fillStyle = 'rgba(255,255,255,.65)'; x.fillText('بطاقة التلميذ', tx, 17 * k);
+  const nm = (phData.full_name || '').replace(/\s+/g, ' ').trim(); let fs = nm.length <= 16 ? 5 : nm.length <= 21 ? 4.3 : 3.7;
+  x.font = `900 ${fs * k}px CairoCard`; x.fillStyle = '#fff'; x.fillText(nm, tx, 23 * k);
+  const gl = GRP[phData.grp] || ['', '']; x.font = `700 ${3 * k}px CairoCard`; x.fillStyle = '#9fc3e6'; x.fillText(gl[0], tx, 28 * k); x.fillText(gl[1], tx, 32 * k);
+  // barcode
+  const bx = 4 * k, by = H - 3 * k - 11.5 * k, bwid = W - 8 * k, bh = 11.5 * k; rr(bx, by, bwid, bh, 1.5 * k); x.fillStyle = '#fff'; x.fill();
+  const bits = eanBits(phData.code), m = .33 * k, total = (bits.length + 11) * m, ox = bx + (bwid - total) / 2 + 9 * m, guards = new Set([0,1,2,45,46,47,48,49,92,93,94]);
+  x.fillStyle = '#000'; for (let i = 0; i < bits.length; i++) if (bits[i] === '1') x.fillRect(ox + i * m, by + 1 * k, m, (guards.has(i) ? 8.2 : 7) * k);
+  x.direction = 'ltr'; x.textAlign = 'center'; x.font = `700 ${2.4 * k}px CairoCard`; x.textBaseline = 'alphabetic';
+  x.fillText(phData.code[0], ox - 5 * m, by + 10.6 * k); x.fillText(phData.code.slice(1, 7).split('').join(' '), ox + 24 * m, by + 10.6 * k); x.fillText(phData.code.slice(7).split('').join(' '), ox + 71 * m, by + 10.6 * k);
+  x.restore(); return c;
+}
+$('myCard').onclick = async () => { $('myCard').disabled = true;
+  try { const c = await drawCard(); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'بطاقة-' + (phData.full_name || 'التلميذ').replace(/\s+/g, '-') + '.png'; a.click(); toast('حُمّلت البطاقة ✓'); }
+  catch (e) { toast('تعذّر إنشاء البطاقة'); } $('myCard').disabled = false; };
 setInterval(() => { if (st && st.date && !document.hidden && !busy) load(st.date, st.slot); }, 15000);
 if (code) { load(); loadPhoto(); } else showLogin();
 </script></body></html>
