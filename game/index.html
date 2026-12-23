@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>تحدي القذيفة · Berrah Physics</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+[hidden]{display:none!important}
+:root{--gold:#E8B54A;--cy:#22D3EE;--ok:#34d399;--no:#f87171}
+body{overscroll-behavior:none}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.top a,.ib{color:var(--muted);text-decoration:none;font:500 14px 'IBM Plex Sans Arabic',sans-serif;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.brand{font-weight:700;letter-spacing:1px;direction:ltr}.brand span{color:var(--gold)}
+/* home */
+.hero{text-align:center;padding:18px 8px 6px}
+.hero h1{font-size:34px;line-height:1.2}.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted);margin-top:6px}
+.tot{margin:10px auto 0;display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 14px;color:var(--gold);font-weight:700}
+.chap{margin-top:18px;font-weight:700;color:var(--cy);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px}
+.lv{aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:#0d1830;color:var(--text);font:700 20px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.lv small{font-size:11px;color:var(--gold);letter-spacing:1px}
+.lv.lock{opacity:.35;cursor:not-allowed}
+.lv.done{border-color:var(--gold)}
+.lv .ty{position:absolute;top:4px;left:6px;font-size:12px}
+/* level */
+.lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lhead h2{font-size:19px}.lhead .muted{font-size:13px}
+.cv{position:relative;margin-top:8px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#081226}
+canvas{display:block;width:100%;touch-action:none}
+.data{position:absolute;top:8px;right:8px;background:rgba(6,12,28,.82);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.6;direction:ltr;text-align:left}
+.data b{color:var(--gold);font-weight:700}
+.shots{position:absolute;top:8px;left:8px;background:rgba(6,12,28,.82);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:13px}
+.panel{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px;background:#0b1529}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:74px;font-weight:700;direction:ltr;text-align:left}
+.row input[type=range]{flex:1;accent-color:var(--gold);direction:ltr}
+.row output{width:86px;text-align:center;direction:ltr;font-weight:700;color:var(--gold)}
+.step{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#0d1830;color:var(--text);font-size:18px;cursor:pointer}
+.fire{width:100%;margin-top:8px;padding:13px;border:0;border-radius:14px;background:var(--gold);color:#1a1205;font:700 18px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.fire:disabled{opacity:.5}
+.q{font-size:16px;font-weight:700;line-height:1.7}
+.ans{display:flex;gap:8px;margin-top:8px;align-items:center}
+.ans input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--text);font:700 18px 'IBM Plex Sans Arabic',sans-serif;text-align:center;direction:ltr}
+.ans .u{direction:ltr;color:var(--muted);font-weight:700;min-width:44px}
+.ch{display:flex;gap:8px;margin-top:8px}.ch button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0d1830;color:var(--text);font:700 16px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.fb{margin-top:8px;font-size:14px;line-height:1.8;border-radius:12px;padding:8px 10px}
+.fb.no{background:rgba(248,113,113,.12);color:#fecaca}.fb.ok{background:rgba(52,211,153,.12);color:#bbf7d0}
+.f{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:700;color:var(--cy);white-space:nowrap}
+.hintb{margin-top:6px;background:none;border:0;color:var(--muted);text-decoration:underline;font:500 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.law{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.9}
+/* modal */
+.mod{position:fixed;inset:0;background:rgba(2,6,16,.72);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.box{background:#0d1830;border:1px solid var(--line);border-radius:22px;padding:22px;max-width:380px;width:100%;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.stars{font-size:46px;letter-spacing:6px;margin:8px 0}
+.stars .off{filter:grayscale(1);opacity:.3}
+.box h3{font-size:24px}.box p{color:var(--muted);margin-top:4px}
+.box .fire{margin-top:14px}.box .ib{margin-top:10px;width:100%;padding:10px}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><a href="/">→ المنصة</a><div class="brand">BERRAH <span>PHYSICS</span></div><button class="ib" id="snd">🔊</button></div>
+
+  <div id="home">
+    <div class="hero"><h1>🎯 تحدي <span>القذيفة</span></h1><p>اضبط السرعة والزاوية، أو احسب كما في البكالوريا، ثم أطلق.</p><div class="tot" id="tot"></div></div>
+    <div id="levels"></div>
+    <p class="law" style="text-align:center;margin-top:16px">نأخذ <span class="f">g = 10 m·s⁻²</span> ونهمل مقاومة الهواء · 🎯 تصويب · 🧮 حساب</p>
+  </div>
+
+  <div id="play" hidden>
+    <div class="lhead"><div><h2 id="lt"></h2><div class="muted" id="ls"></div></div><button class="ib" id="back">المستويات</button></div>
+    <div class="cv"><canvas id="c"></canvas><div class="data" id="data"></div><div class="shots" id="shots"></div></div>
+    <div class="panel" id="aimP" hidden>
+      <div class="row"><label>v₀ (m/s)</label><button class="step" data-k="v" data-d="-0.1">−</button><input type="range" id="v" min="5" max="45" step="0.1"><button class="step" data-k="v" data-d="0.1">+</button><output id="vo"></output></div>
+      <div class="row"><label>α (°)</label><button class="step" data-k="a" data-d="-1">−</button><input type="range" id="a" min="0" max="85" step="1"><button class="step" data-k="a" data-d="1">+</button><output id="ao"></output></div>
+      <button class="fire" id="fire">🚀 أطلق</button>
+    </div>
+    <div class="panel" id="calcP" hidden>
+      <div class="q" id="qq"></div>
+      <div class="ans" id="ansN"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="?"><span class="u" id="unit"></span></div>
+      <div class="ch" id="ansC" hidden><button data-c="1">نعم</button><button data-c="0">لا</button></div>
+      <button class="fire" id="chk">تحقّق وأطلق</button>
+      <button class="hintb" id="hint">💡 تلميح</button>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+    <div class="law" id="law"></div>
+  </div>
+</div>
+<div class="mod" id="mod" hidden><div class="box"><h3 id="mt"></h3><div class="stars" id="ms"></div><p id="mp"></p><button class="fire" id="mn">المستوى التالي ←</button><button class="ib" id="mr">إعادة المستوى</button></div></div>
+<script>
+'use strict';
+const G = 10, $ = id => document.getElementById(id);
+const rad = d => d * Math.PI / 180, r2 = x => Math.round(x * 100) / 100;
+const fmt = x => String(r2(x)).replace('.', ',');
+const L = s => `<span class="f">${s}</span>`;
+
+// ---------- levels (3AS · القذيفة; g = 10 m/s²) ----------
+// type aim: the player sets v0 and α; target {x, w} on the ground; optional wall {x, t, h}; h = launch height
+// type calc: given v0, α, h; questions with the exact answer, the unit, a hint and the worked solution
+const LV = [
+  { t:'aim', name:'أول طلقة', h:0, target:{x:30,w:5}, v:15, a:30, tip:'غيّر السرعة v₀ أو الزاوية α حتى تسقط القذيفة في الهدف.' },
+  { t:'aim', name:'أبعد قليلًا', h:0, target:{x:55,w:4}, v:18, a:30, tip:'المدى الأعظمي يكون عند α = 45° لنفس السرعة.' },
+  { t:'calc', name:'المدى الأفقي', h:0, v:20, a:30, view:45, qs:[
+    { q:`قذيفة أُطلقت من سطح الأرض بسرعة ${L('v₀ = 20 m/s')} تصنع زاوية ${L('α = 30°')} مع الأفق. احسب المدى الأفقي ${L('xP')}.`, ans:20*20*Math.sin(rad(60))/G, u:'m',
+      hint:`${L('xP = v₀²·sin2α / g')}`, sol:`${L('xP = v₀²·sin2α / g = 20²·sin60° / 10 ≈ 34,64 m')}` } ] },
+  { t:'calc', name:'الارتفاع الأعظمي', h:0, v:20, a:60, view:42, qs:[
+    { q:`${L('v₀ = 20 m/s')} و ${L('α = 60°')} من سطح الأرض. احسب الارتفاع الأعظمي ${L('H')}.`, ans:400*0.75/(2*G), u:'m',
+      hint:`عند الذروة ${L('vy = 0')}، ومنه ${L('H = v₀²·sin²α / 2g')}`, sol:`${L('H = 20²·sin²60° / (2·10) = 400·0,75 / 20 = 15 m')}` } ] },
+  { t:'aim', name:'الجدار', h:0, target:{x:45,w:5}, wall:{x:24,t:2,h:12}, v:20, a:30, tip:'زاوية أكبر ترفع المسار فوق الجدار.' },
+  { t:'calc', name:'لحظة الذروة', h:0, v:30, a:30, view:85, qs:[
+    { q:`${L('v₀ = 30 m/s')} و ${L('α = 30°')}. احسب اللحظة ${L('tS')} التي تبلغ فيها القذيفة الذروة.`, ans:30*0.5/G, u:'s',
+      hint:`عند الذروة ${L('vy(tS) = −g·tS + v₀·sinα = 0')}`, sol:`${L('tS = v₀·sinα / g = 30·0,5 / 10 = 1,5 s')}` },
+    { q:`استنتج المدى الأفقي ${L('xP')} (القذيفة تعود إلى المستوى نفسه).`, ans:900*Math.sin(rad(60))/G, u:'m',
+      hint:`${L('xP = v₀·cosα·(2tS)')}`, sol:`${L('xP = 30·cos30°·3 ≈ 77,94 m')}` } ] },
+  { t:'calc', name:'السرعة اللازمة', h:0, a:45, target:{x:40,w:4}, view:50, ask:'v', qs:[
+    { q:`الهدف على بعد ${L('40 m')}، والزاوية ${L('α = 45°')}. احسب السرعة ${L('v₀')} اللازمة لإصابته.`, ans:20, u:'m/s',
+      hint:`${L('xP = v₀²·sin2α / g')} ⇐ ${L('v₀ = √(xP·g / sin2α)')}`, sol:`${L('v₀ = √(40·10 / sin90°) = √400 = 20 m/s')}` } ] },
+  { t:'aim', name:'من فوق الجرف', h:20, target:{x:50,w:4}, v:15, a:20, tip:'القذيفة تنطلق من ارتفاع h = 20 m فتطير أطول.' },
+  { t:'calc', name:'قذف أفقي', h:45, v:10, a:0, view:40, qs:[
+    { q:`قُذفت كرة أفقيًا (${L('α = 0')}) من ارتفاع ${L('h = 45 m')} بسرعة ${L('v₀ = 10 m/s')}. احسب مدة السقوط ${L('t')}.`, ans:3, u:'s',
+      hint:`${L('y(t) = −½·g·t² + h = 0')}`, sol:`${L('t = √(2h / g) = √(2·45 / 10) = 3 s')}` },
+    { q:`احسب المسافة الأفقية ${L('x')} عند ملامسة الأرض.`, ans:30, u:'m', hint:`${L('x = v₀·t')}`, sol:`${L('x = 10·3 = 30 m')}` } ] },
+  { t:'aim', name:'الجدار العالي', h:0, target:{x:50,w:4}, wall:{x:32,t:2,h:24}, v:22, a:45, tip:'تحتاج مسارًا عاليًا: زاوية كبيرة وسرعة كافية.' },
+  { t:'calc', name:'معادلة المسار', h:0, v:Math.sqrt(200), a:45, view:22, qs:[
+    { q:`معادلة مسار قذيفة: ${L('y = −0,05·x² + x')}. استنتج زاوية القذف ${L('α')} بالدرجات.`, ans:45, u:'°',
+      hint:`معامل ${L('x')} في معادلة المسار هو ${L('tanα')}`, sol:`${L('tanα = 1 ⇒ α = 45°')}` },
+    { q:`استنتج السرعة الابتدائية ${L('v₀')}.`, ans:Math.sqrt(200), u:'m/s',
+      hint:`${L('g / (2·v₀²·cos²α) = 0,05')}`, sol:`${L('v₀² = 10 / (2·0,05·0,5) = 200 ⇒ v₀ ≈ 14,14 m/s')}` } ] },
+  { t:'calc', name:'من ارتفاع', h:15, v:20, a:30, view:60, qs:[
+    { q:`${L('h = 15 m')}، ${L('v₀ = 20 m/s')}، ${L('α = 30°')}. احسب مدة الحركة ${L('t')} حتى تبلغ القذيفة الأرض.`, ans:3, u:'s',
+      hint:`حلّ المعادلة ${L('−5·t² + 10·t + 15 = 0')}`, sol:`${L('t² − 2t − 3 = 0 ⇒ t = 3 s')} (نرفض الحل السالب)` },
+    { q:`احسب المسافة الأفقية ${L('x')} عند ملامسة الأرض.`, ans:20*Math.cos(rad(30))*3, u:'m', hint:`${L('x = v₀·cosα·t')}`, sol:`${L('x = 20·cos30°·3 ≈ 51,96 m')}` } ] },
+  { t:'aim', name:'هدف صغير', h:0, target:{x:70,w:2.5}, wall:{x:40,t:2,h:10}, v:20, a:40, tip:'دقّة عالية: استعمل الزرّين + و − للضبط.' },
+  { t:'calc', name:'هل تعبر الجدار؟', h:0, v:20, a:45, wall:{x:30,t:1.5,h:12}, view:45, qs:[
+    { q:`${L('v₀ = 20 m/s')} و ${L('α = 45°')} من سطح الأرض. يوجد جدار عند ${L('x = 30 m')} ارتفاعه ${L('12 m')}. هل تعبر القذيفة الجدار؟`, yn:0,
+      hint:`احسب ${L('y(30)')} من معادلة المسار ${L('y = −g·x² / (2·v₀²·cos²α) + tanα·x')}`,
+      sol:`${L('y(30) = −10·900 / (2·400·0,5) + 30 = 7,5 m')} وهو أقل من ${L('12 m')}، فلا تعبر.` } ] },
+  { t:'aim', name:'التحدي الأخير', h:10, target:{x:80,w:2.5}, wall:{x:55,t:2,h:26}, v:25, a:35, tip:'ارتفاع وجدار وهدف صغير… خطّط قبل أن تطلق!' },
+];
+
+// ---------- state ----------
+const KEY = 'bp-game-qadhifa';
+let S = { stars:{} }; try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let mute = false; try { mute = localStorage.getItem(KEY + '-m') === '1'; } catch (e) {}
+const unlocked = i => i === 0 || (S.stars[i - 1] || 0) > 0;
+
+// ---------- sound (WebAudio, no files) ----------
+let AC = null;
+function tone(f, d, type = 'sine', v = .15, slide = 0){ if (mute) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
+const sfx = { fire:() => tone(180, .35, 'sawtooth', .12, 60), hit:() => { tone(660, .12, 'triangle'); setTimeout(() => tone(990, .25, 'triangle'), 110); },
+  miss:() => tone(120, .3, 'square', .08, 70), wall:() => tone(90, .25, 'square', .12, 50), click:() => tone(520, .05, 'triangle', .06) };
+$('snd').onclick = () => { mute = !mute; $('snd').textContent = mute ? '🔇' : '🔊'; try { localStorage.setItem(KEY + '-m', mute ? '1' : '0'); } catch (e) {} };
+$('snd').textContent = mute ? '🔇' : '🔊';
+
+// ---------- home ----------
+function home(){
+  $('home').hidden = false; $('play').hidden = true; anim = null;
+  const tot = Object.values(S.stars).reduce((a, b) => a + b, 0);
+  $('tot').innerHTML = `⭐ <bdi dir="ltr">${tot} / ${LV.length * 3}</bdi>`;
+  const ch = [[0, 5, 'المرحلة 1 · الأساسيات'], [5, 10, 'المرحلة 2 · العوائق والارتفاع'], [10, 15, 'المرحلة 3 · مستوى البكالوريا']];
+  $('levels').innerHTML = ch.map(([a, b, n]) => `<div class="chap">${n}</div><div class="grid">` + LV.slice(a, b).map((l, k) => { const i = a + k, st = S.stars[i] || 0, lk = !unlocked(i);
+    return `<button class="lv ${lk ? 'lock' : ''} ${st ? 'done' : ''}" data-i="${i}" ${lk ? 'disabled' : ''}><span class="ty">${l.t === 'aim' ? '🎯' : '🧮'}</span>${lk ? '🔒' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`; }).join('') + '</div>').join('');
+  document.querySelectorAll('.lv[data-i]').forEach(b => b.onclick = () => { sfx.click(); start(+b.dataset.i); });
+}
+
+// ---------- canvas & world ----------
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, view = null, lvI = 0, lv = null, shots = 0, wrong = 0, qi = 0, trail = [], last = [], anim = null, busy = false, hintShown = false;
+function resize(){ const w = cv.parentElement.clientWidth; DPR = Math.min(2, window.devicePixelRatio || 1); W = w; H = Math.round(w * 0.62);
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.height = H + 'px'; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (lv) { setView(); draw(); } }
+window.addEventListener('resize', resize);
+function setView(){ // metres -> pixels, same scale on both axes
+  const xmax = lv.view || (lv.target ? lv.target.x + lv.target.w + 12 : 60);
+  const pad = 34, s = (W - pad - 16) / (xmax + 4);
+  view = { s, ox: pad + 2 * s, oy: H - 30 };
+}
+const X = x => view.ox + x * view.s, Y = y => view.oy - y * view.s;
+function pos(p, t){ const c = Math.cos(rad(p.a)), s = Math.sin(rad(p.a)); return { x: p.v * c * t, y: p.h + p.v * s * t - .5 * G * t * t, vx: p.v * c, vy: p.v * s - G * t }; }
+
+function arrow(x1, y1, x2, y2, col, w = 3){ const a = Math.atan2(y2 - y1, x2 - x1), hl = 10;
+  ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - hl * Math.cos(a - .45), y2 - hl * Math.sin(a - .45)); ctx.lineTo(x2 - hl * Math.cos(a + .45), y2 - hl * Math.sin(a + .45)); ctx.closePath(); ctx.fill(); }
+function vecLabel(t, x, y, col){ ctx.fillStyle = col; ctx.font = 'italic 700 17px serif'; ctx.textAlign = 'center'; ctx.direction = 'ltr'; ctx.fillText(t, x, y);
+  const w = ctx.measureText(t).width; arrow(x - w / 2, y - 16, x + w / 2 + 2, y - 16, col, 1.6); }
+
+function draw(ball){
+  const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b1f3d'); sky.addColorStop(1, '#12294a'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // grid every 10 m
+  ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1; ctx.font = '500 10px IBM Plex Sans Arabic, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.textAlign = 'center'; ctx.direction = 'ltr';
+  for (let m = 0; X(m) < W; m += 10) { ctx.beginPath(); ctx.moveTo(X(m), 0); ctx.lineTo(X(m), view.oy); ctx.stroke(); ctx.fillText(m + ' m', X(m), view.oy + 14); }
+  for (let m = 10; Y(m) > 0; m += 10) { ctx.beginPath(); ctx.moveTo(X(-4), Y(m)); ctx.lineTo(W, Y(m)); ctx.stroke(); }
+  // ground
+  ctx.fillStyle = '#1d3b2f'; ctx.fillRect(0, view.oy, W, H - view.oy);
+  // cliff / launch height
+  if (lv.h > 0) { ctx.fillStyle = '#3b3326'; ctx.fillRect(X(-4), Y(lv.h), X(1.2) - X(-4), view.oy - Y(lv.h)); ctx.strokeStyle = '#E8B54A'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(2), Y(lv.h)); ctx.lineTo(X(2), view.oy); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#E8B54A'; ctx.textAlign = 'left'; ctx.fillText('h = ' + lv.h + ' m', X(2.4), Y(lv.h / 2)); }
+  // wall
+  const wl = lv.wall; if (wl) { ctx.fillStyle = '#7c4a3a'; ctx.fillRect(X(wl.x), Y(wl.h), wl.t * view.s, wl.h * view.s); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1;
+    for (let y = 0; y < wl.h; y += 1.5) { ctx.beginPath(); ctx.moveTo(X(wl.x), Y(y)); ctx.lineTo(X(wl.x + wl.t), Y(y)); ctx.stroke(); } }
+  // target
+  const tg = lv.target; if (tg) { const x0 = X(tg.x - tg.w / 2), x1 = X(tg.x + tg.w / 2); ctx.fillStyle = 'rgba(232,181,74,.25)'; ctx.fillRect(x0, view.oy - 8, x1 - x0, 8);
+    ctx.fillStyle = '#E8B54A'; ctx.fillRect(x0, view.oy - 4, x1 - x0, 4); const fx = X(tg.x); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, view.oy); ctx.lineTo(fx, view.oy - 34); ctx.stroke();
+    ctx.fillStyle = '#E8202F'; ctx.beginPath(); ctx.moveTo(fx, view.oy - 34); ctx.lineTo(fx + 16, view.oy - 28); ctx.lineTo(fx, view.oy - 22); ctx.fill(); }
+  // previous shot (faint) and current trail
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; last.forEach(p => { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 1.6, 0, 7); ctx.fill(); });
+  ctx.fillStyle = 'rgba(34,211,238,.85)'; trail.forEach(p => { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 2.2, 0, 7); ctx.fill(); });
+  // cannon
+  const p = params(), cx = X(0), cy = Y(lv.h), ang = rad(p.a);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-ang); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, -6, 30, 12); ctx.fillStyle = '#E8B54A'; ctx.fillRect(26, -7, 6, 14); ctx.restore();
+  ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, 7); ctx.fill();
+  // aim direction (initial velocity vector only, not the whole path)
+  if (!ball && lv.t === 'aim') { const L0 = 22 + p.v * 2.2; arrow(cx, cy, cx + L0 * Math.cos(ang), cy - L0 * Math.sin(ang), 'rgba(34,211,238,.9)', 2.5); vecLabel('v₀', cx + (L0 + 12) * Math.cos(ang), cy - (L0 + 12) * Math.sin(ang) - 4, '#22D3EE'); }
+  // ball + vectors v (tangent) and g (down)
+  if (ball) { const bx = X(ball.x), by = Y(ball.y); const k = 2.2;
+    arrow(bx, by, bx + ball.vx * k, by - ball.vy * k, '#22D3EE'); vecLabel('v', bx + ball.vx * k + 10, by - ball.vy * k - 6, '#22D3EE');
+    arrow(bx, by, bx, by + 30, '#f87171'); vecLabel('g', bx + 14, by + 40, '#f87171');
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 6, 0, 7); ctx.fill(); }
+  // peak marker
+  if (ball && ball.peak) { ctx.strokeStyle = 'rgba(232,181,74,.7)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(X(ball.peak.x), Y(ball.peak.y)); ctx.lineTo(X(ball.peak.x), view.oy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#E8B54A'; ctx.textAlign = 'left'; ctx.font = '700 12px IBM Plex Sans Arabic, sans-serif'; ctx.fillText('H = ' + fmt(ball.peak.y) + ' m', X(ball.peak.x) + 6, Y(ball.peak.y) - 6); }
+}
+
+// ---------- level flow ----------
+function params(){ if (lv.t === 'aim') return { v:+$('v').value, a:+$('a').value, h:lv.h }; return lv.shot || { v:lv.v || 15, a:lv.a, h:lv.h }; }
+function start(i){
+  lvI = i; lv = LV[i]; shots = 0; wrong = 0; qi = 0; trail = []; last = []; hintShown = false; lv.shot = null;
+  $('home').hidden = true; $('play').hidden = false; $('mod').hidden = true;
+  $('lt').textContent = `${i + 1}. ${lv.name}`; $('ls').textContent = lv.t === 'aim' ? '🎯 أصب الهدف بأقل عدد من الطلقات' : '🧮 احسب، ثم شاهد النتيجة';
+  $('aimP').hidden = lv.t !== 'aim'; $('calcP').hidden = lv.t !== 'calc';
+  resize();
+  if (lv.t === 'aim') { $('v').value = lv.v; $('a').value = lv.a; syncAim(); $('law').innerHTML = '💡 ' + lv.tip; }
+  else { showQ(); $('law').innerHTML = `قوانين: ${L('x(t) = v₀·cosα·t')} · ${L('y(t) = −½·g·t² + v₀·sinα·t + h')}`; }
+  draw(); dataBox();
+}
+function dataBox(){ const p = params(), rows = [];
+  if (lv.t === 'aim') { rows.push(`v₀ = <b>${fmt(p.v)}</b> m/s`, `α = <b>${p.a}</b>°`); if (lv.h) rows.push(`h = <b>${lv.h}</b> m`); if (lv.target) rows.push(`🎯 x = <b>${lv.target.x}</b> m`); }
+  else { if (lv.ask !== 'v' && lv.qs[0].q.indexOf('y = −') < 0) rows.push(`v₀ = <b>${fmt(lv.v)}</b> m/s`); if (lv.qs[0].q.indexOf('y = −') < 0) rows.push(`α = <b>${lv.a}</b>°`); rows.push(`h = <b>${lv.h}</b> m`, `g = <b>10</b> m/s²`); }
+  $('data').innerHTML = rows.join('<br>'); $('shots').textContent = lv.t === 'aim' ? `الطلقات: ${shots}` : `السؤال ${qi + 1}/${lv.qs.length}`; }
+function syncAim(){ $('vo').textContent = fmt(+$('v').value) + ' m/s'; $('ao').textContent = $('a').value + '°'; if (lv) { dataBox(); if (!anim) draw(); } }
+$('v').oninput = $('a').oninput = syncAim;
+document.querySelectorAll('.step').forEach(b => b.onclick = () => { const el = $(b.dataset.k); el.value = r2(Math.min(+el.max, Math.max(+el.min, +el.value + +b.dataset.d))); sfx.click(); syncAim(); });
+$('back').onclick = () => { sfx.click(); home(); };
+
+// simulate a shot: stops on the ground (y = 0) or on the wall
+function simulate(p){
+  const pts = []; let t = 0, dt = 1 / 120, peak = null, end = 'ground', prev = pos(p, 0);
+  for (let n = 0; n < 12000; n++) { t += dt; const b = pos(p, t);
+    if (!peak && prev.vy > 0 && b.vy <= 0) peak = { x: b.x, y: b.y }; if (!peak && p.a === 0 && n === 0) peak = null;
+    const wl = lv.wall; if (wl && b.x >= wl.x && b.x <= wl.x + wl.t && b.y <= wl.h) { end = 'wall'; pts.push(b); break; }
+    if (b.y <= 0) { const f = prev.y / (prev.y - b.y), tg = t - dt + f * dt, e = pos(p, tg); e.y = 0; pts.push(e); break; }
+    pts.push(b); prev = b; }
+  return { pts, peak, end, land: pts[pts.length - 1] };
+}
+function fly(p, done){
+  busy = true; sfx.fire(); const sim = simulate(p), T = sim.pts.length / 120, speed = Math.max(1, T / 2.2); let t0 = null; trail = [];
+  const step = ts => { if (!t0) t0 = ts; const tt = (ts - t0) / 1000 * speed, n = Math.min(sim.pts.length - 1, Math.floor(tt * 120));
+    trail = sim.pts.slice(0, n + 1).filter((_, k) => k % 5 === 0); const b = Object.assign({}, sim.pts[n]); if (sim.peak && n / 120 >= 0 && b.x >= sim.peak.x) b.peak = sim.peak; draw(b);
+    if (n < sim.pts.length - 1) anim = requestAnimationFrame(step); else { anim = null; busy = false; last = sim.pts.filter((_, k) => k % 5 === 0); done(sim); } };
+  anim = requestAnimationFrame(step);
+}
+const onTarget = sim => lv.target && sim.end === 'ground' && Math.abs(sim.land.x - lv.target.x) <= lv.target.w / 2;
+
+$('fire').onclick = () => { if (busy) return; shots++; dataBox(); $('fire').disabled = true;
+  fly(params(), sim => { $('fire').disabled = false;
+    if (onTarget(sim)) { sfx.hit(); return finish(shots <= 2 ? 3 : shots <= 4 ? 2 : 1, `أصبت الهدف من ${shots === 1 ? 'أول طلقة' : shots + ' طلقات'}!`); }
+    if (sim.end === 'wall') { sfx.wall(); $('law').innerHTML = '🧱 اصطدمت القذيفة بالجدار. ارفع الزاوية أو زد السرعة.'; }
+    else { sfx.miss(); const d = sim.land.x - lv.target.x; $('law').innerHTML = `سقطت عند ${L('x = ' + fmt(sim.land.x) + ' m')}، ${d > 0 ? 'بعد الهدف بـ' : 'قبل الهدف بـ'} ${L(fmt(Math.abs(d)) + ' m')}.`; } }); };
+
+// ---------- calculation levels ----------
+function showQ(){ const q = lv.qs[qi]; $('qq').innerHTML = q.q; $('fb').hidden = true; $('ans').value = ''; hintShown = false;
+  $('ansN').hidden = q.yn !== undefined; $('ansC').hidden = q.yn === undefined; $('chk').hidden = q.yn !== undefined; $('unit').textContent = q.u || ''; dataBox(); }
+const numOf = s => parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, ''));
+function judge(ok){ const q = lv.qs[qi];
+  if (!ok) { wrong++; sfx.miss(); $('fb').hidden = false; $('fb').className = 'fb no';
+    $('fb').innerHTML = wrong >= 2 || hintShown ? `❌ ليست صحيحة. الحل: ${q.sol}` : `❌ ليست صحيحة، حاول مرة أخرى. ${q.hint}`; hintShown = true; return; }
+  $('fb').hidden = false; $('fb').className = 'fb ok'; $('fb').innerHTML = `✅ صحيح! ${q.sol}`; $('chk').disabled = true;
+  const p = { v: lv.ask === 'v' ? numOf($('ans').value) : lv.v, a: lv.a, h: lv.h }; lv.shot = p; draw();
+  fly(p, sim => { if (lv.target && onTarget(sim)) sfx.hit(); else if (sim.end === 'wall') sfx.wall(); else sfx.hit(); $('chk').disabled = false;
+    setTimeout(() => { if (qi < lv.qs.length - 1) { qi++; showQ(); } else finish(wrong === 0 ? 3 : wrong <= 2 ? 2 : 1, wrong === 0 ? 'كل الإجابات صحيحة من أول محاولة!' : 'أحسنت، أكملت المستوى.'); }, 900); }); }
+$('chk').onclick = () => { if (busy) return; const q = lv.qs[qi], v = numOf($('ans').value); if (isNaN(v)) { $('ans').focus(); return; }
+  judge(Math.abs(v - q.ans) <= Math.max(0.03 * Math.abs(q.ans), 0.05)); };
+$('ans').onkeydown = e => { if (e.key === 'Enter') $('chk').click(); };
+document.querySelectorAll('#ansC button').forEach(b => b.onclick = () => { if (!busy) judge(+b.dataset.c === lv.qs[qi].yn); });
+$('hint').onclick = () => { const q = lv.qs ? lv.qs[qi] : null; if (!q) return; hintShown = true; $('fb').hidden = false; $('fb').className = 'fb'; $('fb').innerHTML = '💡 ' + q.hint; };
+
+// ---------- end of level ----------
+function finish(st, msg){ const best = Math.max(S.stars[lvI] || 0, st); S.stars[lvI] = best; save();
+  $('mt').textContent = st === 3 ? 'ممتاز! 🎉' : st === 2 ? 'أحسنت! 👏' : 'نجحت ✅'; $('ms').innerHTML = [1, 2, 3].map(k => `<span class="${k <= st ? '' : 'off'}">⭐</span>`).join('');
+  $('mp').textContent = msg; $('mn').hidden = lvI >= LV.length - 1; $('mod').hidden = false;
+  if (lvI >= LV.length - 1) $('mp').textContent = msg + ' أنهيت كل مستويات تحدي القذيفة!'; }
+$('mn').onclick = () => { sfx.click(); start(lvI + 1); };
+$('mr').onclick = () => { sfx.click(); start(lvI); };
+
+home();
+</script>
+</body></html>
