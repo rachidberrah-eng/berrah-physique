@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة القسم · سؤال الحصة</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+body{overflow-x:hidden}
+.wrap{max-width:1500px;margin:0 auto;padding:22px 32px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:22px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn.sm{width:auto;padding:10px 22px;font-size:17px}
+.list .it{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.join{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.code{font-size:140px;font-weight:700;letter-spacing:18px;direction:ltr;color:var(--amber);line-height:1}
+.url{font-size:34px;direction:ltr;margin-top:10px}
+.qr{background:#fff;border-radius:18px;padding:14px;width:300px;height:300px}.qr svg{width:100%;height:100%}
+.names{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.names span{background:#13203f;border-radius:30px;padding:8px 18px;font-size:22px}
+.qt{font-size:56px;font-weight:700;line-height:1.35;text-align:center;margin:18px 0 26px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.opts .opt{font-size:38px;min-height:130px;cursor:default}.opts .opt .sh{font-size:44px;width:60px}
+.opt .n{margin-inline-start:auto;font-size:40px;opacity:.95}
+.dim{opacity:.28}.good{outline:6px solid #fff;outline-offset:3px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:30px;margin-bottom:6px}
+.timer{font-size:80px;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums}
+.board{margin-top:22px}.board div{display:flex;justify-content:space-between;font-size:30px;padding:10px 18px;border-radius:14px;background:#0f1b3b;margin-bottom:8px}
+.board div:first-child{background:rgba(232,181,74,.2)}
+textarea{min-height:320px;line-height:1.8;font-size:18px}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div class="brand">BERRAH <span>SCHOOL</span> · سؤال الحصة</div><div class="row" id="ctl"></div></div>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+'use strict';
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH = ['▲','◆','●','■'];
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
+async function rpc(fn,a){ const {data,error}=await sb.rpc(fn,a||{}); if(error) throw error; return data; }
+const ERR = {forbidden:'هذه الصفحة للأستاذ فقط', title_required:'اكتب عنوان الاختبار', no_questions:'لا توجد أسئلة', bad_question:'سؤال غير صحيح: لكل سؤال من 2 إلى 4 اختيارات وإجابة صحيحة واحدة'};
+function errMsg(e){ const m=(e&&(e.message||e))+''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return 'حدث خطأ: ' + m; }
+
+let H = null, poll = null, tick = null, at = 0, lastKey = '', autoRevealed = -1;
+
+// Text format: one block per question, separated by a blank line.
+// First line = question (optional "[30]" at the end = seconds), then options: "* " = correct, "- " = wrong.
+function parse(txt){
+  const qs = [];
+  for (const block of txt.split(/\n\s*\n/)) {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean); if (!lines.length) continue;
+    let q = lines[0], t = 20; const m = q.match(/\[(\d{1,3})\]\s*$/); if (m) { t = Math.min(120, Math.max(5, +m[1])); q = q.replace(m[0], '').trim(); }
+    const o = [], a = [];
+    for (const l of lines.slice(1)) { if (/^[*✓]/.test(l)) { a.push(o.length); o.push(l.replace(/^[*✓]\s*/, '')); } else if (/^[-•]/.test(l)) o.push(l.replace(/^[-•]\s*/, '')); }
+    if (o.length < 2 || o.length > 4 || a.length !== 1) throw new Error(`السؤال «${q}»: يجب 2 إلى 4 اختيارات، وواحد فقط يبدأ بـ *`);
+    qs.push({ q, o, a: a[0], t });
+  }
+  if (!qs.length) throw new Error('اكتب سؤالًا واحدًا على الأقل');
+  return qs;
+}
+const SAMPLE = `ما وحدة تسارع الجاذبية g؟ [20]
+- N
+* m/s²
+- kg
+- J
+
+في السقوط الحر، القوة المؤثرة على الجسم هي: [20]
+* الثقل فقط
+- الثقل ودافعة أرخميدس
+- قوة الاحتكاك فقط`;
+
+async function home(){
+  stop(); $('ctl').innerHTML = '';
+  const { data } = await sb.auth.getSession();
+  if (!data || !data.session) { sessionStorage.setItem('bp-next', location.href);
+    $('app').innerHTML = `<div class="card"><p style="font-size:22px;margin-bottom:14px">سجّل الدخول بحساب الأستاذ</p><a class="btn sm" href="/">تسجيل الدخول</a></div>`; return; }
+  let list = [];
+  try { list = await rpc('quiz_list'); if (list === null) throw new Error('forbidden'); } catch (e) { $('app').innerHTML = `<div class="card">${esc(errMsg(e))}</div>`; return; }
+  $('app').innerHTML = `<div class="card" style="margin-bottom:18px">
+    <p style="font-size:22px;font-weight:700;margin-bottom:10px">اختبار جديد</p>
+    <input id="tt" placeholder="العنوان، مثلًا: بداية حصة السقوط الحر" style="margin-bottom:10px">
+    <textarea id="tx">${esc(SAMPLE)}</textarea>
+    <p class="muted" style="margin:8px 0 14px">سطر السؤال (ويمكن إضافة المدة بالثواني [20])، ثم الاختيارات: <b>*</b> للصحيحة و <b>-</b> للخاطئة. سطر فارغ بين الأسئلة.</p>
+    <button class="btn sm" id="mk">إنشاء وعرض الرمز</button></div>
+    <div class="card list"><p style="font-size:20px;font-weight:700">اختبارات سابقة</p>${list.map(z => `<div class="it"><span>${esc(z.title)} <span class="muted">· ${z.total} أسئلة · ${new Date(z.created_at).toLocaleDateString('ar-DZ-u-nu-latn')}</span></span>
+      <span class="row">${z.state !== 'end' ? `<button class="btn sm ghost" data-open="${z.id}">فتح (${z.code})</button>` : ''}<button class="btn sm ghost" data-reuse="${z.id}">إعادة استعمال</button></span></div>`).join('') || '<p class="muted" style="margin-top:8px">لا شيء بعد</p>'}</div>`;
+  $('mk').onclick = () => create($('tt').value, $('tx').value);
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openQuiz(b.dataset.open));
+  document.querySelectorAll('[data-reuse]').forEach(b => b.onclick = () => { const z = list.find(x => x.id === b.dataset.reuse);
+    $('tt').value = z.title; $('tx').value = z.questions.map(q => `${q.q} [${q.t || 20}]\n` + q.o.map((o, i) => (i === q.a ? '* ' : '- ') + o).join('\n')).join('\n\n'); scrollTo(0, 0); });
+}
+async function create(title, txt){
+  let qs; try { qs = parse(txt); } catch (e) { toast(e.message); return; }
+  try { const r = await rpc('quiz_create', { p_title: title, p_questions: qs }); openQuiz(r.id); } catch (e) { toast(errMsg(e)); }
+}
+function stop(){ clearInterval(poll); clearInterval(tick); }
+function openQuiz(id){ stop(); lastKey = ''; autoRevealed = -1; const load = async () => { try { H = await rpc('quiz_host_state', { p_id: id }); at = Date.now(); render(); } catch (e) { toast(errMsg(e)); } }; load(); poll = setInterval(load, 1000); }
+async function act(a){ try { await rpc('quiz_control', { p_id: H.id, p_action: a }); H = await rpc('quiz_host_state', { p_id: H.id }); at = Date.now(); lastKey = ''; render(); } catch (e) { toast(errMsg(e)); } }
+function board(n){ return `<div class="board">${H.board.slice(0, n).map((b, i) => `<div><span>${['🥇','🥈','🥉'][i] || (i + 1)} ${esc(b.name)}</span><b>${b.score}</b></div>`).join('')}</div>`; }
+function render(){
+  const ctl = $('ctl');
+  const key = [H.state, H.current, H.answered, H.players.length, JSON.stringify(H.counts)].join('|');
+  if (H.state === 'lobby') ctl.innerHTML = `<button class="btn sm" onclick="act('next')">ابدأ السؤال الأول ▶</button><button class="btn sm ghost" onclick="home()">رجوع</button>`;
+  else if (H.state === 'question') ctl.innerHTML = `<button class="btn sm" onclick="act('reveal')">أظهر الإجابة</button>`;
+  else if (H.state === 'reveal') ctl.innerHTML = `<button class="btn sm" onclick="act('next')">${H.current + 1 >= H.total ? 'النتائج النهائية 🏁' : 'السؤال التالي ▶'}</button><button class="btn sm ghost" onclick="act('end')">إنهاء</button>`;
+  else ctl.innerHTML = `<button class="btn sm ghost" onclick="home()">اختبار جديد</button>`;
+  if (key === lastKey) return; lastKey = key; clearInterval(tick);
+  const app = $('app');
+  if (H.state === 'lobby') {
+    const url = `berrah.app/quiz?c=${H.code}`, qr = qrcode(0, 'M'); qr.addData('https://' + url); qr.make();
+    app.innerHTML = `<div class="card"><div class="join"><div><p class="muted" style="font-size:28px">${esc(H.title)}</p>
+      <p style="font-size:30px;margin:14px 0 6px">ادخل من هاتفك إلى</p><div class="url">berrah.app/quiz</div>
+      <p style="font-size:30px;margin:18px 0 8px">والرمز:</p><div class="code">${H.code}</div></div><div class="qr">${qr.createSvgTag({ scalable: true, margin: 0 })}</div></div>
+      <p style="font-size:26px;margin-top:22px">حضر: <b>${H.players.length}</b></p><div class="names">${H.players.map(n => `<span>${esc(n)}</span>`).join('')}</div></div>`; return; }
+  if (H.state === 'end') {
+    app.innerHTML = `<div class="card"><p class="qt">🏁 النتائج النهائية</p>${board(10)}</div>`; return; }
+  const q = H.question, rev = H.state === 'reveal', total = (q.t || 20) * 1000;
+  app.innerHTML = `<div class="meta"><span>السؤال ${H.current + 1} / ${H.total}</span><span class="timer" id="tm">${rev ? '' : Math.ceil((total - H.elapsed_ms) / 1000)}</span><span>أجاب: <b>${H.answered}</b> / ${H.players.length}</span></div>
+    <div class="qt">${esc(q.q)}</div><div class="opts">${q.o.map((o, i) => `<div class="opt o${i} ${rev ? (i === q.a ? 'good' : 'dim') : ''}"><span class="sh">${SH[i]}</span><span>${esc(o)}</span>${rev ? `<span class="n">${H.counts[i]}</span>` : ''}</div>`).join('')}</div>
+    ${rev ? board(5) : ''}`;
+  if (!rev) tick = setInterval(() => { const left = total - (H.elapsed_ms + Date.now() - at), el = $('tm');
+    if (el) el.textContent = Math.max(0, Math.ceil(left / 1000));
+    if ((left <= 0 || H.answered >= H.players.length && H.players.length) && autoRevealed !== H.current) { autoRevealed = H.current; act('reveal'); } }, 250);
+}
+home();
+</script></body></html>
