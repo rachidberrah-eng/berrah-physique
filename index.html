@@ -3072,7 +3072,7 @@ function updateHeaderUI() {
     html += `<span id="streak-badge"></span>`;
     html += `<button onclick="logout()" class="btn btn-ghost text-sm text-red-400 hover:bg-red-500/10"><svg class="icon"><use href="#icon-logout"/></svg> خروج</button>`;
     nav.innerHTML = html;
-    try { const nx = sessionStorage.getItem('bp-next'); if (nx && ['/chat/','/quiz','/live'].some(p => nx.indexOf(location.origin + p) === 0) && supabaseClient) {
+    try { const nx = sessionStorage.getItem('bp-next'); if (nx && ['/chat/','/quiz','/live','/seat'].some(p => nx.indexOf(location.origin + p) === 0) && supabaseClient) {
       supabaseClient.auth.getSession().then(r => { if (r && r.data && r.data.session) { sessionStorage.removeItem('bp-next'); location.href = nx; } }); } } catch (e) {}
     refreshChatBadge();
     initCallListener();
