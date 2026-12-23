@@ -92,7 +92,7 @@ h2{font-size:20px;margin-bottom:6px}
       <p style="text-align:center;margin-top:10px"><button class="link" id="cancel" hidden>إلغاء حجزي</button></p>
     </div>
     <div class="card" style="margin-top:14px">
-      <h2 id="phHello" hidden></h2>
+      <div id="phTop" hidden style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="phHello"></h2><button class="link" id="out2">لست أنا</button></div>
       <h2>📷 صورتك لبطاقة التلميذ</h2>
       <div class="ph-box"><div class="ph-img" id="phImg">؟</div>
         <div><p id="phSt" class="muted">لم تُضف صورة بعد.</p><p class="muted" style="font-size:13px;margin-top:4px">صورة وجه واضحة، من الأمام، بخلفية فاتحة، دون نظارات شمسية.</p></div></div>
@@ -151,7 +151,7 @@ async function load(date, slot){
 function showLogin(){ $('login').hidden = false; $('app').hidden = true; $('gcard').hidden = true; $('code').value = code; }
 function draw(){
   $('login').hidden = true;
-  if (PHOTO) { $('gcard').hidden = true; $('app').hidden = false; $('seatCard').hidden = true; $('phHello').hidden = false; $('phHello').textContent = 'مرحبًا ' + (st.name || ''); return; }
+  if (PHOTO) { $('gcard').hidden = true; $('app').hidden = false; $('seatCard').hidden = true; $('phTop').hidden = false; $('phHello').textContent = 'مرحبًا ' + (st.name || ''); return; }
   if (!st.gender) { $('gcard').hidden = false; $('app').hidden = true; $('ghello').textContent = 'مرحبًا ' + (st.name || ''); return; }
   $('gcard').hidden = true; $('app').hidden = false;
   $('hello').textContent = 'مرحبًا ' + (st.name || '');
@@ -212,6 +212,7 @@ $('go').onclick = async () => {
   if (ok) loadPhoto();
 };
 $('code').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+$('out2').onclick = () => $('out').click();
 $('out').onclick = () => { code = ''; st = null; try { localStorage.removeItem('bs-seat-code'); } catch (e) {} $('lerr').textContent = ''; showLogin(); $('code').value = ''; $('nm').value = ''; loginTab(true); };
 document.querySelectorAll('#gcard [data-g]').forEach(b => b.onclick = async () => {
   const { data, error } = await sb.rpc('seat_set_gender', { p_code: code, p_gender: b.dataset.g });
