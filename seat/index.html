@@ -224,7 +224,7 @@ $('cancel').onclick = async () => {
 };
 
 // ---------- photo for the card (300x360 = 20x24 mm frame) ----------
-const PH = { pending:'✅ أُضيفت صورتك. حمّل بطاقتك الآن.', approved:'✅ صورتك مقبولة وستظهر في بطاقتك.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
+const PH = { pending:'✅ أُضيفت صورتك. حمّل بطاقتك الآن، واستلم بطاقتك المطبوعة من المدرسة.', approved:'✅ صورتك مقبولة. حمّل بطاقتك، واستلم المطبوعة من المدرسة.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
 async function loadPhoto(){ if (!code) return; try { const { data } = await sb.rpc('seat_photo_get', { p_code: code });
   phData = data; $('myCard').hidden = !(data && data.ok && data.img && data.status !== 'rejected');
   if (data && data.ok && data.img) { $('phImg').style.backgroundImage = `url(${data.img})`; $('phImg').textContent = ''; $('phSt').textContent = PH[data.status] || ''; }
