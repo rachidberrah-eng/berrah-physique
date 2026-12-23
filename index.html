@@ -3064,8 +3064,8 @@ function updateHeaderUI() {
     }
     if (currentUser.isTeacher) html += `<button onclick="showPage('admin')" class="icon-nav-btn" data-tooltip="الإدارة"><svg class="icon"><use href="#icon-settings"/></svg></button>`;
     html += `<a href="/chat/" class="icon-nav-btn relative" data-tooltip="رسائل براح">💬<span id="chat-badge" class="notif-badge hidden">0</span></a>`;
-    html += `<a href="/seat/" class="icon-nav-btn" data-tooltip="احجز مقعدك">🪑</a>`;
-    html += `<a href="/seat/?mode=photo" class="icon-nav-btn" data-tooltip="بطاقتي">🪪</a>`;
+    if (currentUser.isTeacher) { html += `<a href="/seat/print.html" class="icon-nav-btn" data-tooltip="مخطط الجلوس">🪑</a>`; html += `<a href="/seat/photos.html" class="icon-nav-btn" data-tooltip="صور البطاقات">🖼️</a>`; }
+    else { html += `<a href="/seat/" class="icon-nav-btn" data-tooltip="احجز مقعدك">🪑</a>`; html += `<a href="/seat/?mode=photo" class="icon-nav-btn" data-tooltip="بطاقتي">🪪</a>`; }
     html += `<button onclick="toggleNotifPanel(event)" class="icon-nav-btn relative" data-tooltip="الإشعارات"><svg class="icon"><use href="#icon-bell"/></svg><span id="notif-badge" class="notif-badge hidden">0</span></button>`;
     // SAFETY: use safe initial char (handles empty name)
     const nameInitial = (currentUser.name && currentUser.name[0]) ? currentUser.name[0] : '?';
@@ -3171,8 +3171,8 @@ function updateMobileNav() {
       html += `<a href="#" onclick="goToSubscribe();toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gold-500 bg-gold-500/10"><svg class="icon"><use href="#icon-star"/></svg> الاشتراك</a>`;
     }
     html += `<a href="/chat/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">💬 رسائل براح <span id="chat-badge-m" class="badge badge-danger hidden"></span></a>`;
-    html += `<a href="/seat/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🪑 احجز مقعدك</a>`;
-    html += `<a href="/seat/?mode=photo" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🪪 بطاقتي</a>`;
+    if (currentUser.isTeacher) { html += `<a href="/seat/print.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🪑 مخطط الجلوس</a>`; html += `<a href="/seat/photos.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🖼️ صور البطاقات وطلباتها</a>`; }
+    else { html += `<a href="/seat/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🪑 احجز مقعدك</a>`; html += `<a href="/seat/?mode=photo" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">🪪 بطاقتي</a>`; }
     if (currentUser.isTeacher) html += `<a href="#" onclick="showPage('admin');toggleMobileNav();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/5 hover:text-white transition">⚙️ لوحة الإدارة</a>`;
     html += `<a href="#" onclick="logout();return false;" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 transition mt-4">🚪 تسجيل الخروج</a>`;
     links.innerHTML = html;
