@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراقبة القسم · Berrah School</title><link rel="icon" href="/icon-192.png"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage video{object-fit:fill}
+.cover[hidden]{display:none}
+.cover{position:absolute;inset:0;background:#0b132b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;font-size:22px}
+.tb{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
+.tb button{border:1px solid var(--line);background:#0a1226;color:var(--text);border-radius:10px;padding:8px;font:600 14px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.tb button.on{background:var(--amber);color:#1a1205}.tb button.done{border-color:#34d399}
+.meter{height:14px;background:#0a1226;border-radius:7px;overflow:hidden;position:relative;margin:6px 0}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#34d399,#e8b54a,#ff6b7f);width:0}
+.meter b{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff}
+label{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+.card h3{font-size:17px;margin-bottom:6px}.small{font-size:13px}
+#qr{background:#fff;border-radius:10px;padding:8px;display:inline-block;margin-top:6px}
+.log div{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div class="brand">BERRAH <span>SCHOOL</span></div><div class="muted">مراقبة القسم · تجريبي</div></div>
+  <div class="grid">
+    <div>
+      <div class="stage" id="stage"><video id="v" autoplay muted playsinline></video><canvas id="ov"></canvas>
+        <div class="cover" id="cover" hidden>🔒 وضع الخصوصية<span class="muted small">الكاميرا تعمل ولا تُعرض ولا تُسجَّل</span></div></div>
+      <p class="muted small" style="margin-top:8px">كل شيء يُحسب داخل هذا الحاسوب: لا تُسجَّل الصور ولا تُرسل. يُرسل إلى هاتفك رقم المقعد فقط.</p>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>1 · الكاميرا والميكروفون</h3>
+        <select id="cam" style="width:100%;padding:8px;border-radius:10px;margin-bottom:6px"></select>
+        <button class="btn" id="start" style="padding:10px;font-size:16px">تشغيل</button>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>2 · ضبط الطاولات (مرة واحدة)</h3>
+        <p class="muted small">اختر طاولة ثم ارسم مستطيلًا حولها في الصورة بالسحب.</p>
+        <div class="tb" id="tb"></div>
+        <label><input type="checkbox" id="rev"> الكاميرا خلف التلاميذ (اعكس ترتيب المقاعد)</label>
+        <button class="btn ghost" id="clr" style="padding:8px;font-size:14px">مسح الضبط</button>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>3 · الضجيج</h3>
+        <div class="meter"><i id="lv"></i><b id="th"></b></div>
+        <label>حساسية التنبيه <input type="range" id="sens" min="4" max="30" value="12" style="flex:1"></label>
+        <button class="btn ghost" id="quiet" style="padding:8px;font-size:14px">قياس الهدوء (5 ثوانٍ والقسم هادئ)</button>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>4 · هاتفك</h3>
+        <p class="muted small">صوّر الرمز بهاتفك: التنبيهات تظهر عندك فقط.</p>
+        <div id="qr"></div>
+        <label><input type="checkbox" id="priv"> وضع الخصوصية (إخفاء الصورة عن شاشة القسم)</label>
+      </div>
+      <div class="card log"><h3>آخر التنبيهات</h3><div id="log"><p class="muted small">لا شيء</p></div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2600); }
+const LS='bs-classwatch-v1';
+let cfg = (()=>{ try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch(e){ return {}; } })();
+cfg.rects = cfg.rects || {}; cfg.sens = cfg.sens || 12; cfg.base = cfg.base ?? null; cfg.rev = !!cfg.rev;
+cfg.key = cfg.key || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2,'0')).join('');
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch(e){} };
+save();
+// tables: id "R1".."R5" (right, from the students' view), "L1".."L5"
+const TABLES = []; for (const s of ['R','L']) for (let t = 1; t <= 5; t++) TABLES.push(s + t);
+const tName = id => `الطاولة ${id.slice(1)} ${id[0] === 'R' ? 'يمين' : 'يسار'}`;
+const seatNo = (id, place) => (id[0] === 'R' ? 0 : 20) + (+id.slice(1) - 1) * 4 + place;
+let sel = null;
+function drawTb(){ $('tb').innerHTML = TABLES.map(id => `<button data-t="${id}" class="${id === sel ? 'on' : ''} ${cfg.rects[id] ? 'done' : ''}">${tName(id)}${cfg.rects[id] ? ' ✓' : ''}</button>`).join('');
+  $('tb').querySelectorAll('button').forEach(b => b.onclick = () => { sel = b.dataset.t; drawTb(); }); }
+drawTb(); $('rev').checked = cfg.rev; $('sens').value = cfg.sens;
+$('rev').onchange = e => { cfg.rev = e.target.checked; save(); };
+$('sens').oninput = e => { cfg.sens = +e.target.value; save(); };
+$('clr').onclick = () => { if (confirm('مسح ضبط الطاولات؟')) { cfg.rects = {}; save(); drawTb(); } };
+$('priv').onchange = e => { $('cover').hidden = !e.target.checked; };
+// phone link
+const phoneUrl = location.origin + '/classwatch/phone.html#k=' + cfg.key;
+(function(){ const q = qrcode(0, 'M'); q.addData(phoneUrl); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 }); })();
+// realtime channel (broadcast only, nothing stored)
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:false}});
+const ch = sb.channel('cw-' + cfg.key, { config: { broadcast: { self: false } } }); ch.subscribe();
+// camera list
+async function listCams(){ try { const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  $('cam').innerHTML = ds.map(d => `<option value="${d.deviceId}">${(d.label || 'كاميرا').replace(/[<>&]/g,'')}</option>`).join('');
+  const canon = ds.find(d => /canon|eos/i.test(d.label)); if (canon) $('cam').value = canon.deviceId; } catch(e){} }
+listCams();
+// drawing rectangles on the overlay (normalised 0..1)
+const ov = $('ov'), oc = ov.getContext('2d'); let drag = null;
+function rel(e){ const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+ov.onpointerdown = e => { if (!sel) { toast('اختر طاولة أولًا'); return; } drag = { a: rel(e), b: rel(e) }; ov.setPointerCapture(e.pointerId); };
+ov.onpointermove = e => { if (drag) drag.b = rel(e); };
+ov.onpointerup = () => { if (!drag) return; const [x1,y1] = drag.a, [x2,y2] = drag.b; drag = null;
+  if (Math.abs(x2-x1) < .02 || Math.abs(y2-y1) < .02) return;
+  cfg.rects[sel] = [Math.min(x1,x2), Math.min(y1,y2), Math.abs(x2-x1), Math.abs(y2-y1)]; save();
+  const i = TABLES.indexOf(sel); sel = TABLES.slice(i + 1).find(t => !cfg.rects[t]) || null; drawTb(); };
+// engine
+const W = 192, H = 108, wc = document.createElement('canvas'); wc.width = W; wc.height = H; const wx = wc.getContext('2d', { willReadFrequently: true });
+let prev = null, motion = {}, an = null, buf = null, db = -90, loud = 0, last = 0, quietSamples = null, alerts = [];
+function seatsOf(id){ const [x,y,w,h] = cfg.rects[id]; const out = [];
+  for (let k = 0; k < 4; k++) { const place = cfg.rev ? 4 - k : k + 1; out.push({ id, place, seat: seatNo(id, place), r: [x + w*k/4, y, w/4, h] }); } return out; }
+function tick(){
+  const v = $('v'); if (v.readyState >= 2) {
+    wx.drawImage(v, 0, 0, W, H); const px = wx.getImageData(0, 0, W, H).data, g = new Uint8Array(W*H);
+    for (let i = 0; i < W*H; i++) g[i] = (px[i*4]*3 + px[i*4+1]*6 + px[i*4+2]) / 10;
+    if (prev) for (const id of Object.keys(cfg.rects)) for (const s of seatsOf(id)) {
+      const [x,y,w,h] = s.r, x0 = Math.floor(x*W), y0 = Math.floor(y*H), x1 = Math.ceil((x+w)*W), y1 = Math.ceil((y+h)*H); let c = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { n++; if (Math.abs(g[yy*W+xx] - prev[yy*W+xx]) > 22) c++; }
+      const m = n ? c / n : 0; motion[s.seat] = (motion[s.seat] || 0) * 0.75 + m * 0.25;
+    }
+    prev = g;
+  }
+  if (an) { an.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x*x; db = 20 * Math.log10(Math.sqrt(s / buf.length) + 1e-6);
+    if (quietSamples) quietSamples.push(db); }
+  const base = cfg.base ?? -50, thr = base + cfg.sens, pct = v => Math.max(0, Math.min(100, (v + 70) / 70 * 100));
+  $('lv').style.width = pct(db) + '%'; $('th').style.left = pct(thr) + '%';
+  loud = db > thr ? loud + 1 : 0;
+  const now = Date.now();
+  if (loud >= 6 && now - last > 8000) {         // ~1.2 s of noise, then 8 s pause
+    let best = null; for (const [seat, m] of Object.entries(motion)) if (!best || m > best.m) best = { seat: +seat, m };
+    if (best && best.m > 0.02) { last = now; raise(best.seat, best.m); }
+  }
+  draw(); setTimeout(tick, 200);
+}
+function raise(seat, m){
+  const id = (seat <= 20 ? 'R' : 'L') + (Math.floor(((seat - 1) % 20) / 4) + 1), place = (seat - 1) % 4 + 1;
+  const a = { seat, table: tName(id), place, at: Date.now(), level: Math.round(m * 100) };
+  alerts.unshift(a); alerts = alerts.slice(0, 8);
+  ch.send({ type: 'broadcast', event: 'alert', payload: a });
+  $('log').innerHTML = alerts.map(x => `<div>🔔 المقعد <b>${x.seat}</b> · ${x.table} · ${new Date(x.at).toLocaleTimeString('fr-DZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</div>`).join('');
+}
+function draw(){
+  ov.width = ov.clientWidth; ov.height = ov.clientHeight; const W2 = ov.width, H2 = ov.height; oc.clearRect(0,0,W2,H2);
+  if (!$('cover').hidden) return;
+  for (const id of Object.keys(cfg.rects)) for (const s of seatsOf(id)) { const [x,y,w,h] = s.r, m = Math.min(1, (motion[s.seat] || 0) * 12);
+    oc.fillStyle = `rgba(255,107,127,${m * 0.45})`; oc.fillRect(x*W2, y*H2, w*W2, h*H2);
+    oc.strokeStyle = id === sel ? '#e8b54a' : 'rgba(52,211,153,.9)'; oc.lineWidth = 2; oc.strokeRect(x*W2, y*H2, w*W2, h*H2);
+    oc.fillStyle = '#fff'; oc.font = 'bold 14px sans-serif'; oc.fillText(String(s.seat), x*W2 + 4, y*H2 + 16); }
+  if (drag) { const [x1,y1] = drag.a, [x2,y2] = drag.b; oc.strokeStyle = '#e8b54a'; oc.setLineDash([6,4]); oc.strokeRect(x1*W2, y1*H2, (x2-x1)*W2, (y2-y1)*H2); oc.setLineDash([]); }
+}
+$('start').onclick = async () => {
+  const ac = new AudioContext();   // created inside the click so the browser lets it run
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: { deviceId: $('cam').value ? { exact: $('cam').value } : undefined, width: 1280, height: 720 }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    $('v').srcObject = st; await listCams();
+    await ac.resume(); an = ac.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); ac.createMediaStreamSource(st).connect(an);
+    $('start').textContent = 'يعمل ✓'; $('start').disabled = true; tick();
+  } catch (e) { toast('لم أستطع فتح الكاميرا أو الميكروفون'); }
+};
+$('quiet').onclick = () => { if (!an) { toast('شغّل الكاميرا أولًا'); return; } quietSamples = []; toast('5 ثوانٍ… هدوء');
+  setTimeout(() => { const s = quietSamples.sort((a,b)=>a-b); cfg.base = s[Math.floor(s.length/2)]; quietSamples = null; save(); toast('تم قياس الهدوء ✓'); }, 5000); };
+</script></body></html>

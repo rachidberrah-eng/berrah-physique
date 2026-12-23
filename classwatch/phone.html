@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>تنبيهات القسم · Berrah School</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+.big{text-align:center;padding:26px 10px}.big .n{font-size:84px;font-weight:700;color:var(--amber);line-height:1}
+.big .nm{font-size:24px;margin-top:8px}.big .tb{font-size:17px;color:var(--muted);margin-top:4px}
+.it{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+select{width:100%;padding:10px;border-radius:12px;background:#0a1226;color:var(--text);border:1px solid var(--line);font:500 16px inherit}
+</style></head><body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="brand">BERRAH <span>SCHOOL</span></div><div class="muted" id="st">…</div></div>
+  <div class="card" style="margin-bottom:12px"><p class="muted" style="margin-bottom:6px">الحصة (لإظهار اسم التلميذ)</p>
+    <select id="slot"><option value="08:00">08:00</option><option value="14:00">14:00</option><option value="18:00">18:00</option><option value="2AS-A">الثانية ثانوي</option></select></div>
+  <div class="card big" id="big"><div class="n">—</div><div class="tb">في انتظار التنبيهات</div></div>
+  <div class="card" style="margin-top:12px"><p style="font-weight:700;margin-bottom:4px">السجل</p><div id="log"><p class="muted">لا شيء</p></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key = (location.hash.match(/k=([0-9a-f]+)/) || [])[1];
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Algiers' }));
+$('slot').value = now.getHours() < 12 ? '08:00' : now.getHours() < 17 ? '14:00' : '18:00';
+const today = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+let names = {};
+async function loadNames(){ names = {}; try { const { data } = await sb.rpc('seat_board', { p_date: today, p_slot: $('slot').value }); if (data && data.ok) data.seats.forEach(x => names[x.seat] = x.name); } catch(e){} }
+$('slot').onchange = loadNames; loadNames(); setInterval(loadNames, 60000);
+let log = [];
+if (!key) { $('st').textContent = 'صوّر الرمز من حاسوب القسم'; }
+else {
+  sb.channel('cw-' + key).on('broadcast', { event: 'alert' }, ({ payload: a }) => {
+    const nm = names[a.seat] || '';
+    $('big').innerHTML = `<div class="n">${+a.seat}</div>${nm ? `<div class="nm">${esc(nm)}</div>` : ''}<div class="tb">${esc(a.table)}</div>`;
+    log.unshift({ ...a, nm }); log = log.slice(0, 30);
+    $('log').innerHTML = log.map(x => `<div class="it"><span>المقعد <b>${+x.seat}</b> ${esc(x.nm)}</span><span class="muted">${new Date(x.at).toLocaleTimeString('fr-DZ',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join('');
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  }).subscribe(s => { $('st').textContent = s === 'SUBSCRIBED' ? 'متصل ✓' : '…'; });
+}
+</script></body></html>
