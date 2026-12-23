@@ -27,6 +27,13 @@ h2{font-size:20px;margin-bottom:6px}
 .st.pick{outline:3px solid #fff;outline-offset:1px}
 .leg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted)}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:5px;vertical-align:-1px}
+.ph-box{display:flex;gap:14px;align-items:center;margin-top:8px}
+.ph-img{width:90px;height:108px;border-radius:10px;border:2px solid var(--amber);background:#16213d center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--amber)}
+.ph-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ph-btns label{flex:1;min-width:140px;padding:11px;font-size:15px}
+.crop{position:fixed;inset:0;background:rgba(2,5,14,.96);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.crop[hidden]{display:none}
+.crop canvas{width:250px;height:300px;border-radius:12px;touch-action:none;background:#000}
+.crop input[type=range]{width:250px}
 .bar{position:sticky;bottom:10px;margin-top:14px}
 .msg{margin-top:12px;text-align:center;font-size:17px}
 .msg b{color:var(--amber)}
@@ -73,7 +80,23 @@ h2{font-size:20px;margin-bottom:6px}
       <div class="bar"><button class="btn" id="book" disabled>احجز هذا المقعد</button></div>
       <p style="text-align:center;margin-top:10px"><button class="link" id="cancel" hidden>إلغاء حجزي</button></p>
     </div>
+    <div class="card" style="margin-top:14px">
+      <h2>📷 صورتك لبطاقة التلميذ</h2>
+      <div class="ph-box"><div class="ph-img" id="phImg">؟</div>
+        <div><p id="phSt" class="muted">لم تُضف صورة بعد.</p><p class="muted" style="font-size:13px;margin-top:4px">صورة وجه واضحة، من الأمام، بخلفية فاتحة، دون نظارات شمسية.</p></div></div>
+      <div class="ph-btns">
+        <label class="btn">📸 التقط صورة<input type="file" accept="image/*" capture="user" hidden class="phIn"></label>
+        <label class="btn ghost">🖼️ من المعرض<input type="file" accept="image/*" hidden class="phIn"></label>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:10px">بإضافة صورتك توافق أنت ووليّك على ظهورها في بطاقتك وعلى شاشة المدرسة فقط. لا تظهر لأحد قبل أن يوافق عليها الأستاذ.</p>
+    </div>
   </div>
+</div>
+<div class="crop" id="crop" hidden>
+  <p style="font-size:18px;font-weight:700">حرّك الصورة ليكون وجهك داخل الإطار</p>
+  <canvas id="cc" width="300" height="360"></canvas>
+  <input type="range" dir="ltr" id="cz" min="1" max="4" step="0.01" value="1">
+  <div style="display:flex;gap:10px;width:250px"><button class="btn" id="cOk" style="padding:12px;font-size:17px">إرسال</button><button class="btn ghost" id="cNo" style="padding:12px;font-size:17px">إلغاء</button></div>
 </div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -143,6 +166,7 @@ $('go').onclick = async () => {
   code = v; $('lerr').textContent = ''; $('go').disabled = true;
   const ok = await load(); $('go').disabled = false;
   if (ok) try { localStorage.setItem('bs-seat-code', code); } catch (e) {}
+  if (ok) loadPhoto();
 };
 $('code').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
 $('out').onclick = () => { code = ''; st = null; try { localStorage.removeItem('bs-seat-code'); } catch (e) {} $('lerr').textContent = ''; showLogin(); $('code').value = ''; };
@@ -162,6 +186,34 @@ $('cancel').onclick = async () => {
   if (!confirm('إلغاء حجز مقعدك؟')) return;
   await sb.rpc('seat_cancel', { p_code: code, p_date: st.date }); toast('أُلغي الحجز'); await load(st.date, st.slot);
 };
+
+// ---------- photo for the card (300x360 = 20x24 mm frame) ----------
+const PH = { pending:'⏳ صورتك قيد مراجعة الأستاذ.', approved:'✅ صورتك مقبولة وستظهر في بطاقتك.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
+async function loadPhoto(){ if (!code) return; try { const { data } = await sb.rpc('seat_photo_get', { p_code: code });
+  if (data && data.ok && data.img) { $('phImg').style.backgroundImage = `url(${data.img})`; $('phImg').textContent = ''; $('phSt').textContent = PH[data.status] || ''; }
+  else { $('phImg').style.backgroundImage = ''; $('phImg').textContent = '؟'; $('phSt').textContent = 'لم تُضف صورة بعد.'; } } catch (e) {} }
+let cImg = null, cz = 1, cx = 0, cy = 0;
+function cDraw(){ const c = $('cc'), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 300, 360); if (!cImg) return;
+  const base = Math.max(300 / cImg.width, 360 / cImg.height), sc = base * cz, w = cImg.width * sc, h = cImg.height * sc;
+  cx = Math.min(0, Math.max(300 - w, cx)); cy = Math.min(0, Math.max(360 - h, cy)); x.drawImage(cImg, cx, cy, w, h);
+  if (!c._clean) { x.strokeStyle = 'rgba(232,181,74,.9)'; x.lineWidth = 3; x.setLineDash([8, 6]); x.beginPath(); x.ellipse(150, 165, 95, 125, 0, 0, 7); x.stroke(); x.setLineDash([]); } }
+document.querySelectorAll('.phIn').forEach(inp => inp.onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image(); im.src = url; try { await im.decode(); } catch (er) { toast('لم أستطع فتح الصورة'); return; }
+  cImg = im; cz = 1; $('cz').value = 1; const base = Math.max(300 / im.width, 360 / im.height); cx = (300 - im.width * base) / 2; cy = (360 - im.height * base) / 2;
+  $('crop').hidden = false; cDraw(); });
+$('cz').oninput = e => { const old = cz; cz = +e.target.value; cx = 150 - (150 - cx) * cz / old; cy = 180 - (180 - cy) * cz / old; cDraw(); };
+(function(){ let d = null; const c = $('cc'), k = () => 300 / c.getBoundingClientRect().width;
+  c.onpointerdown = e => { d = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!d) return; cx += (e.clientX - d[0]) * k(); cy += (e.clientY - d[1]) * k(); d = [e.clientX, e.clientY]; cDraw(); };
+  c.onpointerup = () => d = null; })();
+$('cNo').onclick = () => { $('crop').hidden = true; cImg = null; };
+$('cOk').onclick = async () => {
+  const c = $('cc'); c._clean = true; cDraw(); let q = 0.82, img = c.toDataURL('image/jpeg', q);
+  while (img.length > 140000 && q > 0.4) { q -= 0.1; img = c.toDataURL('image/jpeg', q); } c._clean = false;
+  $('cOk').disabled = true; const { data, error } = await sb.rpc('seat_photo_set', { p_code: code, p_img: img }); $('cOk').disabled = false;
+  if (error || !data || !data.ok) { toast('تعذّر الإرسال، أعد المحاولة'); return; }
+  $('crop').hidden = true; toast('أُرسلت الصورة ✓'); loadPhoto(); };
 setInterval(() => { if (st && st.date && !document.hidden && !busy) load(st.date, st.slot); }, 15000);
-if (code) load(); else showLogin();
+if (code) { load(); loadPhoto(); } else showLogin();
 </script></body></html>
