@@ -17,7 +17,7 @@
 </style></head><body>
 <div class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:center"><div class="brand">BERRAH <span>SCHOOL</span></div><div class="muted">صور البطاقات</div></div>
-  <div class="tabs"><button data-s="pending" class="on">قيد المراجعة</button><button data-s="approved">مقبولة</button><button data-s="rejected">مرفوضة</button></div>
+  <div class="tabs"><button data-s="pending" class="on">قيد المراجعة</button><button data-s="approved">مقبولة</button><button data-s="rejected">مرفوضة</button><button data-s="orders">🪪 طلبات البطاقة</button></div>
   <button class="btn ghost" id="dl" style="margin-bottom:12px;padding:10px;font-size:15px">⬇️ تحميل كل الصور المقبولة (لطباعة البطاقات)</button>
   <div id="list"></div>
 </div>
@@ -30,9 +30,19 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2400); }
 let tab = 'pending';
+async function loadOrders(){
+  const { data } = await sb.rpc('card_orders_list'); if (!data || !data.ok) { $('list').innerHTML = '<div class="card">تعذّر التحميل.</div>'; return; }
+  const L = { ordered:'📦 جديد', printed:'🖨️ مطبوعة', delivered:'✅ استُلمت' }; const n = s => data.items.filter(x => x.status === s).length;
+  $('list').innerHTML = `<p class="muted" style="margin-bottom:10px">جديدة ${n('ordered')} · مطبوعة ${n('printed')} · مستلمة ${n('delivered')} — المبلغ المنتظر: ${(n('ordered') + n('printed')) * 500} دج</p>` +
+    (data.items.length ? data.items.map(x => `<div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div><b>${esc(x.name || x.code)}</b> <span class="muted">${esc(x.grp || '')}</span><br><span style="font-size:14px">${L[x.status] || x.status}${x.photo !== 'approved' ? ' · ⚠️ الصورة غير مقبولة بعد' : ''}</span></div>
+      <div style="display:flex;gap:6px">${x.status === 'ordered' ? `<button class="ok" style="border:0;border-radius:10px;padding:8px 12px" data-o="${esc(x.code)}" data-s="printed">طُبعت</button>` : ''}${x.status !== 'delivered' ? `<button class="ok" style="border:0;border-radius:10px;padding:8px 12px" data-o="${esc(x.code)}" data-s="delivered">استُلمت ودُفعت</button>` : ''}</div></div>`).join('') : '<p class="muted">لا طلبات بعد.</p>');
+  document.querySelectorAll('[data-o]').forEach(b => b.onclick = async () => { await sb.rpc('card_order_set', { p_code: b.dataset.o, p_status: b.dataset.s }); loadOrders(); });
+}
 async function load(){
   const { data: ses } = await sb.auth.getSession();
   if (!ses || !ses.session) { sessionStorage.setItem('bp-next', location.href); $('list').innerHTML = '<div class="card">سجّل الدخول بحساب الأستاذ في <a href="/" style="color:var(--amber)">berrah.app</a> ثم ارجع هنا.</div>'; return; }
+  if (tab === 'orders') { $('dl').hidden = true; return loadOrders(); } $('dl').hidden = false;
   const { data, error } = await sb.rpc('seat_photo_list', { p_status: tab });
   if (error || !data || !data.ok) { $('list').innerHTML = '<div class="card">' + (data && data.error === 'forbidden' ? 'هذه الصفحة للأستاذ فقط.' : 'تعذّر التحميل.') + '</div>'; return; }
   if (!data.items.length) { $('list').innerHTML = '<p class="muted">لا شيء هنا.</p>'; return; }

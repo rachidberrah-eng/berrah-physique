@@ -5,6 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/quiz/common.css">
 <style>
+[hidden]{display:none!important}
 .wrap{max-width:520px;margin:0 auto;padding:16px 14px 60px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 h2{font-size:20px;margin-bottom:6px}
@@ -99,7 +100,13 @@ h2{font-size:20px;margin-bottom:6px}
         <label class="btn">📸 التقط صورة<input type="file" accept="image/*" capture="user" hidden class="phIn"></label>
         <label class="btn ghost">🖼️ من المعرض<input type="file" accept="image/*" hidden class="phIn"></label>
       </div>
-      <button class="btn" id="myCard" hidden style="margin-top:12px;padding:12px;font-size:16px">⬇️ تحميل بطاقتي</button>
+      <button class="btn" id="myCard" hidden style="margin-top:12px;padding:12px;font-size:16px">⬇️ تحميل بطاقتي الرقمية (مجانًا)</button>
+      <div id="ordBox" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px">
+        <p style="font-weight:700">🪪 البطاقة المطبوعة · <span style="color:var(--amber)">500 دج</span></p>
+        <p class="muted" style="font-size:13px;margin:4px 0 10px">بطاقة صلبة بصورتك. تُدفع عند استلامها في المدرسة.</p>
+        <p id="ordSt" style="font-size:15px"></p>
+        <button class="btn ghost" id="ordBtn" style="padding:11px;font-size:15px">اطلب بطاقتي المطبوعة</button>
+      </div>
       <p class="muted" style="font-size:12px;margin-top:10px">بإضافة صورتك توافق أنت ووليّك على ظهورها في بطاقتك وعلى شاشة المدرسة فقط. يراجعها الأستاذ قبل طباعة البطاقات.</p>
     </div>
   </div>
@@ -224,9 +231,9 @@ $('cancel').onclick = async () => {
 };
 
 // ---------- photo for the card (300x360 = 20x24 mm frame) ----------
-const PH = { pending:'✅ أُضيفت صورتك. حمّل بطاقتك الآن، واستلم بطاقتك المطبوعة من المدرسة.', approved:'✅ صورتك مقبولة. حمّل بطاقتك، واستلم المطبوعة من المدرسة.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
+const PH = { pending:'✅ أُضيفت صورتك. حمّل بطاقتك الرقمية الآن.', approved:'✅ صورتك مقبولة. حمّل بطاقتك الرقمية.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
 async function loadPhoto(){ if (!code) return; try { const { data } = await sb.rpc('seat_photo_get', { p_code: code });
-  phData = data; $('myCard').hidden = !(data && data.ok && data.img && data.status !== 'rejected');
+  phData = data; drawOrder(data); $('myCard').hidden = !(data && data.ok && data.img && data.status !== 'rejected');
   if (data && data.ok && data.img) { $('phImg').style.backgroundImage = `url(${data.img})`; $('phImg').textContent = ''; $('phSt').textContent = PH[data.status] || ''; }
   else { $('phImg').style.backgroundImage = ''; $('phImg').textContent = '؟'; $('phSt').textContent = 'لم تُضف صورة بعد.'; } } catch (e) {} }
 let cImg = null, cz = 1, cx = 0, cy = 0;
@@ -296,6 +303,13 @@ async function drawCard(){
   const ty = oy + bh + Math.round(u(24)); x.fillText(phData.code[0], ox - 6 * m, ty); x.fillText(phData.code.slice(1, 7).split('').join(' '), ox + 24 * m, ty); x.fillText(phData.code.slice(7).split('').join(' '), ox + 71 * m, ty);
   x.restore(); return c;
 }
+
+const ORD = { ordered:'📦 طلبك مسجَّل. نطبعها ونخبرك.', printed:'🖨️ بطاقتك مطبوعة. استلمها من المدرسة وادفع 500 دج.', delivered:'✅ استلمت بطاقتك المطبوعة.' };
+function drawOrder(d){ const can = d && d.ok && d.img && d.status !== 'rejected'; $('ordBox').hidden = !can; if (!can) return;
+  const o = d.order && d.order !== 'cancelled' ? d.order : null; $('ordSt').textContent = o ? ORD[o] || '' : ''; $('ordBtn').hidden = !!o; }
+$('ordBtn').onclick = async () => { if (!confirm('طلب البطاقة المطبوعة بـ 500 دج، تُدفع عند الاستلام في المدرسة؟')) return;
+  $('ordBtn').disabled = true; const { data } = await sb.rpc('card_order', { p_code: code }); $('ordBtn').disabled = false;
+  if (data && data.ok) { toast('سُجّل طلبك ✓'); loadPhoto(); } else toast(data && data.error === 'need_photo' ? 'أضف صورتك أولًا' : 'تعذّر الطلب'); };
 $('myCard').onclick = async () => { $('myCard').disabled = true;
   try { const c = await drawCard(); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'بطاقة-' + (phData.full_name || 'التلميذ').replace(/\s+/g, '-') + '.png'; a.click(); toast('حُمّلت البطاقة ✓'); }
   catch (e) { toast('تعذّر إنشاء البطاقة'); } $('myCard').disabled = false; };
