@@ -68,7 +68,7 @@ h2{font-size:20px;margin-bottom:6px}
   </div>
 
   <div id="app" hidden>
-    <div class="card">
+    <div class="card" id="seatCard">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h2 id="hello"></h2><button class="link" id="out">لست أنا</button>
       </div>
@@ -91,6 +91,7 @@ h2{font-size:20px;margin-bottom:6px}
       <p style="text-align:center;margin-top:10px"><button class="link" id="cancel" hidden>إلغاء حجزي</button></p>
     </div>
     <div class="card" style="margin-top:14px">
+      <h2 id="phHello" hidden></h2>
       <h2>📷 صورتك لبطاقة التلميذ</h2>
       <div class="ph-box"><div class="ph-img" id="phImg">؟</div>
         <div><p id="phSt" class="muted">لم تُضف صورة بعد.</p><p class="muted" style="font-size:13px;margin-top:4px">صورة وجه واضحة، من الأمام، بخلفية فاتحة، دون نظارات شمسية.</p></div></div>
@@ -112,6 +113,8 @@ h2{font-size:20px;margin-bottom:6px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
+const PHOTO = new URLSearchParams(location.search).get('mode') === 'photo';
+if (PHOTO) { document.title = 'صورة البطاقة · Berrah School'; document.querySelector('.top .muted').textContent = 'صورة البطاقة'; }
 const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:false}});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,8 +133,9 @@ async function load(date, slot){
   if (error) { toast('تعذّر الاتصال، أعد المحاولة'); return false; }
   if (!data.ok) {
     if (data.error === 'unknown_code') { $('lerr').textContent = ERR.unknown_code; showLogin(); return false; }
-    st = Object.assign(st || {}, { dates: data.dates || [], taken: [], mine: null, date: null });
+    st = Object.assign(st || {}, { dates: data.dates || [], taken: [], mine: null, date: null, name: data.name || (st && st.name), gender: data.gender || (st && st.gender) });
     if (!st.name) { $('lerr').textContent = 'لا توجد حصة مفتوحة للحجز الآن.'; showLogin(); return false; }
+    if (PHOTO) { draw(); return true; }
     draw(); return true;
   }
   const keep = (st && st.date === data.date && st.slot === data.slot) ? pick : null; st = data; pick = (keep && !(data.taken || []).includes(keep)) ? keep : null; draw(); return true;
@@ -139,6 +143,7 @@ async function load(date, slot){
 function showLogin(){ $('login').hidden = false; $('app').hidden = true; $('gcard').hidden = true; $('code').value = code; }
 function draw(){
   $('login').hidden = true;
+  if (PHOTO) { $('gcard').hidden = true; $('app').hidden = false; $('seatCard').hidden = true; $('phHello').hidden = false; $('phHello').textContent = 'مرحبًا ' + (st.name || ''); return; }
   if (!st.gender) { $('gcard').hidden = false; $('app').hidden = true; $('ghello').textContent = 'مرحبًا ' + (st.name || ''); return; }
   $('gcard').hidden = true; $('app').hidden = false;
   $('hello').textContent = 'مرحبًا ' + (st.name || '');
