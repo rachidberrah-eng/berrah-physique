@@ -102,7 +102,7 @@ h2{font-size:20px;margin-bottom:6px}
         <p id="ordSt" style="font-size:15px"></p>
         <button class="btn ghost" id="ordBtn" style="padding:11px;font-size:15px">اطلب بطاقتي المطبوعة</button>
       </div>
-      <p class="muted" style="font-size:12px;margin-top:10px">بإضافة صورتك توافق أنت ووليّك على ظهورها في بطاقتك وعلى شاشة المدرسة فقط. يراجعها الأستاذ قبل طباعة البطاقات.</p>
+      <p class="muted" style="font-size:12px;margin-top:10px">بإضافة صورتك توافق أنت ووليّك على ظهورها في بطاقتك وعلى شاشة المدرسة فقط. وتستطيع تغييرها متى شئت.</p>
     </div>
   </div>
 </div>
@@ -213,9 +213,9 @@ $('cancel').onclick = async () => {
 };
 
 // ---------- photo for the card (300x360 = 20x24 mm frame) ----------
-const PH = { pending:'✅ أُضيفت صورتك. حمّل بطاقتك الرقمية الآن.', approved:'✅ صورتك مقبولة. حمّل بطاقتك الرقمية.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
+const PH = { pending:'✅ أُضيفت صورتك إلى بطاقتك. يمكنك تغييرها متى شئت.', approved:'✅ أُضيفت صورتك إلى بطاقتك. يمكنك تغييرها متى شئت.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
 async function loadPhoto(){ try { const { data } = await sb.rpc('my_photo_get');
-  phData = data; drawOrder(data); $('myCard').hidden = !(data && data.ok && data.img && data.status !== 'rejected');
+  phData = data; drawOrder(data); $('myCard').hidden = true;
   if (data && data.ok && data.img) { $('phImg').style.backgroundImage = `url(${data.img})`; $('phImg').textContent = ''; $('phSt').textContent = PH[data.status] || ''; }
   else { $('phImg').style.backgroundImage = ''; $('phImg').textContent = '؟'; $('phSt').textContent = 'لم تُضف صورة بعد.'; } } catch (e) {} }
 let cImg = null, cz = 1, cx = 0, cy = 0;
