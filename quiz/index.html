@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>سؤال الحصة · براح للفيزياء</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.big{font-size:26px;font-weight:700;line-height:1.5}
+.grid{display:grid;gap:12px;margin-top:16px}
+.code{font-size:34px;letter-spacing:10px;text-align:center;direction:ltr}
+.res{font-size:64px;text-align:center}
+.bar{height:8px;border-radius:8px;background:#1c2a4a;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:var(--amber);transition:width .3s linear}
+.sel{outline:5px solid #fff;outline-offset:2px}.dim{opacity:.35}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div class="brand">BERRAH <span>PHYSICS</span></div><div class="muted" id="sc"></div></div>
+  <div id="app" class="card"><p class="muted">...</p></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH = ['▲','◆','●','■'];
+const ERR = {not_logged_in:'سجّل الدخول أولًا', not_found:'الرمز غير صحيح أو انتهى الاختبار', closed:'انتهى وقت هذا السؤال'};
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2600); }
+function errMsg(e){ const m=(e&&(e.message||e))+''; for (const k in ERR) if (m.includes(k)) return ERR[k]; return 'حدث خطأ، أعد المحاولة'; }
+async function rpc(fn,a){ const {data,error}=await sb.rpc(fn,a||{}); if(error) throw error; return data; }
+
+let code = new URLSearchParams(location.search).get('c') || sessionStorage.getItem('cq_code') || '';
+let s = null, timer = null, poll = null, sending = false, lastKey = '';
+
+async function start(){
+  const { data } = await sb.auth.getSession();
+  if (!data || !data.session){
+    sessionStorage.setItem('bp-next', location.href);
+    $('app').innerHTML = `<p class="big">سجّل الدخول إلى المنصة أولًا</p><p class="muted" style="margin:8px 0 16px">ثم ارجع إلى هذه الصفحة تلقائيًا.</p><a class="btn" href="/">تسجيل الدخول</a>`;
+    return;
+  }
+  if (code) join(code); else askCode();
+}
+function askCode(msg){
+  $('app').innerHTML = `<p class="big">أدخل رمز السؤال</p><p class="muted" style="margin:6px 0 14px">الرمز ظاهر على شاشة القسم</p>
+    <input id="ci" class="code" inputmode="numeric" maxlength="4" placeholder="0000"><div style="height:12px"></div><button class="btn" id="go">دخول</button>
+    ${msg ? `<p style="color:var(--bad);margin-top:10px">${esc(msg)}</p>` : ''}`;
+  $('ci').focus(); $('go').onclick = () => join($('ci').value.trim());
+  $('ci').onkeydown = e => { if (e.key === 'Enter') join($('ci').value.trim()); };
+}
+async function join(c){
+  try { await rpc('quiz_join', { p_code: c }); code = c; sessionStorage.setItem('cq_code', c); tickState(); clearInterval(poll); poll = setInterval(tickState, 1500); }
+  catch (e) { sessionStorage.removeItem('cq_code'); askCode(errMsg(e)); }
+}
+async function tickState(){
+  try { s = await rpc('quiz_state', { p_code: code }); s._at = Date.now(); render(); }
+  catch (e) { clearInterval(poll); sessionStorage.removeItem('cq_code'); askCode(errMsg(e)); }
+}
+function render(){
+  $('sc').textContent = s.score ? `${s.score} نقطة` : '';
+  const key = [s.state, s.current, s.my_choice, s.answer].join('|');
+  if (key === lastKey) return; lastKey = key; clearInterval(timer);
+  const app = $('app');
+  if (s.state === 'lobby'){
+    app.innerHTML = `<p class="muted">${esc(s.title)}</p><p class="big" style="margin:10px 0">أنت داخل ✅</p><p class="muted">انتظر حتى يبدأ الأستاذ السؤال الأول… (${s.players} تلميذ)</p>`; return; }
+  if (s.state === 'end'){
+    app.innerHTML = `<p class="res">🏁</p><p class="big" style="text-align:center">انتهى الاختبار</p>
+      <p style="text-align:center;font-size:22px;margin:12px 0">نقاطك: <b>${s.score}</b></p>
+      <p class="muted" style="text-align:center">ترتيبك: ${s.rank || '-'} من ${s.players}</p>`;
+    sessionStorage.removeItem('cq_code'); clearInterval(poll); return; }
+  const q = s.q, head = `<p class="muted">السؤال ${s.current + 1} من ${s.total}</p><p class="big" style="margin:8px 0">${esc(q.q)}</p>`;
+  if (s.state === 'reveal'){
+    const ok = s.my_choice != null && s.my_choice === s.answer;
+    app.innerHTML = head + `<p class="res">${s.my_choice == null ? '⌛' : ok ? '✅' : '❌'}</p>
+      <p style="text-align:center;font-size:20px">${s.my_choice == null ? 'لم تُجب' : ok ? `+${s.my_points} نقطة` : 'إجابة خاطئة'}</p>
+      <p class="muted" style="text-align:center;margin-top:10px">الإجابة الصحيحة: <b style="color:var(--text)">${esc(q.o[s.answer])}</b></p>`; return; }
+  // question
+  const answered = s.my_choice != null;
+  app.innerHTML = head + `<div class="bar"><i id="tb" style="width:100%"></i></div><div class="grid">` +
+    q.o.map((o, i) => `<button class="opt o${i} ${answered ? (s.my_choice === i ? 'sel' : 'dim') : ''}" data-i="${i}" ${answered ? 'disabled' : ''}><span class="sh">${SH[i]}</span><span>${esc(o)}</span></button>`).join('') +
+    `</div>${answered ? '<p class="muted" style="text-align:center;margin-top:14px">تم إرسال إجابتك ✔ انتظر النتيجة…</p>' : ''}`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  const total = q.t * 1000;
+  timer = setInterval(() => { const left = Math.max(0, total - (s.elapsed_ms + Date.now() - s._at)); const tb = $('tb'); if (tb) tb.style.width = (100 * left / total) + '%'; }, 200);
+}
+async function answer(i){
+  if (sending) return; sending = true;
+  try { await rpc('quiz_answer', { p_code: code, p_q: s.current, p_choice: i }); s.my_choice = i; lastKey = ''; render(); }
+  catch (e) { toast(errMsg(e)); } finally { sending = false; }
+}
+start();
+</script></body></html>
