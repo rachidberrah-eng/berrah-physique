@@ -99,6 +99,7 @@ h2{font-size:20px;margin-bottom:6px}
         <label class="btn">📸 التقط صورة<input type="file" accept="image/*" capture="user" hidden class="phIn"></label>
         <label class="btn ghost">🖼️ من المعرض<input type="file" accept="image/*" hidden class="phIn"></label>
       </div>
+      <button class="btn" id="myCard" hidden style="margin-top:12px;padding:12px;font-size:16px">⬇️ تحميل بطاقتي</button>
       <p class="muted" style="font-size:12px;margin-top:10px">بإضافة صورتك توافق أنت ووليّك على ظهورها في بطاقتك وعلى شاشة المدرسة فقط. لا تظهر لأحد قبل أن يوافق عليها الأستاذ.</p>
     </div>
   </div>
@@ -225,6 +226,7 @@ $('cancel').onclick = async () => {
 // ---------- photo for the card (300x360 = 20x24 mm frame) ----------
 const PH = { pending:'⏳ صورتك قيد مراجعة الأستاذ.', approved:'✅ صورتك مقبولة وستظهر في بطاقتك.', rejected:'❌ رُفضت الصورة، أرسل صورة أوضح.' };
 async function loadPhoto(){ if (!code) return; try { const { data } = await sb.rpc('seat_photo_get', { p_code: code });
+  phData = data; $('myCard').hidden = !(data && data.ok && data.img && data.status === 'approved');
   if (data && data.ok && data.img) { $('phImg').style.backgroundImage = `url(${data.img})`; $('phImg').textContent = ''; $('phSt').textContent = PH[data.status] || ''; }
   else { $('phImg').style.backgroundImage = ''; $('phImg').textContent = '؟'; $('phSt').textContent = 'لم تُضف صورة بعد.'; } } catch (e) {} }
 let cImg = null, cz = 1, cx = 0, cy = 0;
@@ -249,6 +251,54 @@ $('cOk').onclick = async () => {
   $('cOk').disabled = true; const { data, error } = await sb.rpc('seat_photo_set', { p_code: code, p_img: img }); $('cOk').disabled = false;
   if (error || !data || !data.ok) { toast('تعذّر الإرسال، أعد المحاولة'); return; }
   $('crop').hidden = true; toast('أُرسلت الصورة ✓'); loadPhoto(); };
+
+// ---------- "my card": drawn on the phone once the photo is approved ----------
+let phData = null;
+const EAN_L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const EAN_G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+const EAN_P = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function eanBits(c){ const d = c.split('').map(Number), p = EAN_P[d[0]]; let b = '101';
+  for (let i = 1; i <= 6; i++) b += (p[i-1] === 'L' ? EAN_L : EAN_G)[d[i]]; b += '01010';
+  for (let i = 7; i <= 12; i++) b += EAN_L[d[i]].split('').map(x => x === '1' ? '0' : '1').join(''); return b + '101'; }
+async function cardFonts(){ const base = 'https://cdn.jsdelivr.net/npm/@fontsource/cairo@5/files/cairo-';
+  const fs = [['arabic',700],['arabic',900],['latin',700],['latin',900]].map(([s, w]) => new FontFace('CairoCard', `url(${base}${s}-${w}-normal.woff2)`, { weight: String(w), unicodeRange: s === 'latin' ? 'U+0000-00FF' : 'U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF' }));
+  for (const f of fs) { try { document.fonts.add(await f.load()); } catch (e) {} } }
+const GRP = { '3AS-A':['الفوج A · الجمعة والسبت 08:00','الثالثة ثانوي'], '3AS-B':['الفوج B · الجمعة والسبت 14:00','الثالثة ثانوي'], '3AS-E':['الفوج الخاص · الجمعة والسبت 18:00','الثالثة ثانوي'], '2AS-A':['الفوج A','الثانية ثانوي'] };
+async function drawCard(){
+  await cardFonts();
+  // design «أبيض أنيق», laid out on 856 x 540 units (1 unit = 0.1 mm), drawn at 1.2 px per unit
+  const S = 1.2, W = 856 * S, H = 540 * S, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const u = v => v * S, rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(u(X), u(Y), u(w), u(h), u(r)); };
+  rr(0, 0, 856, 540, 32); x.save(); x.clip();
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, W, u(150)); g.addColorStop(0, '#0d1b2a'); g.addColorStop(1, '#1e4170'); x.fillStyle = g; x.fillRect(0, 0, W, u(150));
+  // brand (right) + subtitle
+  x.direction = 'ltr'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.font = `900 ${u(44)}px CairoCard`;
+  const sw = x.measureText('SCHOOL').width; x.fillStyle = '#E8B54A'; x.fillText('SCHOOL', u(806), u(86)); x.fillStyle = '#fff'; x.fillText('BERRAH ', u(806) - sw, u(86));
+  x.direction = 'rtl'; x.font = `700 ${u(24)}px CairoCard`; x.fillStyle = '#9fc3e6'; x.fillText('مدرسة الدعم في الفيزياء · برج بوعريريج', u(806), u(128));
+  // photo with white frame and shadow
+  const im = new Image(); im.src = phData.img; await im.decode();
+  x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = u(24); x.shadowOffsetY = u(8); rr(40, 58, 270, 324, 26); x.fillStyle = '#fff'; x.fill(); x.restore();
+  x.save(); rr(48, 66, 254, 308, 19); x.clip(); x.drawImage(im, u(48), u(66), u(254), u(308)); x.restore();
+  // text block
+  const R = 806, maxW = 456; x.direction = 'rtl'; x.textAlign = 'right';
+  x.font = `900 ${u(22)}px CairoCard`; x.fillStyle = '#E8B54A'; x.fillText('بطاقة التلميذ · 2026/2027', u(R), u(220));
+  const nm = (phData.full_name || '').replace(/\s+/g, ' ').trim(); let fs = 64; do { x.font = `900 ${u(fs)}px CairoCard`; fs -= 2; } while (x.measureText(nm).width > u(maxW) && fs > 30);
+  x.fillStyle = '#0d1b2a'; x.fillText(nm, u(R), u(292));
+  const G = { '3AS-A':['الفوج A','الجمعة والسبت 08:00','الثالثة ثانوي'], '3AS-B':['الفوج B','الجمعة والسبت 14:00','الثالثة ثانوي'], '3AS-E':['الفوج الخاص','الجمعة والسبت 18:00','الثالثة ثانوي'], '2AS-A':['الفوج A','','الثانية ثانوي'] }[phData.grp] || ['', '', ''];
+  let px = R; const pill = (t, bg, fg) => { if (!t) return; x.font = `700 ${u(26)}px CairoCard`; const w = x.measureText(t).width / S + 40; rr(px - w, 312, w, 52, 26); x.fillStyle = bg; x.fill(); x.fillStyle = fg; x.fillText(t, u(px - 20), u(347)); px -= w + 12; };
+  pill(G[0], '#0d1b2a', '#fff'); pill(G[1], '#fdf3dc', '#8a6212');
+  x.font = `700 ${u(26)}px CairoCard`; x.fillStyle = '#5b6b82'; x.fillText(G[2], u(R), u(405));
+  // barcode (whole-pixel modules so scanners read it)
+  const bits = eanBits(phData.code), m = 4, bh = Math.round(u(80)), total = (bits.length + 11) * m, ox = Math.round((W - total) / 2 + 9 * m), oy = Math.round(u(418)), guards = new Set([0,1,2,45,46,47,48,49,92,93,94]);
+  x.fillStyle = '#000'; for (let i = 0; i < bits.length; i++) if (bits[i] === '1') x.fillRect(ox + i * m, oy, m, guards.has(i) ? bh + Math.round(u(10)) : bh);
+  x.direction = 'ltr'; x.textAlign = 'center'; x.font = `700 ${u(22)}px CairoCard`;
+  const ty = oy + bh + Math.round(u(24)); x.fillText(phData.code[0], ox - 6 * m, ty); x.fillText(phData.code.slice(1, 7).split('').join(' '), ox + 24 * m, ty); x.fillText(phData.code.slice(7).split('').join(' '), ox + 71 * m, ty);
+  x.restore(); return c;
+}
+$('myCard').onclick = async () => { $('myCard').disabled = true;
+  try { const c = await drawCard(); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'بطاقة-' + (phData.full_name || 'التلميذ').replace(/\s+/g, '-') + '.png'; a.click(); toast('حُمّلت البطاقة ✓'); }
+  catch (e) { toast('تعذّر إنشاء البطاقة'); } $('myCard').disabled = false; };
 setInterval(() => { if (st && st.date && !document.hidden && !busy) load(st.date, st.slot); }, 15000);
 if (code) { load(); loadPhoto(); } else showLogin();
 </script></body></html>
