@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صور التلاميذ · Berrah School</title><link rel="icon" href="/icon-192.png"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:12px;padding:10px;font:700 15px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.tabs button.on{background:var(--amber);color:#1a1205}
+.gridp{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.it{background:#0a1226;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.it img{width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:10px;border:2px solid var(--amber)}
+.it .nm{font-weight:700;margin-top:6px;font-size:15px}.it .g{font-size:13px;color:var(--muted)}
+.it .b{display:flex;gap:6px;margin-top:8px}.it .b button{flex:1;border:0;border-radius:10px;padding:8px;font:700 14px inherit;cursor:pointer}
+.ok{background:#1f7a4f;color:#fff}.no{background:#7a1f2c;color:#fff}
+</style></head><body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div class="brand">BERRAH <span>SCHOOL</span></div><div class="muted">صور البطاقات</div></div>
+  <div class="tabs"><button data-s="pending" class="on">قيد المراجعة</button><button data-s="approved">مقبولة</button><button data-s="rejected">مرفوضة</button></div>
+  <button class="btn ghost" id="dl" style="margin-bottom:12px;padding:10px;font-size:15px">⬇️ تحميل كل الصور المقبولة (لطباعة البطاقات)</button>
+  <div id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2400); }
+let tab = 'pending';
+async function load(){
+  const { data: ses } = await sb.auth.getSession();
+  if (!ses || !ses.session) { sessionStorage.setItem('bp-next', location.href); $('list').innerHTML = '<div class="card">سجّل الدخول بحساب الأستاذ في <a href="/" style="color:var(--amber)">berrah.app</a> ثم ارجع هنا.</div>'; return; }
+  const { data, error } = await sb.rpc('seat_photo_list', { p_status: tab });
+  if (error || !data || !data.ok) { $('list').innerHTML = '<div class="card">' + (data && data.error === 'forbidden' ? 'هذه الصفحة للأستاذ فقط.' : 'تعذّر التحميل.') + '</div>'; return; }
+  if (!data.items.length) { $('list').innerHTML = '<p class="muted">لا شيء هنا.</p>'; return; }
+  $('list').innerHTML = '<div class="gridp">' + data.items.map(x => `<div class="it"><img src="${esc(x.img)}" alt=""><div class="nm">${esc(x.name || x.code)}</div><div class="g">${esc(x.grp || '')}</div>
+    <div class="b">${tab !== 'approved' ? `<button class="ok" data-c="${esc(x.code)}" data-s="approved">قبول</button>` : ''}${tab !== 'rejected' ? `<button class="no" data-c="${esc(x.code)}" data-s="rejected">رفض</button>` : ''}</div></div>`).join('') + '</div>';
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+    const { data } = await sb.rpc('seat_photo_review', { p_code: b.dataset.c, p_status: b.dataset.s }); if (data && data.ok) { toast(b.dataset.s === 'approved' ? 'قُبلت ✓' : 'رُفضت'); load(); } });
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.s; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); load(); });
+$('dl').onclick = async () => {
+  const { data } = await sb.rpc('seat_photo_list', { p_status: 'approved' }); if (!data || !data.ok) return;
+  const out = {}; data.items.forEach(x => out[x.code] = x.img);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+  a.download = 'student-photos.json'; a.click(); toast(data.items.length + ' صورة');
+};
+load();
+</script></body></html>
