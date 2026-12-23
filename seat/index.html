@@ -19,7 +19,9 @@ h2{font-size:20px;margin-bottom:6px}
 .tbl{background:#16213d;border-radius:10px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:relative}
 .tbl::before{content:attr(data-n);position:absolute;top:-9px;right:6px;font-size:10px;color:var(--muted);background:#070e20;padding:0 4px}
 .st{aspect-ratio:1/1.05;border-radius:8px 8px 4px 4px;border:1.5px solid #34d39999;background:rgba(52,211,153,.12);color:#9ff0c9;font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-.st.tk{background:#2a3450;border-color:#2a3450;color:#5b6a8c;cursor:not-allowed}
+.st.tk{background:#2c4a86;border-color:#2c4a86;color:#a9c1ee;cursor:not-allowed}
+.st.tk.f{background:#b0457a;border-color:#b0457a;color:#ffd3e7}
+.gbtn{display:flex;gap:10px;margin-top:12px}.gbtn button{flex:1;border:0;border-radius:16px;padding:20px 10px;font:700 20px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;color:#fff}
 .st.me{background:var(--amber);border-color:var(--amber);color:#1a1205}
 .st.pick{outline:3px solid #fff;outline-offset:1px}
 .leg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted)}
@@ -41,6 +43,12 @@ h2{font-size:20px;margin-bottom:6px}
     <p class="err" id="lerr"></p>
   </div>
 
+  <div class="card" id="gcard" hidden>
+    <h2 id="ghello"></h2>
+    <p class="muted">مرة واحدة فقط: هل أنت</p>
+    <div class="gbtn"><button data-g="m" style="background:#2c4a86">👦 ذكر</button><button data-g="f" style="background:#b0457a">👧 أنثى</button></div>
+  </div>
+
   <div id="app" hidden>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -52,7 +60,7 @@ h2{font-size:20px;margin-bottom:6px}
       <div class="room">
         <div class="board">السبورة</div>
         <div class="cols"><div class="col" id="right"></div><div class="aisle">الممر</div><div class="col" id="left"></div></div>
-        <div class="leg"><span><i style="background:rgba(52,211,153,.5)"></i>فارغ</span><span><i style="background:#2a3450"></i>محجوز</span><span><i style="background:var(--amber)"></i>مقعدك</span></div>
+        <div class="leg"><span><i style="background:rgba(52,211,153,.5)"></i>فارغ</span><span><i style="background:#2c4a86"></i>ذكر</span><span><i style="background:#b0457a"></i>أنثى</span><span><i style="background:var(--amber)"></i>مقعدك</span></div>
       </div>
       <p class="msg" id="msg"></p>
       <div class="bar"><button class="btn" id="book" disabled>احجز هذا المقعد</button></div>
@@ -88,9 +96,11 @@ async function load(date, slot){
   }
   const keep = (st && st.date === data.date && st.slot === data.slot) ? pick : null; st = data; pick = (keep && !(data.taken || []).includes(keep)) ? keep : null; draw(); return true;
 }
-function showLogin(){ $('login').hidden = false; $('app').hidden = true; $('code').value = code; }
+function showLogin(){ $('login').hidden = false; $('app').hidden = true; $('gcard').hidden = true; $('code').value = code; }
 function draw(){
-  $('login').hidden = true; $('app').hidden = false;
+  $('login').hidden = true;
+  if (!st.gender) { $('gcard').hidden = false; $('app').hidden = true; $('ghello').textContent = 'مرحبًا ' + (st.name || ''); return; }
+  $('gcard').hidden = true; $('app').hidden = false;
   $('hello').textContent = 'مرحبًا ' + (st.name || '');
   $('days').innerHTML = (st.dates || []).map(d => `<button data-d="${d}" class="${d === st.date ? 'on' : ''}">${dayName(d)}</button>`).join('');
   $('days').querySelectorAll('button').forEach(b => b.onclick = () => load(b.dataset.d, st.slot));
@@ -98,10 +108,10 @@ function draw(){
   $('slots').hidden = sl.length < 2;
   $('slots').innerHTML = sl.map(x => `<button data-s="${esc(x)}" class="${x === st.slot ? 'on' : ''}">${esc(slotName(x))}${x === st.mine_slot ? ' ✓' : ''}</button>`).join('');
   $('slots').querySelectorAll('button').forEach(b => b.onclick = () => load(st.date, b.dataset.s));
-  const taken = new Set(st.taken || []);
+  const taken = new Set(st.taken || []), girls = new Set(st.taken_f || []);
   const tbl = (base, t) => { let h = `<div class="tbl" data-n="طاولة ${t}">`;
     for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p;
-      const cls = n === st.mine ? 'me' : taken.has(n) ? 'tk' : ''; h += `<button class="st ${cls} ${n === pick ? 'pick' : ''}" data-n="${n}" ${taken.has(n) ? 'disabled' : ''}>${n}</button>`; }
+      const cls = n === st.mine ? 'me' : taken.has(n) ? 'tk' + (girls.has(n) ? ' f' : '') : ''; h += `<button class="st ${cls} ${n === pick ? 'pick' : ''}" data-n="${n}" ${taken.has(n) ? 'disabled' : ''}>${n}</button>`; }
     return h + '</div>'; };
   $('right').innerHTML = [1,2,3,4,5].map(t => tbl(0, t)).join('');
   $('left').innerHTML = [1,2,3,4,5].map(t => tbl(20, t)).join('');
@@ -120,6 +130,11 @@ $('go').onclick = async () => {
 };
 $('code').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
 $('out').onclick = () => { code = ''; st = null; try { localStorage.removeItem('bs-seat-code'); } catch (e) {} $('lerr').textContent = ''; showLogin(); $('code').value = ''; };
+document.querySelectorAll('#gcard [data-g]').forEach(b => b.onclick = async () => {
+  const { data, error } = await sb.rpc('seat_set_gender', { p_code: code, p_gender: b.dataset.g });
+  if (error || !data.ok) { toast('تعذّر الحفظ، أعد المحاولة'); return; }
+  await load(st && st.date, st && st.slot);
+});
 $('book').onclick = async () => {
   if (!pick || busy) return; busy = true; $('book').disabled = true;
   const { data, error } = await sb.rpc('seat_book', { p_code: code, p_date: st.date, p_slot: st.slot, p_seat: pick });
