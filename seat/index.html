@@ -67,6 +67,7 @@ const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.c
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2600); }
+const TIMES = { '3AS-A':'08:00', '3AS-B':'14:00', '3AS-E':'18:00' };
 const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const dayName = d => { const x = new Date(d + 'T12:00:00'); return DAYS[x.getDay()] + ' ' + x.getDate() + '/' + (x.getMonth() + 1); };
 const where = n => { const side = n <= 20 ? 'يمين' : 'يسار', t = Math.floor(((n - 1) % 20) / 4) + 1; return `الطاولة ${t} (${side})`; };
@@ -90,7 +91,7 @@ function showLogin(){ $('login').hidden = false; $('app').hidden = true; $('code
 function draw(){
   $('login').hidden = true; $('app').hidden = false;
   $('hello').textContent = 'مرحبًا ' + (st.name || '');
-  $('days').innerHTML = (st.dates || []).map(d => `<button data-d="${d}" class="${d === st.date ? 'on' : ''}">${dayName(d)}</button>`).join('');
+  $('days').innerHTML = (st.dates || []).map(d => `<button data-d="${d}" class="${d === st.date ? 'on' : ''}">${dayName(d)}${TIMES[st.grp] ? '<br><small style="font-weight:500">' + TIMES[st.grp] + '</small>' : ''}</button>`).join('');
   $('days').querySelectorAll('button').forEach(b => b.onclick = () => load(b.dataset.d));
   const taken = new Set(st.taken || []);
   const tbl = (base, t) => { let h = `<div class="tbl" data-n="طاولة ${t}">`;
