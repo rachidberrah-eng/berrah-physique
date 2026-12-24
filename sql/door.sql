@@ -37,7 +37,8 @@ create table if not exists public.door_events (
 create index if not exists door_events_created on public.door_events(created_at);
 alter table public.door_events enable row level security;
 
--- the door PC sends one pass (p_pay = oPi's own HasToPay, used when the arrears list has no amount)
+-- the door PC sends one pass. The debt shown comes only from oEcole's late-payment list (school_arrears);
+-- oPi's own HasToPay flag (p_pay) is kept for information only (it can be true for a student who owes nothing).
 create or replace function public.door_push(p_token text, p_code text, p_at timestamptz default null, p_pay boolean default null)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare s record; seat json; debt numeric; rs record; info jsonb; k text; at timestamptz := least(coalesce(p_at, now()), now()); stale boolean;
@@ -59,7 +60,7 @@ begin
   if s.code_key is not null and not stale then seat := public.seat_door(p_code); end if;
   info := jsonb_build_object(
     'known', s.code_key is not null, 'name', s.full_name, 'first', public.bs_first_name(s.full_name), 'grp', s.grp,
-    'seat', seat, 'debt', coalesce(debt, 0), 'has_to_pay', coalesce(p_pay, false) or coalesce(debt, 0) > 0,
+    'seat', seat, 'debt', coalesce(debt, 0), 'has_to_pay', coalesce(debt, 0) > 0, 'opi_pay', coalesce(p_pay, false),
     'round', rs.round_no, 'session', rs.session_no, 'stale', stale);
   insert into public.door_events(code_key, scanned_at, info) values (k, at, info);
   delete from public.door_events where created_at < now() - interval '30 days';
