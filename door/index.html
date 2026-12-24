@@ -78,7 +78,7 @@ function map(seat){ const mk = (from) => { let h = ''; for (let t = 0; t < 5; t+
   $('colR').innerHTML = mk(0); $('colL').innerHTML = mk(20); }
 function show(ev){ showing = true; shownAt = Date.now(); const i = ev.info || {}; $('idle').hidden = true; document.body.classList.remove('is-idle');
   if (!i.known) { $('unknown').hidden = false; $('card').hidden = true; beep(false); return; }
-  $('unknown').hidden = true; $('card').hidden = false;
+  $('unknown').hidden = true; $('card').hidden = true; void $('card').offsetWidth; $('card').hidden = false; // replay the entrance animation, even for the same student
   $('name').textContent = i.name || i.first || ''; $('group').innerHTML = GN[i.grp] || esc(i.grp);
   const ph = $('photo'); if (ev.img) { ph.style.backgroundImage = `url(${ev.img})`; ph.textContent = ''; } else { ph.style.backgroundImage = ''; ph.textContent = (i.first || '?').trim().charAt(0); }
   const chips = []; if (i.session) chips.push(`<div class="chip fire">📅 الحصة ${i.session} من 8</div><div class="chip">الجولة ${i.round}</div>`);

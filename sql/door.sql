@@ -49,8 +49,8 @@ begin
   if k is null then return json_build_object('ok', false, 'error', 'bad_code'); end if;
   -- a pass older than 3 minutes (sent late after an internet cut) is kept for the record but not shown and gets no seat
   stale := at < now() - interval '3 minutes';
-  -- the same card passed again within a minute: keep the first pass
-  if exists (select 1 from public.door_events where code_key = k and scanned_at > at - interval '60 seconds' and scanned_at < at + interval '60 seconds') then
+  -- the very same pass sent twice (same card, same second): keep one; a new pass of the same card is shown again
+  if exists (select 1 from public.door_events where code_key = k and scanned_at between at - interval '1 second' and at + interval '1 second') then
     return json_build_object('ok', true, 'dup', true);
   end if;
   select * into s from public.bs_seat_student(p_code);
