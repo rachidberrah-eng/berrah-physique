@@ -334,7 +334,8 @@ function buildLevel(){
     const hl = label('h = ' + lv.h + ' m', '#E8B54A', 1.4); hl.position.set(4, lv.h / 2, 0); lvGroup.add(hl); }
   cannon.position.set(0, lv.h, 0); cannon.visible = !lv.plane; plane.visible = !!lv.plane; if (lv.plane) plane.position.set(planeX0(), lv.h + 3, 0);
   // wall
-  const wl = lv.wall; if (wl) { const t = brickTex(); t.repeat.set(1.5, wl.h / 2); const w = new THREE.Mesh(new THREE.BoxGeometry(wl.t, wl.h, 8), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); w.position.set(wl.x + wl.t / 2, wl.h / 2, 0); w.castShadow = w.receiveShadow = true; lvGroup.add(w); }
+  const wl = lv.wall; if (wl) { const t = brickTex(); t.repeat.set(1.5, wl.h / 2); const w = new THREE.Mesh(new THREE.BoxGeometry(wl.t, wl.h, 8), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); w.position.set(wl.x + wl.t / 2, wl.h / 2, 0); w.castShadow = w.receiveShadow = true; lvGroup.add(w);
+    const wh = label('↕ ' + wl.h + ' m', '#fca5a5', 2.4); wh.position.set(wl.x + wl.t / 2, wl.h + 1.6, 0); lvGroup.add(wh); }
   // target: rings on the ground + flag
   const tg = lv.target; if (tg) { const rr = tg.w / 2; [[rr, '#ffffff'], [rr * .7, '#E8202F'], [rr * .45, '#ffffff'], [rr * .2, '#E8202F']].forEach(([r, c], k) => { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })); d.rotation.x = -Math.PI / 2; d.position.set(tg.x, .02 + k * .01, 0); d.receiveShadow = true; lvGroup.add(d); });
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 4.5, 8), new THREE.MeshStandardMaterial({ color: '#e5e7eb', metalness: .6 })); pole.position.set(tg.x, 2.25, -rr - .3); pole.castShadow = true; lvGroup.add(pole);
@@ -451,9 +452,9 @@ function start(i){
 }
 function dataBox(){ const p = params(), rows = [];
   if (lv.t === 'drop') { rows.push(`h = <b>${lv.h}</b> m`, `v₀ = <b>${lv.v}</b> m/s`, `🎯 x = <b>${lv.target.x}</b> m`); }
-  else if (lv.t === 'aim') { rows.push(`v₀ = <b>${fmt(p.v)}</b> m/s`, `α = <b>${p.a}</b>°`); if (lv.h) rows.push(`h = <b>${lv.h}</b> m`); if (lv.target) rows.push(`🎯 x = <b>${lv.target.x}</b> m`); }
+  else if (lv.t === 'aim') { rows.push(`v₀ = <b>${fmt(p.v)}</b> m/s`, `α = <b>${p.a}</b>°`); if (lv.h) rows.push(`h = <b>${lv.h}</b> m`); if (lv.target) rows.push(`🎯 x = <b>${lv.target.x}</b> m`); if (lv.wall) rows.push(`🧱 x = <b>${lv.wall.x}</b> m`, `🧱 ↕ <b>${lv.wall.h}</b> m`); }
   else if (lv.plane) { rows.push(`h = <b>${lv.h}</b> m`, `v₀ = <b>${lv.v}</b> m/s`, `α = <b>0</b>°`, `g = <b>10</b> m/s²`); }
-  else { const eq = lv.qs[0].q.indexOf('y = −') >= 0; if (lv.ask !== 'v' && !eq) rows.push(`v₀ = <b>${fmt(lv.v)}</b> m/s`); if (!eq) rows.push(`α = <b>${lv.a}</b>°`); rows.push(`h = <b>${lv.h}</b> m`, `g = <b>10</b> m/s²`); }
+  else { const eq = lv.qs[0].q.indexOf('y = −') >= 0; if (lv.ask !== 'v' && !eq) rows.push(`v₀ = <b>${fmt(lv.v)}</b> m/s`); if (!eq) rows.push(`α = <b>${lv.a}</b>°`); rows.push(`h = <b>${lv.h}</b> m`, `g = <b>10</b> m/s²`); if (lv.wall) rows.push(`🧱 x = <b>${lv.wall.x}</b> m`, `🧱 ↕ <b>${lv.wall.h}</b> m`); }
   $('data').innerHTML = rows.join('<br>'); $('shots').textContent = lv.t !== 'calc' ? `المحاولات: ${shots}` : `السؤال ${qi + 1}/${lv.qs.length}`; }
 function syncAim(){ $('vo').textContent = fmt(+$('v').value) + ' m/s'; $('ao').textContent = $('a').value + '°'; if (lv) dataBox(); }
 $('v').oninput = $('a').oninput = syncAim;
