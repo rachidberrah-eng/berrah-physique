@@ -64,14 +64,14 @@ body{font-family:Cairo,sans-serif;color:#fff;background:radial-gradient(120% 90%
 const $ = id => document.getElementById(id), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
 const GN = { '3AS-A':'الفوج <bdi>A</bdi> · <bdi>08:00</bdi>', '3AS-B':'الفوج <bdi>B</bdi> · <bdi>14:00</bdi>', '3AS-E':'الفوج الخاص · <bdi>18:00</bdi>', '2AS-A':'الثانية ثانوي' };
-const SHOW_MS = 7000;
-let after = 0, started = false, queue = [], showing = false, today = null;
+const MIN_MS = 2500; // a card stays until the next pass, at least 2.5 s when several pass quickly
+let after = 0, started = false, queue = [], showing = false, shownAt = 0, waitT = null, today = null;
 const tick = () => { const d = new Date(); $('clock').textContent = d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', hour12:false }); }; tick(); setInterval(tick, 10000);
 function sesText(t){ return t && t.session_no ? `📅 الجولة ${t.round_no} · الحصة ${t.session_no} من 8` : (t ? `📅 الجولة ${t.round_no}` : ''); }
 function map(seat){ const mk = (from) => { let h = ''; for (let t = 0; t < 5; t++) { h += '<div class="tbl">'; for (let k = 1; k <= 4; k++) { const n = from + t * 4 + k; h += `<div class="st ${n === seat ? 'me' : ''}"></div>`; } h += '</div>'; } return h; };
   $('colR').innerHTML = mk(0); $('colL').innerHTML = mk(20); }
-function show(ev){ showing = true; const i = ev.info || {}; $('idle').hidden = true;
-  if (!i.known) { $('unknown').hidden = false; $('card').hidden = true; beep(false); return setTimeout(next, 4500); }
+function show(ev){ showing = true; shownAt = Date.now(); const i = ev.info || {}; $('idle').hidden = true;
+  if (!i.known) { $('unknown').hidden = false; $('card').hidden = true; beep(false); return; }
   $('unknown').hidden = true; $('card').hidden = false;
   $('name').textContent = i.name || i.first || ''; $('group').innerHTML = GN[i.grp] || esc(i.grp);
   const ph = $('photo'); if (ev.img) { ph.style.backgroundImage = `url(${ev.img})`; ph.textContent = ''; } else { ph.style.backgroundImage = ''; ph.textContent = (i.first || '?').trim().charAt(0); }
@@ -81,15 +81,19 @@ function show(ev){ showing = true; const i = ev.info || {}; $('idle').hidden = t
   $('debt').innerHTML = i.has_to_pay ? `<div class="debt">⚠️ عليك دين${i.debt > 0 ? `: <bdi>${Math.round(i.debt)}</bdi> دج` : ''} · مرّ على الإدارة</div>` : '';
   const s = i.seat || {}; if (s.ok && s.seat) { $('seatbox').hidden = false; $('seatnum').textContent = s.seat; $('where').textContent = `الطاولة ${s.table} ${s.side === 'right' ? 'يمين' : 'يسار'} · المقعد ${s.place}`; map(s.seat); }
   else { $('seatbox').hidden = !s.error; if (s.error === 'full') { $('seatnum').textContent = '—'; $('where').textContent = 'القسم ممتلئ · راجع الأستاذ'; map(0); } }
-  beep(!i.has_to_pay); setTimeout(next, SHOW_MS); }
-function next(){ if (queue.length) return show(queue.shift()); showing = false; $('card').hidden = true; $('unknown').hidden = true; $('idle').hidden = false; }
+  beep(!i.has_to_pay); }
+// show the next pass when one arrives; the current card stays on screen until then
+function pump(){ if (!queue.length || waitT) return; const left = MIN_MS - (Date.now() - shownAt);
+  if (!showing || left <= 0) return show(queue.shift()); waitT = setTimeout(() => { waitT = null; pump(); }, left); }
+// back to the welcome screen only when no one has passed for a long time (end of the arrivals)
+setInterval(() => { if (showing && !queue.length && Date.now() - shownAt > 20 * 60 * 1000) { showing = false; $('card').hidden = true; $('unknown').hidden = true; $('idle').hidden = false; } }, 30000);
 let AC = null; function beep(ok){ try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = ok ? 880 : 220; g.gain.setValueAtTime(.08, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .35); } catch (e) {} }
 async function poll(){ try { const { data, error } = await sb.rpc('door_latest', { p_after: after }); $('net').hidden = !error;
     if (!data || !data.ok) { if (data && data.error === 'forbidden') { $('gate').hidden = false; } return; }
     today = data.today; $('ses').textContent = sesText(today) || 'لا حصة اليوم'; $('barL').textContent = sesText(today);
     if (!started) { started = true; after = data.items.length ? data.items[data.items.length - 1].id : 0; return; } // do not replay old passes on start
-    data.items.forEach(ev => { after = Math.max(after, ev.id); queue.push(ev); }); if (!showing && queue.length) show(queue.shift()); } catch (e) { $('net').hidden = false; } }
+    data.items.forEach(ev => { after = Math.max(after, ev.id); queue.push(ev); }); pump(); } catch (e) { $('net').hidden = false; } }
 (async () => { const { data } = await sb.auth.getSession(); if (!data || !data.session) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {} $('gate').hidden = false; $('idle').hidden = true; return; }
   poll(); setInterval(poll, 1000); })();
-window.__door = { show, next };
+window.__door = { show, pump };
 </script></body></html>
