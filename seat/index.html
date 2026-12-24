@@ -71,7 +71,6 @@ h2{font-size:20px;margin-bottom:6px}
       <p class="muted">اختر اليوم والحصة، ثم اضغط على مقعد أخضر.</p>
       <details style="margin-top:8px;font-size:14px" class="muted"><summary style="cursor:pointer">قوانين الحجز</summary>
         <ul style="margin:6px 18px 0;line-height:1.8">
-          <li>لا اختلاط في الطاولة: أول من يجلس يحدد إن كانت للإناث أو للذكور.</li>
           <li>الطاولات الأمامية تُملأ أولًا، ثم تُفتح الطاولتان 4 و5.</li>
           <li>يُغلق الحجز قبل الحصة بـ 30 دقيقة.</li>
         </ul></details>
@@ -165,7 +164,7 @@ function draw(){
   // a table taken by the other gender shows all its seats as reserved, in that gender's colour
   const tblOf = n => Math.floor((n - 1) / 4);
   const tblG = {}; taken.forEach(n => { const t = tblOf(n); tblG[t] = tblG[t] || {}; tblG[t][girls.has(n) ? 'f' : 'm'] = true; });
-  const otherG = n => { const g = tblG[tblOf(n)] || {}; return st.gender === 'm' && g.f ? 'f' : st.gender === 'f' && g.m ? 'm' : null; };
+  const otherG = () => null; // girls/boys tables rule removed (Dec 2026)
   const frozen = !!st.closed;
   const tbl = (base, t) => { let h = `<div class="tbl" data-n="طاولة ${t}">`;
     for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p;
