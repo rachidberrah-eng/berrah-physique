@@ -58,6 +58,27 @@ body{overscroll-behavior:none}
 .stars .off{filter:grayscale(1);opacity:.3}
 .box h3{font-size:24px}.box p{color:var(--muted);margin-top:4px}
 .box .fire{margin-top:14px}.box .ib{margin-top:10px;width:100%;padding:10px}
+
+/* full-screen landscape play */
+.fsb{position:absolute;bottom:8px;left:8px;z-index:3;background:rgba(6,12,28,.82);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:6px 10px;font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.rot{margin-top:6px;text-align:center;color:var(--muted);font-size:13px}
+body.land{overflow:hidden}
+body.land .top,body.land #home,body.land .rot{display:none!important}
+body.land .wrap{max-width:none;padding:0}
+body.land #play{position:fixed;inset:0;background:#081226}
+body.land .lhead{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(6,12,28,.78);border:1px solid var(--line);border-radius:14px;padding:4px 10px;align-items:center}
+body.land .lhead h2{font-size:15px;margin:0}body.land .lhead .muted{display:none}body.land .lhead .ib{padding:3px 8px;font-size:12px}
+body.land .cv{position:absolute;inset:0;margin:0;border:0;border-radius:0}
+body.land .data{top:auto;bottom:auto;top:56px;font-size:12px}
+body.land .shots{top:56px}
+body.land .panel{position:absolute;z-index:4;margin:0;background:rgba(9,17,34,.86);backdrop-filter:blur(6px)}
+body.land #aimP{right:10px;bottom:10px;width:min(360px,46vw);padding:8px 10px}
+body.land #aimP .row{margin:2px 0}body.land #aimP .fire{margin-top:4px;padding:9px}
+body.land #dropP{right:10px;bottom:10px;width:min(260px,40vw);padding:8px}
+body.land #calcP{right:10px;top:56px;bottom:10px;width:min(380px,46vw);overflow:auto;padding:10px}
+body.land #calcP .q{font-size:14px}
+body.land .law{position:absolute;left:10px;bottom:52px;z-index:4;max-width:44vw;background:rgba(6,12,28,.78);border-radius:12px;padding:6px 10px;margin:0;font-size:12px}
+body.land .law:empty{display:none}
 </style></head><body>
 <div class="wrap">
   <div class="top"><a href="/">→ المنصة</a><div class="brand">BERRAH <span>PHYSICS</span></div><button class="ib" id="snd">🔊</button></div>
@@ -70,7 +91,8 @@ body{overscroll-behavior:none}
 
   <div id="play" hidden>
     <div class="lhead"><div><h2 id="lt"></h2><div class="muted" id="ls"></div></div><button class="ib" id="back">المستويات</button></div>
-    <div class="cv"><div id="c3"></div><div class="data" id="data"></div><div class="shots" id="shots"></div></div>
+    <div class="cv"><div id="c3"></div><div class="data" id="data"></div><div class="shots" id="shots"></div><button class="fsb" id="fs">⛶ ملء الشاشة</button></div>
+    <div class="rot" id="rot">🔄 أدر هاتفك أفقيًا للعب بملء الشاشة</div>
     <div class="panel" id="aimP" hidden>
       <div class="row"><label>v₀ (m/s)</label><button class="step" data-k="v" data-d="-0.1">−</button><input type="range" id="v" min="5" max="45" step="0.1"><button class="step" data-k="v" data-d="0.1">+</button><output id="vo"></output></div>
       <div class="row"><label>α (°)</label><button class="step" data-k="a" data-d="-1">−</button><input type="range" id="a" min="0" max="85" step="1"><button class="step" data-k="a" data-d="1">+</button><output id="ao"></output></div>
@@ -185,7 +207,7 @@ $('snd').textContent = mute ? '🔇' : '🔊';
 
 // ---------- home ----------
 function home(){
-  $('home').hidden = false; $('play').hidden = true; mode = 'off';
+  $('home').hidden = false; $('play').hidden = true; mode = 'off'; document.body.classList.remove('land'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const tot = Object.values(S.stars).reduce((a, b) => a + b, 0);
   $('tot').innerHTML = `⭐ <bdi dir="ltr">${tot} / ${LV.length * 3}</bdi>`;
   const ch = [[0, 5, 'المرحلة 1 · الأساسيات'], [5, 10, 'المرحلة 2 · العوائق والارتفاع'], [10, 15, 'المرحلة 3 · مستوى البكالوريا'], [15, 20, 'المرحلة 4 · الطائرة والقذف الأفقي']];
@@ -330,11 +352,24 @@ function hideVec(){ vArrow.visible = gArrow.visible = vLab.visible = gLab.visibl
 
 // camera: overview that frames the whole level; follow + close-up during flight
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
-function overview(out, look){ const xm = worldX(), ym = worldY(), asp = cam.aspect, vf = Math.tan(rad(cam.fov / 2));
+function overview(out, look){ const xm = worldX(), ym = worldY(), asp = visAsp, vf = Math.tan(rad(cam.fov / 2));
   const pl = lv.plane, dist = Math.max((xm + 6) / 2 / (vf * asp), (ym + 4) / 2 / vf) * (pl ? 1.12 : .9); look.set(xm / 2 - 4, ym * (pl ? .5 : .42), 0); out.set(xm / 2 - 8, pl ? ym * .55 : ym * .55 + dist * .18, dist); }
 
-function resize(){ const w = box.clientWidth, h = Math.round(w * .68); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (lv) { overview(wantPos, wantLook); if (mode !== 'fly') { camPos.copy(wantPos); camLook.copy(wantLook); } } }
-window.addEventListener('resize', resize);
+let visAsp = 1.5;
+function resize(){ const land = document.body.classList.contains('land'), w = land ? window.innerWidth : box.clientWidth, h = land ? window.innerHeight : Math.round(w * .68); R.setSize(w, h);
+  // in landscape a control panel covers the right side: shift the picture so the scene sits in the free left part
+  const pan = land ? [...document.querySelectorAll('#play .panel')].find(x => !x.hidden) : null, pw = pan ? pan.offsetWidth + 20 : 0;
+  visAsp = (w - pw) / h; cam.aspect = (w + pw) / h; if (pw) cam.setViewOffset(w + pw, h, pw, 0, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); if (lv) { overview(wantPos, wantLook); if (mode !== 'fly') { camPos.copy(wantPos); camLook.copy(wantLook); } } }
+const mqLand = window.matchMedia('(orientation: landscape) and (max-height: 560px)');
+function layout(){ const on = (mqLand.matches || !!document.fullscreenElement) && !$('play').hidden; document.body.classList.toggle('land', on);
+  $('fs').textContent = document.fullscreenElement ? '✕ خروج' : '⛶ ملء الشاشة'; requestAnimationFrame(resize); }
+window.addEventListener('resize', layout); mqLand.addEventListener ? mqLand.addEventListener('change', layout) : mqLand.addListener(layout);
+document.addEventListener('fullscreenchange', layout);
+$('fs').onclick = async () => { sfx.click();
+  if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) {} return; }
+  const el = document.documentElement;
+  if (el.requestFullscreen) { try { await el.requestFullscreen({ navigationUI: 'hide' }); try { await screen.orientation.lock('landscape'); } catch (e) {} } catch (e) { alert('أدر هاتفك أفقيًا للعب بملء الشاشة.'); } }
+  else alert('أدر هاتفك أفقيًا للعب بملء الشاشة.'); layout(); };
 
 // ---------- physics (exact equations of the course) ----------
 function posAt(p, t){ const c = Math.cos(rad(p.a)), s = Math.sin(rad(p.a)); return { x: (p.x0 || 0) + p.v * c * t, y: p.h + p.v * s * t - .5 * G * t * t, vx: p.v * c, vy: p.v * s - G * t, t }; }
@@ -410,7 +445,7 @@ function start(i){
   if (lv.t === 'aim') { $('v').value = lv.v; $('a').value = lv.a; $('law').innerHTML = '💡 ' + lv.tip; mode = 'aim'; }
   else if (lv.t === 'drop') { $('law').innerHTML = '💡 ' + lv.tip; mode = 'drop'; }
   else { $('law').innerHTML = `قوانين: ${L('x(t) = v₀·cosα·t')} · ${L('y(t) = −½·g·t² + v₀·sinα·t + h')}`; mode = 'calc'; }
-  buildLevel(); resize(); overview(camPos, camLook); overview(wantPos, wantLook);
+  buildLevel(); layout(); resize(); overview(camPos, camLook); overview(wantPos, wantLook);
   if (lv.t === 'aim') syncAim(); else if (lv.t === 'calc') showQ();
   dataBox();
 }
