@@ -79,5 +79,6 @@ end $$;
 
 revoke all on function public.bs_round_session(date, text) from public, anon;
 revoke all on function public.door_push(text, text, timestamptz, boolean), public.door_latest(bigint) from public;
+revoke execute on function public.door_latest(bigint) from anon;
 grant execute on function public.door_push(text, text, timestamptz, boolean) to anon, authenticated;
 grant execute on function public.door_latest(bigint), public.bs_round_session(date, text) to authenticated;
