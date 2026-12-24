@@ -53,28 +53,30 @@ alter table public.door_events enable row level security;
 -- the door PC sends one pass (p_pay = oPi's own HasToPay, used when the arrears list has no amount)
 create or replace function public.door_push(p_token text, p_code text, p_at timestamptz default null, p_pay boolean default null)
 returns json language plpgsql security definer set search_path = public, extensions as $$
-declare s record; seat json; debt numeric; rs record; info jsonb; k text;
+declare s record; seat json; debt numeric; rs record; info jsonb; k text; at timestamptz := least(coalesce(p_at, now()), now()); stale boolean;
 begin
   if not exists (select 1 from public.school_bridge_tokens where token_hash = encode(extensions.digest(coalesce(p_token, ''), 'sha256'), 'hex')) then
     return json_build_object('ok', false, 'error', 'bad_token');
   end if;
   k := public.bs_code_key(p_code);
   if k is null then return json_build_object('ok', false, 'error', 'bad_code'); end if;
+  -- a pass older than 3 minutes (sent late after an internet cut) is kept for the record but not shown and gets no seat
+  stale := at < now() - interval '3 minutes';
   -- the same card passed again within a minute: keep the first pass
-  if exists (select 1 from public.door_events where code_key = k and created_at > now() - interval '60 seconds') then
+  if exists (select 1 from public.door_events where code_key = k and scanned_at > at - interval '60 seconds' and scanned_at < at + interval '60 seconds') then
     return json_build_object('ok', true, 'dup', true);
   end if;
   select * into s from public.bs_seat_student(p_code);
   select sum(a.amount) into debt from public.school_arrears a where public.bs_code_key(a.code) = k;
-  select * into rs from public.bs_round_session(public.bs_today_dz());
-  if s.code_key is not null then seat := public.seat_door(p_code); end if;
+  select * into rs from public.bs_round_session((at at time zone 'Africa/Algiers')::date);
+  if s.code_key is not null and not stale then seat := public.seat_door(p_code); end if;
   info := jsonb_build_object(
     'known', s.code_key is not null, 'name', s.full_name, 'first', public.bs_first_name(s.full_name), 'grp', s.grp,
     'seat', seat, 'debt', coalesce(debt, 0), 'has_to_pay', coalesce(p_pay, false) or coalesce(debt, 0) > 0,
-    'round', rs.round_no, 'session', rs.session_no);
-  insert into public.door_events(code_key, scanned_at, info) values (k, coalesce(p_at, now()), info);
+    'round', rs.round_no, 'session', rs.session_no, 'stale', stale);
+  insert into public.door_events(code_key, scanned_at, info) values (k, at, info);
   delete from public.door_events where created_at < now() - interval '30 days';
-  return json_build_object('ok', true);
+  return json_build_object('ok', true, 'stale', stale);
 end $$;
 
 -- the screen (teacher session) reads passes newer than p_after
@@ -85,7 +87,7 @@ begin
   return json_build_object('ok', true, 'today', (select row_to_json(x) from public.bs_round_session(public.bs_today_dz()) x),
     'items', coalesce((select json_agg(json_build_object('id', id, 'at', scanned_at, 'info', info,
         'img', (select p.img from public.seat_photos p where p.code_key = e.code_key and p.status = 'approved')) order by id)
-      from (select * from public.door_events where id > coalesce(p_after, 0) and created_at > now() - interval '10 minutes' order by id desc limit 20) e), '[]'::json));
+      from (select * from public.door_events where id > coalesce(p_after, 0) and scanned_at > now() - interval '3 minutes' order by id desc limit 20) e), '[]'::json));
 end $$;
 
 revoke all on function public.bs_round_session(date) from public, anon;
