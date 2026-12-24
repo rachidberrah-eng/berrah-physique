@@ -81,7 +81,7 @@ body.is-idle .qr{left:50%;bottom:6vh;transform:translateX(-50%);padding:2vh 2vw;
   <div class="status" id="status"></div>
   <div class="ph"><div class="photo" id="photo"></div></div>
   <div class="info"><div class="name" id="name"></div><div class="group" id="group"></div><div class="tiles" id="tiles"></div></div>
-  <div class="seatbox" id="seatbox"><h3>🪑 مقعدك اليوم</h3><div class="seatnum" id="seatnum"></div><div class="where" id="where"></div>
+  <div class="seatbox" id="seatbox"><h3>💺 مقعدك اليوم</h3><div class="seatnum" id="seatnum"></div><div class="where" id="where"></div>
     <div class="board">السبورة</div><div class="cols"><div class="col" id="colR"></div><div></div><div class="col" id="colL"></div></div></div>
 </div>
 <div class="unknown" id="unknown" hidden><div>❓</div><p>بطاقة غير معروفة · مرّ على الإدارة</p></div>
@@ -109,7 +109,7 @@ function show(ev){ showing = true; shownAt = Date.now(); const i = ev.info || {}
   const t = [];
   if (i.session) t.push(`<div class="tile"><small>📅 الحصة</small><b><bdi dir="ltr">${i.session}<em> / 8</em></bdi></b></div><div class="tile"><small>🔁 الجولة</small><b>${i.round}</b></div>`);
   t.push(pay ? `<div class="tile debt"><small>💳 الدين</small><b>${i.debt > 0 ? `<bdi>${Math.round(i.debt)}</bdi><em> دج</em>` : 'غير مدفوع'}</b></div>` : '<div class="tile paid"><small>💳 الدفع</small><b>✓</b></div>');
-  if (i.seat && i.seat.booked) t.push('<div class="tile paid"><small>🪑 الحجز</small><b>✓</b></div>');
+  if (i.seat && i.seat.booked) t.push('<div class="tile paid"><small>💺 الحجز</small><b>✓</b></div>');
   $('tiles').innerHTML = t.join('');
   const s = i.seat || {}; if (s.ok && s.seat) { $('seatbox').hidden = false; $('seatnum').textContent = s.seat; $('where').textContent = `الطاولة ${s.table} ${s.side === 'right' ? 'يمين' : 'يسار'} · الكرسي ${s.place}`; map(s.seat); }
   else { $('seatbox').hidden = !s.error; if (s.error === 'full') { $('seatnum').textContent = '—'; $('where').textContent = 'القسم ممتلئ · راجع الأستاذ'; map(0); } }
