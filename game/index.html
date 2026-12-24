@@ -44,7 +44,7 @@ body{overscroll-behavior:none}
 .ans{display:flex;gap:8px;margin-top:8px;align-items:center}
 .ans input{flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--text);font:700 18px 'IBM Plex Sans Arabic',sans-serif;text-align:center;direction:ltr}
 .ans .u{direction:ltr;color:var(--muted);font-weight:700;min-width:44px}
-.ch{display:flex;gap:8px;margin-top:8px}.ch button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0d1830;color:var(--text);font:700 16px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.ch{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ch button{min-width:30%}.ch button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0d1830;color:var(--text);font:700 16px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
 .fb{margin-top:8px;font-size:14px;line-height:1.8;border-radius:12px;padding:8px 10px}
 .fb.no{background:rgba(248,113,113,.12);color:#fecaca}.fb.ok{background:rgba(52,211,153,.12);color:#bbf7d0}
 .f{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:700;color:var(--cy);white-space:nowrap}
@@ -76,10 +76,11 @@ body{overscroll-behavior:none}
       <div class="row"><label>α (°)</label><button class="step" data-k="a" data-d="-1">−</button><input type="range" id="a" min="0" max="85" step="1"><button class="step" data-k="a" data-d="1">+</button><output id="ao"></output></div>
       <button class="fire" id="fire">🚀 أطلق</button>
     </div>
+    <div class="panel" id="dropP" hidden><button class="fire" id="drop">✈️ أقلع</button></div>
     <div class="panel" id="calcP" hidden>
       <div class="q" id="qq"></div>
       <div class="ans" id="ansN"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="?"><span class="u" id="unit"></span></div>
-      <div class="ch" id="ansC" hidden><button data-c="1">نعم</button><button data-c="0">لا</button></div>
+      <div class="ch" id="ansC" hidden></div>
       <button class="fire" id="chk">تحقّق وأطلق</button>
       <button class="hintb" id="hint">💡 تلميح</button>
       <div class="fb" id="fb" hidden></div>
@@ -136,8 +137,23 @@ const LV = [
       hint:`احسب ${L('y(30)')} من معادلة المسار ${L('y = −g·x² / (2·v₀²·cos²α) + tanα·x')}`,
       sol:`${L('y(30) = −10·900 / (2·400·0,5) + 30 = 7,5 m')} وهو أقل من ${L('12 m')}، فلا تعبر.` } ] },
   { t:'aim', name:'التحدي الأخير', h:10, target:{x:80,w:2.5}, wall:{x:55,t:2,h:26}, v:25, a:35, tip:'ارتفاع وجدار وهدف صغير… خطّط قبل أن تطلق!' },
+  // ----- stage 4: plane, horizontal launch (α = 0), g = 10 -----
+  { t:'drop', plane:true, name:'صندوق الإغاثة', h:45, v:20, target:{x:90,w:12}, tip:'اضغط «أقلع» ثم «أسقِط» في اللحظة المناسبة. الصندوق يسقط 3 s ويتقدم خلالها 60 m.' },
+  { t:'calc', plane:true, name:'متى نُسقط؟', h:45, v:30, a:0, target:{x:120,w:8}, view:140, qs:[
+    { q:`طائرة تطير أفقيًا على ارتفاع ${L('h = 45 m')} بسرعة ${L('v₀ = 30 m/s')} وتُسقط صندوقًا. احسب مدة سقوط الصندوق ${L('t')}.`, ans:3, u:'s',
+      hint:`السرعة الابتدائية للصندوق أفقية: ${L('y(t) = −½·g·t² + h = 0')}`, sol:`${L('t = √(2h / g) = √(2·45 / 10) = 3 s')}` },
+    { q:`على أي مسافة أفقية ${L('d')} قبل الهدف يجب إسقاط الصندوق؟`, ans:90, u:'m', drop:'d',
+      hint:`${L('d = v₀·t')}`, sol:`${L('d = 30·3 = 90 m')}` } ] },
+  { t:'drop', plane:true, name:'طائرة سريعة', h:45, v:30, target:{x:115,w:10}, tip:'الطائرة أسرع: الصندوق يسقط 3 s ويتقدم 90 m.' },
+  { t:'calc', plane:true, name:'سرعة الوصول', h:20, v:15, a:0, view:45, qs:[
+    { q:`${L('h = 20 m')} و ${L('v₀ = 15 m/s')} (قذف أفقي). احسب مدة السقوط ${L('t')}.`, ans:2, u:'s', hint:`${L('t = √(2h / g)')}`, sol:`${L('t = √(2·20 / 10) = 2 s')}` },
+    { q:`احسب سرعة الصندوق ${L('v')} لحظة ملامسة الأرض.`, ans:25, u:'m/s',
+      hint:`${L('vx = v₀')} و ${L('vy = −g·t')} ثم ${L('v = √(vx² + vy²)')}`, sol:`${L('vx = 15 m/s ، vy = −20 m/s ⇒ v = √(15² + 20²) = 25 m/s')}` } ] },
+  { t:'calc', plane:true, name:'أين الصندوق؟', h:45, v:40, a:0, view:140, qs:[
+    { q:`طائرة على ارتفاع ${L('45 m')} بسرعة ثابتة ${L('40 m/s')} تُسقط صندوقًا (نهمل مقاومة الهواء). أين يكون الصندوق بالنسبة إلى الطائرة لحظة ملامسته الأرض؟`, ch:['تحت الطائرة مباشرة', 'خلف الطائرة', 'أمام الطائرة'], ans:0,
+      hint:`قارن المركّبة الأفقية لسرعة الصندوق ${L('vx = v₀')} بسرعة الطائرة.`, sol:`للصندوق والطائرة السرعة الأفقية نفسها ${L('vx = 40 m/s')}، فيبقى الصندوق تحت الطائرة مباشرة طوال السقوط.` },
+    { q:`احسب المسافة الأفقية التي يقطعها الصندوق حتى يلامس الأرض.`, ans:120, u:'m', hint:`${L('t = √(2h / g)')} ثم ${L('x = v₀·t')}`, sol:`${L('t = √(2·45 / 10) = 3 s ⇒ x = 40·3 = 120 m')}` } ] },
 ];
-
 
 // ---------- state ----------
 const KEY = 'bp-game-qadhifa';
@@ -172,9 +188,9 @@ function home(){
   $('home').hidden = false; $('play').hidden = true; mode = 'off';
   const tot = Object.values(S.stars).reduce((a, b) => a + b, 0);
   $('tot').innerHTML = `⭐ <bdi dir="ltr">${tot} / ${LV.length * 3}</bdi>`;
-  const ch = [[0, 5, 'المرحلة 1 · الأساسيات'], [5, 10, 'المرحلة 2 · العوائق والارتفاع'], [10, 15, 'المرحلة 3 · مستوى البكالوريا']];
+  const ch = [[0, 5, 'المرحلة 1 · الأساسيات'], [5, 10, 'المرحلة 2 · العوائق والارتفاع'], [10, 15, 'المرحلة 3 · مستوى البكالوريا'], [15, 20, 'المرحلة 4 · الطائرة والقذف الأفقي']];
   $('levels').innerHTML = ch.map(([a, b, n]) => `<div class="chap">${n}</div><div class="grid">` + LV.slice(a, b).map((l, k) => { const i = a + k, st = S.stars[i] || 0, lk = !unlocked(i);
-    return `<button class="lv ${lk ? 'lock' : ''} ${st ? 'done' : ''}" data-i="${i}" ${lk ? 'disabled' : ''}><span class="ty">${l.t === 'aim' ? '🎯' : '🧮'}</span>${lk ? '🔒' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`; }).join('') + '</div>').join('');
+    return `<button class="lv ${lk ? 'lock' : ''} ${st ? 'done' : ''}" data-i="${i}" ${lk ? 'disabled' : ''}><span class="ty">${l.plane ? '✈️' : l.t === 'calc' ? '🧮' : '🎯'}</span>${lk ? '🔒' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`; }).join('') + '</div>').join('');
   document.querySelectorAll('.lv[data-i]').forEach(b => b.onclick = () => { sfx.click(); start(+b.dataset.i); });
 }
 
@@ -244,6 +260,19 @@ const cannon = new THREE.Group(); cannon.scale.setScalar(1.5); scene.add(cannon)
   const ring = new THREE.Mesh(new THREE.TorusGeometry(.36, .07, 8, 20), gold); ring.rotation.y = Math.PI / 2; ring.position.x = 2.85; pivot.add(ring);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 12), metal); pivot.add(ball); })();
 
+const plane = new THREE.Group(); plane.visible = false; scene.add(plane);
+(function buildPlane(){ const white = new THREE.MeshStandardMaterial({ color: '#f1f5f9', metalness: .4, roughness: .35 }), gold = new THREE.MeshStandardMaterial({ color: '#E8B54A', metalness: .7, roughness: .3 }), glass = new THREE.MeshStandardMaterial({ color: '#0ea5e9', metalness: .9, roughness: .1 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.9, .7, 9, 16), white); body.rotation.z = -Math.PI / 2; plane.add(body);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(.9, 2, 16), white); nose.rotation.z = -Math.PI / 2; nose.position.x = 5.5; plane.add(nose);
+  const cock = new THREE.Mesh(new THREE.SphereGeometry(.7, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), glass); cock.position.set(3, .6, 0); cock.scale.set(1.6, .8, .9); plane.add(cock);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(2.4, .18, 11), white); wing.position.set(.5, -.2, 0); plane.add(wing);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(.5, .2, 11.05), gold); stripe.position.set(1.3, -.2, 0); plane.add(stripe);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, .18), gold); tail.position.set(-4, 1.1, 0); plane.add(tail);
+  const tw = new THREE.Mesh(new THREE.BoxGeometry(1.3, .14, 4), white); tw.position.set(-4, .2, 0); plane.add(tw);
+  const prop = new THREE.Mesh(new THREE.BoxGeometry(.12, 3, .3), new THREE.MeshStandardMaterial({ color: '#334155' })); prop.position.x = 6.5; plane.add(prop); plane.userData.prop = prop;
+  plane.traverse(o => { if (o.isMesh) o.castShadow = true; }); plane.scale.setScalar(2.4); })();
+const crate = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 2.6), new THREE.MeshStandardMaterial({ color: '#b7793e', roughness: .8 })); crate.castShadow = true; crate.visible = false; scene.add(crate);
+{ const e = new THREE.LineSegments(new THREE.EdgesGeometry(crate.geometry), new THREE.LineBasicMaterial({ color: '#5b3a1a' })); crate.add(e); }
 const ballMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', emissive: '#22D3EE', emissiveIntensity: .35, metalness: .3, roughness: .3 });
 const ball = new THREE.Mesh(new THREE.SphereGeometry(.45, 20, 14), ballMat); ball.castShadow = true; ball.visible = false; scene.add(ball);
 const vArrow = makeArrow('#22D3EE'), gArrow = makeArrow('#f87171'), aimArrow = makeArrow('#22D3EE'); scene.add(vArrow, gArrow, aimArrow);
@@ -279,9 +308,9 @@ function brickTex(){ const c = document.createElement('canvas'); c.width = 128; 
 function buildLevel(){
   scene.remove(lvGroup); lvGroup = new THREE.Group(); scene.add(lvGroup);
   // cliff under the cannon
-  if (lv.h > 0) { const cl = new THREE.Mesh(new THREE.BoxGeometry(8, lv.h, 10), new THREE.MeshStandardMaterial({ color: '#8b6b4a', roughness: 1, flatShading: true })); cl.position.set(-2.5, lv.h / 2, 0); cl.castShadow = cl.receiveShadow = true; lvGroup.add(cl);
+  if (lv.h > 0 && !lv.plane) { const cl = new THREE.Mesh(new THREE.BoxGeometry(8, lv.h, 10), new THREE.MeshStandardMaterial({ color: '#8b6b4a', roughness: 1, flatShading: true })); cl.position.set(-2.5, lv.h / 2, 0); cl.castShadow = cl.receiveShadow = true; lvGroup.add(cl);
     const hl = label('h = ' + lv.h + ' m', '#E8B54A', 1.4); hl.position.set(4, lv.h / 2, 0); lvGroup.add(hl); }
-  cannon.position.set(0, lv.h, 0);
+  cannon.position.set(0, lv.h, 0); cannon.visible = !lv.plane; plane.visible = !!lv.plane; if (lv.plane) plane.position.set(planeX0(), lv.h + 3, 0);
   // wall
   const wl = lv.wall; if (wl) { const t = brickTex(); t.repeat.set(1.5, wl.h / 2); const w = new THREE.Mesh(new THREE.BoxGeometry(wl.t, wl.h, 8), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); w.position.set(wl.x + wl.t / 2, wl.h / 2, 0); w.castShadow = w.receiveShadow = true; lvGroup.add(w); }
   // target: rings on the ground + flag
@@ -295,19 +324,20 @@ function buildLevel(){
   ghost.geometry.setDrawRange(0, 0); trail.geometry.setDrawRange(0, 0); peakLine.visible = peakLab.visible = false; ball.visible = false; hideVec();
 }
 const worldX = () => lv.view || (lv.target ? lv.target.x + lv.target.w + 12 : 60);
-const worldY = () => Math.max(12, lv.h + 8, lv.wall ? lv.wall.h + 6 : 0);
+const planeX0 = () => -12;
+const worldY = () => Math.max(12, lv.h + (lv.plane ? 12 : 8), lv.wall ? lv.wall.h + 6 : 0);
 function hideVec(){ vArrow.visible = gArrow.visible = vLab.visible = gLab.visible = false; }
 
 // camera: overview that frames the whole level; follow + close-up during flight
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
 function overview(out, look){ const xm = worldX(), ym = worldY(), asp = cam.aspect, vf = Math.tan(rad(cam.fov / 2));
-  const dist = Math.max((xm + 6) / 2 / (vf * asp), (ym + 4) / 2 / vf) * .9; look.set(xm / 2 - 4, ym * .42, 0); out.set(xm / 2 - 8, ym * .55 + dist * .18, dist); }
+  const pl = lv.plane, dist = Math.max((xm + 6) / 2 / (vf * asp), (ym + 4) / 2 / vf) * (pl ? 1.12 : .9); look.set(xm / 2 - 4, ym * (pl ? .5 : .42), 0); out.set(xm / 2 - 8, pl ? ym * .55 : ym * .55 + dist * .18, dist); }
 
 function resize(){ const w = box.clientWidth, h = Math.round(w * .68); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (lv) { overview(wantPos, wantLook); if (mode !== 'fly') { camPos.copy(wantPos); camLook.copy(wantLook); } } }
 window.addEventListener('resize', resize);
 
 // ---------- physics (exact equations of the course) ----------
-function posAt(p, t){ const c = Math.cos(rad(p.a)), s = Math.sin(rad(p.a)); return { x: p.v * c * t, y: p.h + p.v * s * t - .5 * G * t * t, vx: p.v * c, vy: p.v * s - G * t, t }; }
+function posAt(p, t){ const c = Math.cos(rad(p.a)), s = Math.sin(rad(p.a)); return { x: (p.x0 || 0) + p.v * c * t, y: p.h + p.v * s * t - .5 * G * t * t, vx: p.v * c, vy: p.v * s - G * t, t }; }
 function simulate(p){
   const pts = []; let t = 0, dt = 1 / 120, peak = null, end = 'ground', prev = posAt(p, 0);
   for (let n = 0; n < 12000; n++) { t += dt; const b = posAt(p, t);
@@ -320,8 +350,8 @@ function simulate(p){
 const onTarget = sim => lv.target && sim.end === 'ground' && Math.abs(sim.land.x - lv.target.x) <= lv.target.w / 2;
 
 // ---------- main loop ----------
-let lvI = 0, lv = null, shots = 0, wrong = 0, qi = 0, busy = false, hintShown = false, mode = 'off', fl = null, last = performance.now(), recoil = 0, clock = 0;
-function params(){ if (lv.t === 'aim') return { v:+$('v').value, a:+$('a').value, h:lv.h }; return lv.shot || { v:lv.v || 15, a:lv.a, h:lv.h }; }
+let cruise = { x: 0 }, lvI = 0, lv = null, shots = 0, wrong = 0, qi = 0, busy = false, hintShown = false, mode = 'off', fl = null, last = performance.now(), recoil = 0, clock = 0;
+function params(){ if (lv.t === 'aim') return { v:+$('v').value, a:+$('a').value, h:lv.h }; if (lv.t === 'drop') return lv.shot || { v:lv.v, a:0, h:lv.h, x0:planeX0() }; return lv.shot || { v:lv.v || 15, a:lv.a, h:lv.h }; }
 function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
   if (mode === 'off') return;
   const p = params();
@@ -330,6 +360,10 @@ function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now -
   if (mode === 'aim') { const mz = new THREE.Vector3(Math.cos(rad(p.a)) * 4.5, lv.h + 1.8 + Math.sin(rad(p.a)) * 4.5, 0), d = new THREE.Vector3(Math.cos(rad(p.a)), Math.sin(rad(p.a)), 0);
     setArrow(aimArrow, mz, d.multiplyScalar(p.v), .18); aimLab.visible = true; aimLab.position.copy(mz).add(new THREE.Vector3(Math.cos(rad(p.a)), Math.sin(rad(p.a)), 0).multiplyScalar(p.v * .18 + 1.2)).add(new THREE.Vector3(0, .8, 0)); }
   else { aimArrow.visible = aimLab.visible = false; }
+  if (lv.plane) plane.userData.prop.rotation.x += dt * 40;
+  if (mode === 'cruise') { cruise.x += lv.v * dt; plane.position.set(cruise.x, lv.h + 3, 0);
+    wantPos.set(cruise.x + 14, lv.h * .58, lv.h * 1.35 + 30); wantLook.set(cruise.x + 20, lv.h * .55, 0);
+    if (cruise.x > worldX() + 15) { mode = 'drop'; plane.position.x = planeX0(); overview(wantPos, wantLook); $('drop').textContent = '✈️ أقلع'; $('law').innerHTML = '⏱️ مرّت الطائرة دون إسقاط. أعد المحاولة.'; } }
   if (mode === 'fly') stepFlight(dt);
   stepParts(dt);
   camPos.lerp(wantPos, 1 - Math.pow(.02, dt)); camLook.lerp(wantLook, 1 - Math.pow(.02, dt));
@@ -340,17 +374,19 @@ function stepFlight(dt){
   const sim = fl.sim, near = lv.target && fl.k > 0 && (() => { const b = sim.pts[fl.k]; return b.vy < 0 && Math.abs(b.x - lv.target.x) < 7 && b.y < 9; })();
   if (near && !fl.slow) { fl.slow = true; sfx.slow(); }
   const ts = fl.slow && near ? .28 : 1; fl.t += dt * fl.speed * ts; const k = Math.min(sim.pts.length - 1, Math.floor(fl.t * 120)); fl.k = k; const b = sim.pts[k];
-  ball.visible = true; ball.position.set(b.x, Math.max(.45, b.y + .1), 0); ball.rotation.z -= dt * 8;
+  const proj = lv.plane ? crate : ball; proj.visible = true; proj.position.set(b.x, Math.max(lv.plane ? 1.3 : .45, b.y + .1), 0); proj.rotation.z -= dt * (lv.plane ? 1.5 : 8);
+  if (lv.plane) plane.position.set((fl.p.x0 || 0) + fl.p.v * b.t, lv.h + 3, 0);
   setTrail(trail, sim.pts, k + 1);
-  const bp = ball.position.clone(); setArrow(vArrow, bp, new THREE.Vector3(b.vx, b.vy, 0), .18); setArrow(gArrow, bp, new THREE.Vector3(0, -1, 0), 2.2);
+  const bp = (lv.plane ? crate : ball).position.clone(); setArrow(vArrow, bp, new THREE.Vector3(b.vx, b.vy, 0), .18); setArrow(gArrow, bp, new THREE.Vector3(0, -1, 0), 2.2);
   vLab.visible = gLab.visible = true; const vt = new THREE.Vector3(b.vx, b.vy, 0); vLab.position.copy(bp).add(vt.clone().multiplyScalar(.18)).add(vt.clone().normalize().multiplyScalar(1.2)).add(new THREE.Vector3(0, .7, 0)); gLab.position.copy(bp).add(new THREE.Vector3(.9, -2.8, 0));
   if (sim.peak && b.x >= sim.peak.x && !peakLine.visible) { peakLine.geometry.setFromPoints([new THREE.Vector3(sim.peak.x, sim.peak.y, 0), new THREE.Vector3(sim.peak.x, 0, 0)]); peakLine.computeLineDistances(); peakLine.visible = true;
     const t = label('H = ' + fmt(sim.peak.y) + ' m', '#E8B54A', 1.3); peakLab.material.map = t.material.map; peakLab.material.needsUpdate = true; peakLab.position.set(sim.peak.x, sim.peak.y + 1.6, 0); peakLab.visible = true; }
   // camera follows from the side, closer in slow motion
-  const d = fl.slow ? 13 : 26; wantPos.set(b.x - (fl.slow ? 3 : 8), Math.max(3, b.y * .8 + (fl.slow ? 2.5 : 5)), d); wantLook.set(b.x + (fl.slow ? 1 : 6), Math.max(1, b.y * .7), 0);
+  if (lv.plane && !fl.slow) { wantPos.set(b.x + 6, lv.h * .55, lv.h * 1.35 + 28); wantLook.set(b.x + 8, lv.h * .52, 0); } else {
+  const d = fl.slow ? 13 : 26; wantPos.set(b.x - (fl.slow ? 3 : 8), Math.max(3, b.y * .8 + (fl.slow ? 2.5 : 5)), d); wantLook.set(b.x + (fl.slow ? 1 : 6), Math.max(1, b.y * .7), 0); }
   if (k >= sim.pts.length - 1) land();
 }
-function land(){ const sim = fl.sim, b = sim.land; mode = lv.t === 'aim' ? 'aim' : 'calc'; busy = false; hideVec(); ball.visible = false;
+function land(){ const sim = fl.sim, b = sim.land; mode = lv.t === 'aim' ? 'aim' : lv.t === 'drop' ? 'drop' : 'calc'; busy = false; hideVec(); ball.visible = false; crate.visible = false; if (lv.plane) $('drop').textContent = '✈️ أقلع';
   setTrail(ghost, sim.pts, sim.pts.length); trail.geometry.setDrawRange(0, 0);
   const hit = onTarget(sim);
   if (sim.end === 'wall') { burst(b.x, b.y, 70, ['#ffd27f', '#ff9f43', '#ffffff'], 9, .7, 14, .3); sfx.wall(); shake = .5; }
@@ -359,27 +395,31 @@ function land(){ const sim = fl.sim, b = sim.land; mode = lv.t === 'aim' ? 'aim'
   setTimeout(() => { overview(wantPos, wantLook); }, 900);
   fl.done(sim, hit);
 }
-function fly(p, done){ busy = true; recoil = 1; sfx.fire(); const sim = simulate(p), T = sim.pts.length / 120;
-  const muzzle = new THREE.Vector3(Math.cos(rad(p.a)) * 4.5, lv.h + 1.8 + Math.sin(rad(p.a)) * 4.5, 0); burst(muzzle.x, muzzle.y - .2, 40, ['#ffffff', '#cbd5e1', '#ffcf6b'], 5, .6, 1, .4);
-  peakLine.visible = peakLab.visible = false; fl = { sim, t: 0, k: 0, slow: false, speed: Math.max(1, T / 2.4), done }; mode = 'fly'; }
+function fly(p, done){ busy = true; const sim = simulate(p), T = sim.pts.length / 120;
+  if (lv.plane) { noise(.25, .25, 900); } else { recoil = 1; sfx.fire(); }
+  if (!lv.plane) { const muzzle = new THREE.Vector3(Math.cos(rad(p.a)) * 4.5, lv.h + 1.8 + Math.sin(rad(p.a)) * 4.5, 0); burst(muzzle.x, muzzle.y - .2, 40, ['#ffffff', '#cbd5e1', '#ffcf6b'], 5, .6, 1, .4); }
+  peakLine.visible = peakLab.visible = false; fl = { sim, p, t: 0, k: 0, slow: false, speed: lv.plane ? Math.max(1, T / 3.2) : Math.max(1, T / 2.4), done }; mode = 'fly'; }
 requestAnimationFrame(loop);
 
 // ---------- level flow ----------
 function start(i){
   lvI = i; lv = LV[i]; shots = 0; wrong = 0; qi = 0; hintShown = false; lv.shot = null; busy = false;
   $('home').hidden = true; $('play').hidden = false; $('mod').hidden = true;
-  $('lt').textContent = `${i + 1}. ${lv.name}`; $('ls').textContent = lv.t === 'aim' ? '🎯 أصب الهدف بأقل عدد من الطلقات' : '🧮 احسب، ثم شاهد النتيجة';
-  $('aimP').hidden = lv.t !== 'aim'; $('calcP').hidden = lv.t !== 'calc';
+  $('lt').textContent = `${i + 1}. ${lv.name}`; $('ls').textContent = lv.t === 'aim' ? '🎯 أصب الهدف بأقل عدد من الطلقات' : lv.t === 'drop' ? '✈️ أسقط الصندوق على الهدف' : '🧮 احسب، ثم شاهد النتيجة';
+  $('aimP').hidden = lv.t !== 'aim'; $('calcP').hidden = lv.t !== 'calc'; $('dropP').hidden = lv.t !== 'drop'; $('drop').textContent = '✈️ أقلع';
   if (lv.t === 'aim') { $('v').value = lv.v; $('a').value = lv.a; $('law').innerHTML = '💡 ' + lv.tip; mode = 'aim'; }
+  else if (lv.t === 'drop') { $('law').innerHTML = '💡 ' + lv.tip; mode = 'drop'; }
   else { $('law').innerHTML = `قوانين: ${L('x(t) = v₀·cosα·t')} · ${L('y(t) = −½·g·t² + v₀·sinα·t + h')}`; mode = 'calc'; }
   buildLevel(); resize(); overview(camPos, camLook); overview(wantPos, wantLook);
-  if (lv.t === 'aim') syncAim(); else showQ();
+  if (lv.t === 'aim') syncAim(); else if (lv.t === 'calc') showQ();
   dataBox();
 }
 function dataBox(){ const p = params(), rows = [];
-  if (lv.t === 'aim') { rows.push(`v₀ = <b>${fmt(p.v)}</b> m/s`, `α = <b>${p.a}</b>°`); if (lv.h) rows.push(`h = <b>${lv.h}</b> m`); if (lv.target) rows.push(`🎯 x = <b>${lv.target.x}</b> m`); }
+  if (lv.t === 'drop') { rows.push(`h = <b>${lv.h}</b> m`, `v₀ = <b>${lv.v}</b> m/s`, `🎯 x = <b>${lv.target.x}</b> m`); }
+  else if (lv.t === 'aim') { rows.push(`v₀ = <b>${fmt(p.v)}</b> m/s`, `α = <b>${p.a}</b>°`); if (lv.h) rows.push(`h = <b>${lv.h}</b> m`); if (lv.target) rows.push(`🎯 x = <b>${lv.target.x}</b> m`); }
+  else if (lv.plane) { rows.push(`h = <b>${lv.h}</b> m`, `v₀ = <b>${lv.v}</b> m/s`, `α = <b>0</b>°`, `g = <b>10</b> m/s²`); }
   else { const eq = lv.qs[0].q.indexOf('y = −') >= 0; if (lv.ask !== 'v' && !eq) rows.push(`v₀ = <b>${fmt(lv.v)}</b> m/s`); if (!eq) rows.push(`α = <b>${lv.a}</b>°`); rows.push(`h = <b>${lv.h}</b> m`, `g = <b>10</b> m/s²`); }
-  $('data').innerHTML = rows.join('<br>'); $('shots').textContent = lv.t === 'aim' ? `الطلقات: ${shots}` : `السؤال ${qi + 1}/${lv.qs.length}`; }
+  $('data').innerHTML = rows.join('<br>'); $('shots').textContent = lv.t !== 'calc' ? `المحاولات: ${shots}` : `السؤال ${qi + 1}/${lv.qs.length}`; }
 function syncAim(){ $('vo').textContent = fmt(+$('v').value) + ' m/s'; $('ao').textContent = $('a').value + '°'; if (lv) dataBox(); }
 $('v').oninput = $('a').oninput = syncAim;
 document.querySelectorAll('.step').forEach(b => b.onclick = () => { const el = $(b.dataset.k); el.value = r2(Math.min(+el.max, Math.max(+el.min, +el.value + +b.dataset.d))); sfx.click(); syncAim(); });
@@ -391,21 +431,32 @@ $('fire').onclick = () => { if (busy) return; shots++; dataBox(); $('fire').disa
     if (sim.end === 'wall') $('law').innerHTML = '🧱 اصطدمت القذيفة بالجدار. ارفع الزاوية أو زد السرعة.';
     else { const d = sim.land.x - lv.target.x; $('law').innerHTML = `سقطت عند ${L('x = ' + fmt(sim.land.x) + ' m')}، ${d > 0 ? 'بعد الهدف بـ' : 'قبل الهدف بـ'} ${L(fmt(Math.abs(d)) + ' m')}.`; } }); };
 
+$('drop').onclick = () => { if (busy) return;
+  if (mode === 'drop') { cruise.x = planeX0(); mode = 'cruise'; $('drop').textContent = '📦 أسقِط'; sfx.click(); $('law').innerHTML = '💡 ' + lv.tip; return; }
+  if (mode !== 'cruise') return; shots++; dataBox(); const x0 = cruise.x; lv.shot = { v: lv.v, a: 0, h: lv.h, x0 }; $('drop').textContent = '…';
+  fly(lv.shot, (sim, hit) => { lv.shot = null;
+    if (hit) return setTimeout(() => finish(shots <= 2 ? 3 : shots <= 4 ? 2 : 1, `أصبت الهدف من ${shots === 1 ? 'أول محاولة' : shots + ' محاولات'}!`), 1300);
+    const d = sim.land.x - lv.target.x; $('law').innerHTML = `أسقطت الصندوق عند ${L('x = ' + fmt(x0) + ' m')} فسقط عند ${L('x = ' + fmt(sim.land.x) + ' m')}، ${d > 0 ? 'بعد الهدف بـ' : 'قبل الهدف بـ'} ${L(fmt(Math.abs(d)) + ' m')}.`; }); };
+
 // ---------- calculation levels ----------
 function showQ(){ const q = lv.qs[qi]; $('qq').innerHTML = q.q; $('fb').hidden = true; $('ans').value = ''; hintShown = false;
-  $('ansN').hidden = q.yn !== undefined; $('ansC').hidden = q.yn === undefined; $('chk').hidden = q.yn !== undefined; $('unit').textContent = q.u || ''; dataBox(); }
+  const opts = q.ch ? q.ch.map((t, k) => [t, k]) : q.yn !== undefined ? [['نعم', 1], ['لا', 0]] : null;
+  $('ansC').innerHTML = opts ? opts.map(([t, k]) => `<button data-c="${k}">${t}</button>`).join('') : '';
+  $('ansC').querySelectorAll('button').forEach(b => b.onclick = () => { if (!busy) judge(+b.dataset.c === (q.ch ? q.ans : q.yn)); });
+  $('ansN').hidden = !!opts; $('ansC').hidden = !opts; $('chk').hidden = !!opts; $('unit').textContent = q.u || ''; dataBox(); }
 const numOf = s => parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, ''));
 function judge(ok){ const q = lv.qs[qi];
   if (!ok) { wrong++; sfx.dust(); $('fb').hidden = false; $('fb').className = 'fb no';
     $('fb').innerHTML = wrong >= 2 || hintShown ? `❌ ليست صحيحة. الحل: ${q.sol}` : `❌ ليست صحيحة، حاول مرة أخرى. ${q.hint}`; hintShown = true; return; }
   $('fb').hidden = false; $('fb').className = 'fb ok'; $('fb').innerHTML = `✅ صحيح! ${q.sol}`; $('chk').disabled = true;
-  const p = { v: lv.ask === 'v' ? numOf($('ans').value) : lv.v, a: lv.a, h: lv.h }; lv.shot = p;
+  let p = { v: lv.ask === 'v' ? numOf($('ans').value) : lv.v, a: lv.a, h: lv.h };
+  if (lv.plane) { const T = Math.sqrt(2 * lv.h / G), tx = lv.target ? lv.target.x : lv.v * T + 10; p.x0 = q.drop === 'd' ? tx - numOf($('ans').value) : tx - lv.v * T; plane.position.x = p.x0; }
+  lv.shot = p;
   fly(p, () => { $('chk').disabled = false;
     setTimeout(() => { if (qi < lv.qs.length - 1) { qi++; showQ(); } else finish(wrong === 0 ? 3 : wrong <= 2 ? 2 : 1, wrong === 0 ? 'كل الإجابات صحيحة من أول محاولة!' : 'أحسنت، أكملت المستوى.'); }, 1400); }); }
 $('chk').onclick = () => { if (busy) return; const q = lv.qs[qi], v = numOf($('ans').value); if (isNaN(v)) { $('ans').focus(); return; }
   judge(Math.abs(v - q.ans) <= Math.max(0.03 * Math.abs(q.ans), 0.05)); };
 $('ans').onkeydown = e => { if (e.key === 'Enter') $('chk').click(); };
-document.querySelectorAll('#ansC button').forEach(b => b.onclick = () => { if (!busy) judge(+b.dataset.c === lv.qs[qi].yn); });
 $('hint').onclick = () => { const q = lv.qs ? lv.qs[qi] : null; if (!q) return; hintShown = true; $('fb').hidden = false; $('fb').className = 'fb'; $('fb').innerHTML = '💡 ' + q.hint; };
 
 function finish(st, msg){ const best = Math.max(S.stars[lvI] || 0, st); S.stars[lvI] = best; save();
@@ -414,7 +465,7 @@ function finish(st, msg){ const best = Math.max(S.stars[lvI] || 0, st); S.stars[
 $('mn').onclick = () => { sfx.click(); start(lvI + 1); };
 $('mr').onclick = () => { sfx.click(); start(lvI); };
 
-window.__game = { start, home, LV, simulate, onTarget, get lv(){ return lv; }, set lv(x){ lv = x; } };
+window.__game = { start, home, LV, simulate, onTarget, cruise: () => cruise.x, get lv(){ return lv; }, set lv(x){ lv = x; } };
 home();
 </script>
 </body></html>
