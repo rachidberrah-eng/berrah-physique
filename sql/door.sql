@@ -1,41 +1,28 @@
 -- ============================================================
 -- Entrance welcome screen (شاشة الباب)
 -- The door PC «Opi» (barcode reader + oPi software) sends each new pass (card code) here with a bridge token.
--- For each pass we compute: name, seat (booking or automatic), debt (school_arrears), "session N of 8" (round calendar).
+-- For each pass we compute: name, seat (booking or automatic), debt (school_arrears), "session N of 8" (school_rounds calendar).
 -- The screen page (teacher login) reads the latest passes.
 -- Read-only towards oEcole3 / oPi: nothing is ever written back to them.
 -- Run ONCE in Supabase SQL Editor.
 -- ============================================================
 
--- rounds calendar: sessions are on Friday and Saturday; 8 sessions per round; off days (holidays) are skipped
-create table if not exists public.school_rounds (
-  round_no   int primary key,
-  start_date date not null,
-  off_dates  date[] not null default '{}'
-);
-alter table public.school_rounds enable row level security;
-drop policy if exists sr_teacher on public.school_rounds;
-create policy sr_teacher on public.school_rounds for all to authenticated using (public.bs_is_teacher()) with check (public.bs_is_teacher());
-insert into public.school_rounds(round_no, start_date) values (6, date '2026-12-26') on conflict do nothing;
-
--- round and session number of a day (session is null when the day is not a session day of the round)
-create or replace function public.bs_round_session(p_day date default null)
+-- round and session number of a day, from the existing rounds calendar (public.school_rounds: group_name, round_no, starts_on, ends_on)
+-- sessions are on Friday and Saturday; the session number counts them from starts_on; null when the day is not a session day of the round
+create or replace function public.bs_round_session(p_day date default null, p_grp text default null)
 returns table(round_no int, session_no int) language plpgsql stable security definer set search_path = public as $$
-declare d date := coalesce(p_day, public.bs_today_dz()); r public.school_rounds; n int := 0; x date;
+declare d date := coalesce(p_day, public.bs_today_dz()); r record; n int := 0; x date; letter text := upper(right(coalesce(p_grp, 'A'), 1));
 begin
-  select * into r from public.school_rounds where start_date <= d order by start_date desc limit 1;
-  if r.round_no is null then return; end if;
-  x := r.start_date;
-  while x <= d loop
-    if extract(isodow from x) in (5, 6) and not (x = any(r.off_dates)) then n := n + 1; end if;
-    x := x + 1;
-  end loop;
-  -- after 8 sessions the next round starts by itself (a new row in school_rounds overrides it)
-  if extract(isodow from d) in (5, 6) and not (d = any(r.off_dates)) and n >= 1 then
-    round_no := r.round_no + (n - 1) / 8; session_no := (n - 1) % 8 + 1;
-  else
-    round_no := r.round_no + greatest(n - 1, 0) / 8; session_no := null;
+  select sr.round_no, sr.starts_on, sr.ends_on into r from public.school_rounds sr
+   where sr.starts_on <= d and sr.group_name ilike '%physique ' || letter order by sr.starts_on desc limit 1;
+  if r.round_no is null then
+    select sr.round_no, sr.starts_on, sr.ends_on into r from public.school_rounds sr where sr.starts_on <= d order by sr.starts_on desc limit 1;
   end if;
+  if r.round_no is null then return; end if;
+  x := r.starts_on;
+  while x <= d loop if extract(isodow from x) in (5, 6) then n := n + 1; end if; x := x + 1; end loop;
+  round_no := r.round_no;
+  session_no := case when extract(isodow from d) in (5, 6) and n between 1 and 8 and (r.ends_on is null or d <= r.ends_on) then n end;
   return next;
 end $$;
 
@@ -68,7 +55,7 @@ begin
   end if;
   select * into s from public.bs_seat_student(p_code);
   select sum(a.amount) into debt from public.school_arrears a where public.bs_code_key(a.code) = k;
-  select * into rs from public.bs_round_session((at at time zone 'Africa/Algiers')::date);
+  select * into rs from public.bs_round_session((at at time zone 'Africa/Algiers')::date, s.grp);
   if s.code_key is not null and not stale then seat := public.seat_door(p_code); end if;
   info := jsonb_build_object(
     'known', s.code_key is not null, 'name', s.full_name, 'first', public.bs_first_name(s.full_name), 'grp', s.grp,
@@ -90,7 +77,7 @@ begin
       from (select * from public.door_events where id > coalesce(p_after, 0) and scanned_at > now() - interval '3 minutes' order by id desc limit 20) e), '[]'::json));
 end $$;
 
-revoke all on function public.bs_round_session(date) from public, anon;
+revoke all on function public.bs_round_session(date, text) from public, anon;
 revoke all on function public.door_push(text, text, timestamptz, boolean), public.door_latest(bigint) from public;
 grant execute on function public.door_push(text, text, timestamptz, boolean) to anon, authenticated;
-grant execute on function public.door_latest(bigint), public.bs_round_session(date) to authenticated;
+grant execute on function public.door_latest(bigint), public.bs_round_session(date, text) to authenticated;
