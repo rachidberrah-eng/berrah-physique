@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي القسم · شاشة الأستاذ</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}*{margin:0;box-sizing:border-box}
+body{min-height:100vh;font-family:'IBM Plex Sans Arabic',sans-serif;color:#fff;background:radial-gradient(120% 80% at 80% 0%,#1b3a5c 0%,#0d1b2a 55%,#081320 100%);padding:2.5vh 3vw}
+.br{direction:ltr;text-align:center;font-weight:700;letter-spacing:.3vw;font-size:1.8vw}.br b{color:#E8B54A}
+.wrap{max-width:1200px;margin:0 auto}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(232,181,74,.25);border-radius:22px;padding:2.4vh 2.4vw;margin-top:2vh}
+h1{font-size:3.4vw;text-align:center}h1 span{color:#E8B54A}
+.btn{padding:1.4vh 2.4vw;border:0;border-radius:14px;background:#E8B54A;color:#1a1205;font:700 1.6vw 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.btn.g{background:none;border:1px solid rgba(255,255,255,.25);color:#fff}
+.row{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap;margin-top:2vh}
+.code{font-size:9vw;font-weight:700;letter-spacing:2vw;color:#E8B54A;text-align:center;direction:ltr;line-height:1.1}
+.join{text-align:center;font-size:2vw;color:#9fc3e6}.join b{color:#fff;direction:ltr;display:inline-block}
+.q{font-size:2.8vw;font-weight:700;line-height:1.7;text-align:center}.ctx{font-size:1.8vw;color:#9fc3e6;text-align:center;line-height:1.7;margin-bottom:1vh}
+.f{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:700;color:#22D3EE;white-space:nowrap}
+.meta{display:flex;justify-content:space-between;font-size:1.7vw;color:#9fc3e6;margin-bottom:1.5vh}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(20vw,1fr));gap:1vw;margin-top:2vh}.chs div{border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:1.5vh;text-align:center;font-size:2vw}
+.chs div.ok{background:rgba(52,211,153,.25);border-color:#34d399}
+.sol{margin-top:2vh;text-align:center;font-size:2vw;line-height:1.9;background:rgba(52,211,153,.12);border-radius:16px;padding:1.5vh}
+.lr{display:flex;justify-content:space-between;font-size:2.2vw;padding:.8vh 1vw;border-bottom:1px solid rgba(255,255,255,.08)}
+.pick{max-height:45vh;overflow:auto;font-size:15px;line-height:1.9}.pick label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.msg{text-align:center;font-size:1.8vw;color:#9fc3e6;margin-top:3vh}.msg a{color:#E8B54A}
+</style></head><body><div class="wrap">
+<div class="br">BERRAH <b>SCHOOL</b></div>
+<div id="gate" class="msg" hidden>هذه الصفحة للأستاذ. سجّل الدخول بحساب الأستاذ في <a href="/">berrah.app</a> ثم ارجع هنا.</div>
+<div id="setup" hidden><h1 style="margin-top:2vh">📺 تحدي <span>القسم المباشر</span></h1>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>اختر الأسئلة (من لعبة القذيفة)</b><span><button class="btn g" id="all" style="font-size:14px;padding:6px 12px">الكل</button> <button class="btn g" id="none" style="font-size:14px;padding:6px 12px">لا شيء</button></span></div><div class="pick" id="pick"></div></div>
+  <div class="row"><button class="btn" id="create">إنشاء التحدي</button></div><p class="msg" id="serr"></p></div>
+<div id="room" hidden>
+  <div id="lobby"><h1 style="margin-top:2vh">ادخلوا الآن 📱</h1><div class="join">افتحوا <b>berrah.app/game/live.html</b> واكتبوا الرمز:</div><div class="code" id="code"></div><div class="join" id="pc"></div></div>
+  <div class="card" id="qcard" hidden><div class="meta"><span id="qn"></span><span id="timer"></span><span id="cnt"></span></div><div class="ctx" id="ctx"></div><div class="q" id="qq"></div><div class="chs" id="chs"></div><div id="solb"></div></div>
+  <div class="card" id="rcard" hidden><h1 id="rt" style="font-size:2.6vw;margin-bottom:1vh">🏆 الترتيب</h1><div id="rl"></div></div>
+  <div class="row"><button class="btn" id="next">ابدأ ←</button><button class="btn g" id="reveal" hidden>أظهر الجواب</button><button class="btn g" id="end">إنهاء</button></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+let bank = [], code = '', st = null, timer = null;
+async function init(){ const { data } = await sb.auth.getSession(); if (!data || !data.session) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {} $('gate').hidden = false; return; }
+  const t = await sb.rpc('bs_is_teacher'); if (t.data !== true) { $('gate').hidden = false; return; }
+  bank = await fetch('/game/questions.json?v=' + Date.now()).then(r => r.json());
+  $('pick').innerHTML = bank.map((q, i) => `<label><input type="checkbox" data-i="${i}" checked><span><b style="color:#E8B54A">${q.lvl}. ${esc(q.name)}</b> · ${q.q.replace(/<[^>]+>/g, '')}</span></label>`).join('');
+  $('setup').hidden = false; }
+$('all').onclick = () => document.querySelectorAll('#pick input').forEach(x => x.checked = true);
+$('none').onclick = () => document.querySelectorAll('#pick input').forEach(x => x.checked = false);
+$('create').onclick = async () => { const qs = [...document.querySelectorAll('#pick input:checked')].map(x => bank[+x.dataset.i]); if (!qs.length) { $('serr').textContent = 'اختر سؤالًا واحدًا على الأقل.'; return; }
+  const { data } = await sb.rpc('live_create', { p_qset: qs }); if (!data || !data.ok) { $('serr').textContent = 'تعذّر الإنشاء.'; return; }
+  code = data.code; $('code').textContent = code; $('setup').hidden = true; $('room').hidden = false; poll(); timer = setInterval(poll, 1500); };
+const ctl = a => sb.rpc('live_control', { p_code: code, p_action: a }).then(poll);
+$('next').onclick = () => ctl('next'); $('reveal').onclick = () => ctl('reveal'); $('end').onclick = () => { if (confirm('إنهاء التحدي؟')) ctl('end'); };
+function ranks(top){ $('rl').innerHTML = top.map((r, i) => `<div class="lr"><span>${['🥇','🥈','🥉'][i] || i + 1} ${esc(r.name)}</span><b style="color:#E8B54A">${r.score}</b></div>`).join('') || '<p class="msg">—</p>'; }
+async function poll(){ const { data } = await sb.rpc('live_state', { p_code: code }); if (!data || !data.ok) return; st = data;
+  $('lobby').hidden = st.state !== 'lobby'; $('pc').textContent = `👥 ${st.players} تلميذًا دخلوا`;
+  $('qcard').hidden = !(st.state === 'q' || st.state === 'reveal'); $('rcard').hidden = !(st.state === 'reveal' || st.state === 'end');
+  $('reveal').hidden = st.state !== 'q'; $('next').hidden = st.state === 'end' || st.state === 'q';
+  $('next').textContent = st.state === 'lobby' ? 'ابدأ ←' : (st.idx + 1 >= st.total ? 'النتيجة النهائية ←' : 'السؤال التالي ←');
+  $('rt').textContent = st.state === 'end' ? '🏁 الترتيب النهائي' : '🏆 الترتيب'; ranks(st.top);
+  if (st.q && (st.state === 'q' || st.state === 'reveal')) { const q = st.q;
+    $('qn').textContent = `السؤال ${st.idx + 1} / ${st.total}`; $('cnt').textContent = `✋ ${st.answered} / ${st.players}`; $('timer').textContent = st.state === 'q' ? `⏱️ ${Math.floor(st.elapsed)} s` : '';
+    $('ctx').innerHTML = q.ctx || ''; $('qq').innerHTML = q.q;
+    $('chs').innerHTML = q.ch ? q.ch.map((t, k) => `<div class="${st.state === 'reveal' && k === q.ans ? 'ok' : ''}">${esc(t)}</div>`).join('') : '';
+    $('solb').innerHTML = st.state === 'reveal' ? `<div class="sol">✔️ ${q.ch ? esc(q.ch[q.ans]) : `<span class="f">${q.ans} ${q.u || ''}</span>`}<br>${q.sol || ''}</div>` : ''; }
+  if (st.state === 'end') clearInterval(timer); }
+init();
+</script></body></html>

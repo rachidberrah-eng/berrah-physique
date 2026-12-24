@@ -59,6 +59,10 @@ body{overscroll-behavior:none}
 .box h3{font-size:24px}.box p{color:var(--muted);margin-top:4px}
 .box .fire{margin-top:14px}.box .ib{margin-top:10px;width:100%;padding:10px}
 
+.lb{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:12px;background:#0b1529}
+.lbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.lbt button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:10px;padding:4px 10px;font:500 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.lbt button.on{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+.lr{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px}.lr.me{color:var(--gold);font-weight:700}.lr span:first-child{width:34px}
 /* full-screen landscape play */
 .fsb{position:absolute;bottom:8px;left:8px;z-index:3;background:rgba(6,12,28,.82);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:6px 10px;font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
 .rot{margin-top:6px;text-align:center;color:var(--muted);font-size:13px}
@@ -86,6 +90,8 @@ body.land .law:empty{display:none}
   <div id="home">
     <div class="hero"><h1>🎯 تحدي <span>القذيفة</span></h1><p>اضبط السرعة والزاوية، أو احسب كما في البكالوريا، ثم أطلق.</p><div class="tot" id="tot"></div><div style="margin-top:12px"><a href="/game/duel.html" class="fire" style="display:inline-block;width:auto;padding:10px 22px;text-decoration:none">⚔️ مبارزة المدافع</a></div></div>
     <div id="levels"></div>
+    <div class="lb" id="lb"><div class="lbh"><b>🏆 الترتيب</b><div class="lbt"><button data-sc="week" class="on">هذا الأسبوع</button><button data-sc="all">الكل</button></div></div><div id="lbl"><p class="muted">…</p></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><a class="ib" style="flex:1;text-align:center" href="/game/live.html">📺 تحدي القسم المباشر</a><a class="ib" style="flex:1;text-align:center" href="/game/top.html">🖥️ شاشة الترتيب</a></div>
     <p class="law" style="text-align:center;margin-top:16px">نأخذ <span class="f">g = 10 m·s⁻²</span> ونهمل مقاومة الهواء · 🎯 تصويب · 🧮 حساب</p>
   </div>
 
@@ -111,6 +117,7 @@ body.land .law:empty{display:none}
   </div>
 </div>
 <div class="mod" id="mod" hidden><div class="box"><h3 id="mt"></h3><div class="stars" id="ms"></div><p id="mp"></p><button class="fire" id="mn">المستوى التالي ←</button><button class="ib" id="mr">إعادة المستوى</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -205,6 +212,21 @@ const sfx = {
 $('snd').onclick = () => { mute = !mute; $('snd').textContent = mute ? '🔇' : '🔊'; try { localStorage.setItem(KEY + '-m', mute ? '1' : '0'); } catch (e) {} };
 $('snd').textContent = mute ? '🔇' : '🔊';
 
+// ---------- account: weekly leaderboard ----------
+let sb = null, signed = false; try { sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}}); } catch (e) {}
+let lbScope = 'week';
+async function loadTop(){ if (!sb) return; const box = $('lbl');
+  if (!signed) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {} box.innerHTML = '<p class="muted" style="font-size:14px">سجّل الدخول إلى <a href="/" style="color:var(--gold)">منصة براح</a> ليظهر اسمك في الترتيب.</p>'; return; }
+  const { data } = await sb.rpc('game_top', { p_scope: lbScope }); if (!data || !data.ok) { box.innerHTML = '<p class="muted">تعذّر التحميل.</p>'; return; }
+  const md = ['🥇', '🥈', '🥉'];
+  box.innerHTML = (data.top.length ? data.top.map(r => `<div class="lr ${r.me ? 'me' : ''}"><span>${md[r.rank - 1] || r.rank}</span><span style="flex:1">${r.name}</span><span>⭐ ${r.score}</span></div>`).join('') : '<p class="muted">لا أحد بعد هذا الأسبوع. كن الأول!</p>')
+    + (data.mine && !data.top.some(r => r.me) ? `<div class="lr me"><span>${data.mine.rank}</span><span style="flex:1">أنت</span><span>⭐ ${data.mine.score}</span></div>` : ''); }
+document.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); lbScope = b.dataset.sc; loadTop(); });
+async function saveStars(i, st){ if (sb && signed) try { await sb.rpc('game_save', { p_level: i, p_stars: st }); } catch (e) {} }
+(async () => { if (!sb) return; try { signed = !!(await sb.auth.getSession()).data.session; } catch (e) {}
+  if (signed && !localStorage.getItem(KEY + '-synced')) { for (const [i, st] of Object.entries(S.stars)) if (st > 0) await saveStars(+i, st); localStorage.setItem(KEY + '-synced', '1'); }
+  loadTop(); })();
+
 // ---------- home ----------
 function home(){
   $('home').hidden = false; $('play').hidden = true; mode = 'off'; document.body.classList.remove('land'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -214,6 +236,7 @@ function home(){
   $('levels').innerHTML = ch.map(([a, b, n]) => `<div class="chap">${n}</div><div class="grid">` + LV.slice(a, b).map((l, k) => { const i = a + k, st = S.stars[i] || 0, lk = !unlocked(i);
     return `<button class="lv ${lk ? 'lock' : ''} ${st ? 'done' : ''}" data-i="${i}" ${lk ? 'disabled' : ''}><span class="ty">${l.plane ? '✈️' : l.t === 'calc' ? '🧮' : '🎯'}</span>${lk ? '🔒' : i + 1}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small></button>`; }).join('') + '</div>').join('');
   document.querySelectorAll('.lv[data-i]').forEach(b => b.onclick = () => { sfx.click(); start(+b.dataset.i); });
+  if (typeof loadTop === 'function' && signed) loadTop();
 }
 
 // =====================================================================
@@ -495,7 +518,7 @@ $('chk').onclick = () => { if (busy) return; const q = lv.qs[qi], v = numOf($('a
 $('ans').onkeydown = e => { if (e.key === 'Enter') $('chk').click(); };
 $('hint').onclick = () => { const q = lv.qs ? lv.qs[qi] : null; if (!q) return; hintShown = true; $('fb').hidden = false; $('fb').className = 'fb'; $('fb').innerHTML = '💡 ' + q.hint; };
 
-function finish(st, msg){ const best = Math.max(S.stars[lvI] || 0, st); S.stars[lvI] = best; save();
+function finish(st, msg){ const best = Math.max(S.stars[lvI] || 0, st); S.stars[lvI] = best; save(); saveStars(lvI, best);
   $('mt').textContent = st === 3 ? 'ممتاز! 🎉' : st === 2 ? 'أحسنت! 👏' : 'نجحت ✅'; $('ms').innerHTML = [1, 2, 3].map(k => `<span class="${k <= st ? '' : 'off'}">⭐</span>`).join('');
   $('mp').textContent = msg + (lvI >= LV.length - 1 ? ' أنهيت كل مستويات تحدي القذيفة!' : ''); $('mn').hidden = lvI >= LV.length - 1; $('mod').hidden = false; }
 $('mn').onclick = () => { sfx.click(); start(lvI + 1); };

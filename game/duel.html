@@ -108,7 +108,10 @@ body.land .data{top:90px;right:auto;left:auto}
       <div class="card2"><h3>🤖 ضد الآلة</h3><p>الآلة تحسب كما في البكالوريا ثم تخطئ قليلًا في التنفيذ، وتعرض لك حسابها بعد كل طلقة.</p>
         <div class="chips"><button data-ai="easy">مبتدئ</button><button data-ai="mid">متوسط</button><button data-ai="hard">أستاذ</button></div></div>
       <div class="card2"><h3>👥 لاعبان على هاتف واحد</h3><p>تتبادلان الهاتف بعد كل طلقة.</p><button class="big" id="local">ابدأ المبارزة</button></div>
-      <div class="card2" id="onlineCard"><h3>🌐 عبر الإنترنت</h3><p>العب مع زميلك من هاتفين مختلفين برمز غرفة.</p><div id="onlineBox"><button class="big" id="online" disabled>قريبًا</button></div></div>
+      <div class="card2" id="onlineCard"><h3>🌐 عبر الإنترنت</h3><p>العب مع زميلك من هاتفين مختلفين برمز غرفة.</p><div id="onlineBox"><div class="chips"><button id="mkRoom">إنشاء غرفة</button><button id="jnRoom">دخول برمز</button></div>
+        <div id="roomBox" hidden style="margin-top:10px;text-align:center"></div>
+        <div id="joinBox" hidden style="margin-top:10px"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="0000" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--text);font:700 20px 'IBM Plex Sans Arabic',sans-serif;text-align:center;letter-spacing:4px;direction:ltr"><button class="big" id="jnGo" style="margin-top:8px">دخول</button></div>
+        <p id="nerr" style="color:#f87171;font-size:13px;margin-top:6px"></p></div></div>
     </div>
     <p class="law" style="text-align:center;margin-top:14px">إصابة مباشرة (أقل من 1,8 m) = قلبان · إصابة قريبة (أقل من 4,5 m) = قلب</p>
   </div>
@@ -127,6 +130,7 @@ body.land .data{top:90px;right:auto;left:auto}
   </div>
 </div>
 <div class="mod" id="mod" hidden><div class="box"><h3 id="mt"></h3><p id="mp"></p><button class="fire" id="again">مبارزة جديدة</button><button class="ib" id="quit">القائمة</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -377,6 +381,30 @@ document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { sfx.clic
 $('local').onclick = () => { sfx.click(); startMatch('local'); };
 $('again').onclick = () => { sfx.click(); if (M.mode === 'online') return menu(); startMatch(M.mode); };
 $('quit').onclick = $('back').onclick = () => { sfx.click(); menu(); };
+
+// ---------- online duel (two phones): shots go through the database, each phone replays them ----------
+let sbc = null; try { sbc = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}}); } catch (e) {}
+const NET = { code: '', applied: 0, timer: null, waitT: null };
+async function needLogin(){ const { data } = await sbc.auth.getSession(); if (data && data.session) return false; try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
+  $('nerr').innerHTML = 'سجّل الدخول إلى <a href="/" style="color:var(--gold)">منصة براح</a> أولًا.'; return true; }
+async function enterRoom(code){ const { data } = await sbc.rpc('duel_state', { p_code: code }); if (!data || !data.ok) { $('nerr').textContent = 'تعذّر الدخول إلى الغرفة.'; return; }
+  NET.code = code; NET.applied = 0;
+  if (data.state === 'wait') { $('roomBox').hidden = false; $('roomBox').innerHTML = `أعطِ زميلك هذا الرمز:<div style="font-size:44px;font-weight:700;color:var(--gold);letter-spacing:8px;direction:ltr">${code}</div><span class="muted">⏳ ننتظر دخوله…</span>`;
+    clearTimeout(NET.waitT); NET.waitT = setTimeout(() => enterRoom(code), 1500); return; }
+  $('roomBox').hidden = true; startMatch('online', { seed: data.seed, me: data.me, first: data.first, names: data.names.map((n, i) => (i === data.me ? 'أنا · ' : '') + (n || '؟')) });
+  applyShots(data.shots); }
+function applyShots(shots){ // replay the opponent's new shot (own shots are already flown locally)
+  if (!shots || busy || M.over) return; while (NET.applied < shots.length) { const sh = shots[NET.applied]; NET.applied++;
+    if (sh.who !== M.me) { clearInterval(NET.timer); fly(sh.who, +sh.v, +sh.a); return; } } }
+window.netWait = () => { clearInterval(NET.timer); NET.timer = setInterval(async () => { if (busy || M.over) return; const { data } = await sbc.rpc('duel_state', { p_code: NET.code }); if (data && data.ok) applyShots(data.shots); }, 1500); };
+window.netShoot = async (v, a) => { NET.applied++; const { data } = await sbc.rpc('duel_shot', { p_code: NET.code, p_v: v, p_a: a }); if (!data || !data.ok) $('msg').textContent = '⚠️ لم تصل الطلقة إلى خصمك. تحقق من الاتصال.'; };
+window.netLeave = () => { clearInterval(NET.timer); clearTimeout(NET.waitT); NET.code = ''; };
+$('mkRoom').onclick = async () => { sfx.click(); $('nerr').textContent = ''; $('joinBox').hidden = true; if (!sbc || await needLogin()) return;
+  const { data } = await sbc.rpc('duel_create'); if (!data || !data.ok) { $('nerr').textContent = 'تعذّر إنشاء الغرفة.'; return; } enterRoom(data.code); };
+$('jnRoom').onclick = () => { sfx.click(); $('nerr').textContent = ''; $('roomBox').hidden = true; $('joinBox').hidden = false; $('rcode').focus(); };
+$('jnGo').onclick = async () => { const c = $('rcode').value.replace(/\D/g, ''); if (c.length !== 4) { $('nerr').textContent = 'الرمز 4 أرقام.'; return; } if (!sbc || await needLogin()) return;
+  const { data } = await sbc.rpc('duel_join', { p_code: c }); if (!data || !data.ok) { $('nerr').textContent = data && data.error === 'full' ? 'الغرفة ممتلئة.' : 'لا توجد غرفة بهذا الرمز.'; return; } enterRoom(c); };
+
 window.__duel = { M, startMatch, simulate, shotOf, aiPlan, get F(){ return F; }, fly, menu };
 
 </script>

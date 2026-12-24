@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>تحدي القسم المباشر · Berrah Physics</title><meta name="theme-color" content="#091329"><link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/quiz/common.css">
+<style>
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.brand{direction:ltr;font-weight:700;letter-spacing:1px}.brand span{color:#E8B54A}
+.card{border:1px solid var(--line);border-radius:18px;padding:16px;background:#0d1830;margin-bottom:12px}
+h2{font-size:21px;margin-bottom:6px}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--text);font:700 22px 'IBM Plex Sans Arabic',sans-serif;text-align:center;direction:ltr;letter-spacing:4px}
+.btn{width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;background:#E8B54A;color:#1a1205;font:700 17px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.btn:disabled{opacity:.5}
+.q{font-size:17px;font-weight:700;line-height:1.8}.ctx{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:6px}
+.f{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:700;color:#22D3EE;white-space:nowrap}
+.ch{display:grid;gap:8px;margin-top:10px}.ch button{padding:13px;border-radius:12px;border:1px solid var(--line);background:#0b1529;color:var(--text);font:700 16px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.ans{display:flex;gap:8px;align-items:center;margin-top:10px}.ans input{letter-spacing:0}.ans .u{direction:ltr;color:var(--muted);font-weight:700;min-width:44px}
+.big{font-size:46px;text-align:center;margin:8px 0}.muted{color:var(--muted)}
+.timer{height:6px;border-radius:3px;background:#1e293b;overflow:hidden;margin-bottom:10px}.timer i{display:block;height:100%;background:#E8B54A;width:100%;transition:width 1s linear}
+.lr{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.err{color:#f87171;margin-top:8px;min-height:20px}
+.sol{margin-top:8px;font-size:14px;line-height:1.9;background:rgba(52,211,153,.1);border-radius:12px;padding:8px 10px}
+</style></head><body><div class="wrap">
+<div class="top"><a href="/game/">→ اللعبة</a><div class="brand">BERRAH <span>PHYSICS</span></div></div>
+<div class="card" id="gate" hidden><h2>سجّل الدخول أولًا</h2><p class="muted">التحدي بحسابك في منصة براح حتى يظهر اسمك في الترتيب.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="/">الدخول إلى المنصة</a></div>
+<div class="card" id="join" hidden><h2>📺 تحدي القسم المباشر</h2><p class="muted" style="margin-bottom:10px">اكتب الرمز الظاهر على شاشة القسم.</p>
+  <input id="code" inputmode="numeric" maxlength="4" placeholder="0000"><button class="btn" id="go">دخول</button><p class="err" id="jerr"></p></div>
+<div id="game" hidden>
+  <div class="card" id="wait"><div class="big">⏳</div><p style="text-align:center" id="waitT">انتظر حتى يبدأ الأستاذ…</p></div>
+  <div class="card" id="qbox" hidden><div class="timer"><i id="tbar"></i></div><div class="muted" id="qn" style="font-size:13px;margin-bottom:6px"></div><div class="ctx" id="ctx"></div><div class="q" id="qq"></div>
+    <div class="ans" id="ansN"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="?"><span class="u" id="unit"></span></div><div class="ch" id="ansC"></div>
+    <button class="btn" id="send">أرسل الجواب</button></div>
+  <div class="card" id="done" hidden><div class="big" id="dIcon"></div><p style="text-align:center;font-weight:700" id="dText"></p><div id="dSol"></div></div>
+  <div class="card" id="rank" hidden><h2 id="rankT">🏆 الترتيب</h2><div id="rankL"></div></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+let code = '', st = null, timer = null, sentIdx = -1;
+const show = id => ['wait','qbox','done','rank'].forEach(x => $(x).hidden = !(Array.isArray(id) ? id.includes(x) : x === id));
+async function init(){ const { data } = await sb.auth.getSession(); if (!data || !data.session) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {} $('gate').hidden = false; return; }
+  const c = new URLSearchParams(location.search).get('c'); $('join').hidden = false; if (c) { $('code').value = c; join(); } }
+async function join(){ const c = $('code').value.replace(/\D/g, ''); if (c.length !== 4) { $('jerr').textContent = 'الرمز 4 أرقام.'; return; }
+  $('go').disabled = true; const { data } = await sb.rpc('live_join', { p_code: c }); $('go').disabled = false;
+  if (!data || !data.ok) { $('jerr').textContent = data && data.error === 'no_room' ? 'لا يوجد تحدٍّ بهذا الرمز.' : 'تعذّر الدخول.'; return; }
+  code = c; $('join').hidden = true; $('game').hidden = false; poll(); timer = setInterval(poll, 1500); }
+$('go').onclick = join; $('code').onkeydown = e => { if (e.key === 'Enter') join(); };
+const numOf = s => parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, ''));
+function rankList(top){ $('rankL').innerHTML = top.map((r, i) => `<div class="lr"><span>${['🥇','🥈','🥉'][i] || i + 1} ${esc(r.name)}</span><b>${r.score}</b></div>`).join('') || '<p class="muted">—</p>'; }
+async function poll(){ const { data } = await sb.rpc('live_state', { p_code: code }); if (!data || !data.ok) return; const prev = st; st = data;
+  if (st.state === 'lobby') { $('waitT').textContent = `دخلت ✓ · ${st.players} في القسم. انتظر حتى يبدأ الأستاذ…`; return show('wait'); }
+  if (st.state === 'end') { clearInterval(timer); $('rankT').textContent = '🏁 الترتيب النهائي'; rankList(st.top); $('dIcon').textContent = '🎉'; $('dText').textContent = `مجموعك: ${st.my.score || 0} نقطة`; $('dSol').innerHTML = ''; return show(['done', 'rank']); }
+  if (st.state === 'q') {
+    if (st.my.answered) { $('dIcon').textContent = st.my.correct ? '✅' : '❌'; $('dText').textContent = st.my.correct ? `صحيح! +${st.my.pts}` : 'ليست صحيحة'; $('dSol').innerHTML = '<p class="muted" style="text-align:center">انتظر الجواب على شاشة القسم…</p>'; return show('done'); }
+    if (!prev || prev.idx !== st.idx || prev.state !== 'q' || $('qbox').hidden) drawQ();
+    $('tbar').style.width = Math.max(0, 100 - st.elapsed / 60 * 100) + '%'; return; }
+  if (st.state === 'reveal') { const q = st.q; $('dIcon').textContent = st.my.answered ? (st.my.correct ? '✅' : '❌') : '⌛';
+    $('dText').textContent = st.my.answered ? (st.my.correct ? `صحيح! +${st.my.pts} · مجموعك ${st.my.score}` : `ليست صحيحة · مجموعك ${st.my.score}`) : `لم تُجب · مجموعك ${st.my.score || 0}`;
+    $('dSol').innerHTML = q ? `<div class="sol">✔️ ${q.ch ? esc(q.ch[q.ans]) : `<span class="f">${q.ans} ${q.u || ''}</span>`}${q.sol ? '<br>' + q.sol : ''}</div>` : ''; rankList(st.top); return show(['done', 'rank']); } }
+function drawQ(){ const q = st.q; $('qn').textContent = `السؤال ${st.idx + 1} من ${st.total}`; $('ctx').innerHTML = q.ctx || ''; $('qq').innerHTML = q.q; $('ans').value = '';
+  $('ansN').hidden = !!q.ch; $('send').hidden = !!q.ch; $('unit').textContent = q.u || '';
+  $('ansC').innerHTML = q.ch ? q.ch.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('') : '';
+  $('ansC').querySelectorAll('button').forEach(b => b.onclick = () => send(null, +b.dataset.k)); show('qbox'); }
+async function send(v, k){ if (sentIdx === st.idx) return; if (v === null && k === undefined) return; sentIdx = st.idx;
+  const { data } = await sb.rpc('live_answer', { p_code: code, p_idx: st.idx, p_value: v, p_choice: k ?? null });
+  if (data && data.ok) { st.my.answered = true; st.my.correct = data.correct; st.my.pts = data.pts; } poll(); }
+$('send').onclick = () => { const v = numOf($('ans').value); if (isNaN(v)) return $('ans').focus(); send(v); };
+$('ans').onkeydown = e => { if (e.key === 'Enter') $('send').click(); };
+init();
+</script></body></html>
