@@ -71,15 +71,15 @@ h2{font-size:20px;margin-bottom:6px}
       <p class="muted">اختر اليوم والحصة، ثم اضغط على مقعد أخضر.</p>
       <details style="margin-top:8px;font-size:14px" class="muted"><summary style="cursor:pointer">قوانين الحجز</summary>
         <ul style="margin:6px 18px 0;line-height:1.8">
-          <li>الطاولات الأمامية تُملأ أولًا، ثم تُفتح الطاولتان 4 و5.</li>
-          <li>يُغلق الحجز قبل الحصة بـ 30 دقيقة.</li>
+          <li>اختر أي مقعد فارغ.</li>
+          <li>مقعد واحد لكل تلميذ في اليوم، ويمكنك تغييره حتى نهاية الحصة.</li>
         </ul></details>
       <div class="days" id="days"></div>
       <div class="days" id="slots" hidden></div>
       <div class="room">
         <div class="board">السبورة</div>
         <div class="cols"><div class="col" id="right"></div><div class="aisle">الممر</div><div class="col" id="left"></div></div>
-        <div class="leg"><span><i style="background:rgba(52,211,153,.5)"></i>فارغ</span><span><i style="background:#2c4a86"></i>ذكر</span><span><i style="background:#b0457a"></i>أنثى</span><span><i style="border:1.5px dashed #46536f"></i>مغلق</span><span><i style="background:var(--amber)"></i>مقعدك</span></div>
+        <div class="leg"><span><i style="background:rgba(52,211,153,.5)"></i>فارغ</span><span><i style="background:#2c4a86"></i>محجوز</span><span><i style="background:var(--amber)"></i>مقعدك</span></div>
       </div>
       <p class="msg" id="msg"></p>
       <div class="bar"><button class="btn" id="book" disabled>احجز هذا المقعد</button></div>
@@ -150,7 +150,6 @@ function showGate(){ $('gate').hidden = false; $('login').hidden = true; $('app'
 function draw(){
   $('login').hidden = true; $('gate').hidden = true;
   if (PHOTO) { $('gcard').hidden = true; $('app').hidden = false; $('seatCard').hidden = true; $('phTop').hidden = false; $('phHello').textContent = 'مرحبًا ' + (st.name || ''); return; }
-  if (!st.gender) { $('gcard').hidden = false; $('app').hidden = true; $('ghello').textContent = 'مرحبًا ' + (st.name || ''); return; }
   $('gcard').hidden = true; $('app').hidden = false;
   $('hello').textContent = 'مرحبًا ' + (st.name || '');
   $('days').innerHTML = (st.dates || []).map(d => `<button data-d="${d}" class="${d === st.date ? 'on' : ''}">${dayName(d)}</button>`).join('');
@@ -159,7 +158,7 @@ function draw(){
   $('slots').hidden = sl.length < 2;
   $('slots').innerHTML = sl.map(x => `<button data-s="${esc(x)}" class="${x === st.slot ? 'on' : ''}">${esc(slotName(x))}${x === st.mine_slot ? ' ✓' : ''}</button>`).join('');
   $('slots').querySelectorAll('button').forEach(b => b.onclick = () => load(st.date, b.dataset.s));
-  const taken = new Set(st.taken || []), girls = new Set(st.taken_f || []), allowed = new Set(st.allowed || []);
+  const taken = new Set(st.taken || []), girls = new Set(), allowed = new Set(st.allowed || []);
   const locked = n => !taken.has(n) && n !== st.mine && !allowed.has(n);
   // a table taken by the other gender shows all its seats as reserved, in that gender's colour
   const tblOf = n => Math.floor((n - 1) / 4);
@@ -175,11 +174,11 @@ function draw(){
   $('left').innerHTML = [1,2,3,4,5].map(t => tbl(20, t)).join('');
   document.querySelectorAll('.st:not([disabled])').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (n === st.mine) return; pick = n; draw(); });
   if (frozen) pick = null;
-  if (st.closed) { $('msg').innerHTML = (st.mine ? `مقعدك: <b>${st.mine}</b> · ${where(st.mine)}<br>` : '') + 'أُغلق الحجز لهذه الحصة (30 دقيقة قبل بدايتها). من لم يحجز يأخذ مقعده عند الباب.'; $('book').disabled = true; $('book').textContent = 'الحجز مغلق'; $('cancel').hidden = true; return; }
+  if (st.closed) { $('msg').innerHTML = (st.mine ? `مقعدك: <b>${st.mine}</b> · ${where(st.mine)}<br>` : '') + 'انتهت هذه الحصة.'; $('book').disabled = true; $('book').textContent = 'الحجز مغلق'; $('cancel').hidden = true; return; }
   if (pick) { $('msg').innerHTML = `المقعد <b>${pick}</b> · ${where(pick)}`; $('book').disabled = false; $('book').textContent = st.mine_seat ? 'انقل حجزي إلى هذا المقعد' : 'احجز هذا المقعد'; }
   else if (st.mine) { $('msg').innerHTML = `مقعدك يوم ${esc(dayName(st.date))}، ${esc(slotName(st.slot))}: <b>${st.mine}</b> · ${where(st.mine)}`; $('book').disabled = true; $('book').textContent = 'محجوز ✓'; }
   else if (st.mine_seat) { $('msg').innerHTML = `حجزت هذا اليوم في ${esc(slotName(st.mine_slot))}، المقعد <b>${st.mine_seat}</b>. إن اخترت مقعدًا هنا ينتقل حجزك إلى ${esc(slotName(st.slot))}.`; $('book').disabled = true; $('book').textContent = 'احجز هذا المقعد'; }
-  else { $('msg').textContent = st.date ? 'لم تحجز بعد. إن لم تحجز، ستأخذ أول مقعد فارغ من الأمام.' : 'لا توجد حصة مفتوحة للحجز.'; $('book').disabled = true; $('book').textContent = 'احجز هذا المقعد'; }
+  else { $('msg').textContent = st.date ? 'لم تحجز بعد. إن لم تحجز، تأخذ مقعدًا فارغًا عند الباب.' : 'لا توجد حصة مفتوحة للحجز.'; $('book').disabled = true; $('book').textContent = 'احجز هذا المقعد'; }
   $('cancel').hidden = !st.mine_seat;
 }
 
