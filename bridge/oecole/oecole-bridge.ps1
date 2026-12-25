@@ -1,4 +1,4 @@
-# Berrah School - oEcole3 -> Supabase receipts bridge
+﻿# Berrah School - oEcole3 -> Supabase receipts bridge
 # READ-ONLY on the oEcole database: it only runs SELECT queries, never writes to oEcole.
 #
 #   powershell -ExecutionPolicy Bypass -File oecole-bridge.ps1 -Inspect   # show DB, columns, last receipts (no upload)
@@ -79,9 +79,32 @@ try {
   $stuExpr = if (Has 'STU_ID') { 'p.STU_ID' } elseif (Has 'Student_Id') { 'p.Student_Id' } else { 'null' }
   $codeExpr = if (Has 'Code') { 'p.Code' } else { 'null' }
 
+  # --- phone numbers of the student and of his parent (Student table), for automatic opening ---
+  $phoneSel = ''; $stuPhoneCols = @(); $parPhoneCols = @()
+  if ($stuExpr -ne 'null') {
+    try {
+      $sCols = (Query "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME='Student' and (COLUMN_NAME like '%tel%' or COLUMN_NAME like '%phone%' or COLUMN_NAME like '%mobile%' or COLUMN_NAME like '%portable%' or COLUMN_NAME like '%gsm%')" $null).Rows
+      foreach ($c in $sCols) {
+        $n = [string]$c.COLUMN_NAME
+        if ($n -match '(?i)pere|mere|parent|tuteur|tutor|father|mother|resp|urgence') { $parPhoneCols += $n } else { $stuPhoneCols += $n }
+      }
+      if ($stuPhoneCols.Count -or $parPhoneCols.Count) {
+        if ($joins -notmatch 'join Student sp') { $joins += " left join Student sp on sp.Id = $stuExpr" }
+        $i = 0
+        foreach ($n in $stuPhoneCols) { $phoneSel += ", cast(sp.[$n] as nvarchar(60)) SPH$i"; $i++ }
+        $i = 0
+        foreach ($n in $parPhoneCols) { $phoneSel += ", cast(sp.[$n] as nvarchar(60)) PPH$i"; $i++ }
+      }
+    } catch { Log "phone columns not read: $($_.Exception.Message)" }
+  }
+
   $windowDays = if ($Days -gt 0) { $Days } elseif ($cfg.windowDays) { [int]$cfg.windowDays } else { 60 }
   $from = (Get-Date).Date.AddDays(-$windowDays)
-  $sql = "select p.Id, p.[Date], ltrim(rtrim(p.Reference)) Reference, $nameExpr FullName, $grpExpr FullGroupe, p.Montant, $rotExpr RotationNumber, $typeExpr [Type], $stuExpr StuId, $codeExpr StuCode
+  # whole school year (from 1 September): students who paid several months at the start of the year stay known
+  $today = (Get-Date).Date
+  $yearStart = if ($today.Month -ge 8) { Get-Date -Year $today.Year -Month 9 -Day 1 } else { Get-Date -Year ($today.Year - 1) -Month 9 -Day 1 }
+  if ($Days -le 0 -and $yearStart.Date -lt $from) { $from = $yearStart.Date }
+  $sql = "select p.Id, p.[Date], ltrim(rtrim(p.Reference)) Reference, $nameExpr FullName, $grpExpr FullGroupe, p.Montant, $rotExpr RotationNumber, $typeExpr [Type], $stuExpr StuId, $codeExpr StuCode$phoneSel
           from [$T] p $joins
           where p.Reference is not null and ltrim(rtrim(p.Reference)) <> '' and p.[Date] >= @from
           order by p.Id"
@@ -95,12 +118,37 @@ try {
                        order by FullGroupe, FullName" $null).Rows
   } catch { $arrErr = $_.Exception.Message }
 
+  # --- students of the physics groups (oEcole's group lists), so the door knows students without a receipt ---
+  $stuRows = $null; $stuErr = $null; $stuSrc = $null
+  try {
+    $srcs = (Query "select o.TABLE_NAME from INFORMATION_SCHEMA.TABLES o
+                    where o.TABLE_NAME not like '%Retard%' and o.TABLE_NAME not like '%Paiement%' and o.TABLE_NAME not like '%Pointage%'
+                      and exists(select 1 from INFORMATION_SCHEMA.COLUMNS c where c.TABLE_NAME=o.TABLE_NAME and c.COLUMN_NAME='Code')
+                      and exists(select 1 from INFORMATION_SCHEMA.COLUMNS c where c.TABLE_NAME=o.TABLE_NAME and c.COLUMN_NAME='FullName')
+                      and exists(select 1 from INFORMATION_SCHEMA.COLUMNS c where c.TABLE_NAME=o.TABLE_NAME and c.COLUMN_NAME='FullGroupe')
+                    order by case when o.TABLE_NAME like '%Groupe%' then 0 else 1 end, len(o.TABLE_NAME)" $null).Rows
+    $best = 0
+    foreach ($s in $srcs) {
+      $nm = [string]$s.TABLE_NAME
+      try {
+        $hasId = (Query "select count(*) n from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME=@t and COLUMN_NAME='STU_ID'" @{ '@t' = $nm }).Rows[0].n
+        $idSel = if ($hasId -gt 0) { 'STU_ID' } else { 'null' }
+        $r = (Query "select distinct $idSel STU_ID, Code, FullName, FullGroupe from [$nm]
+                     where Code is not null and FullGroupe like N'%physique%'" $null).Rows
+        if ($r.Count -gt $best) { $best = $r.Count; $stuRows = $r; $stuSrc = $nm }
+      } catch { }
+    }
+    if (-not $stuRows) { $stuErr = 'no oEcole table/view with Code, FullName, FullGroupe found' }
+  } catch { $stuErr = $_.Exception.Message }
+
   if ($Inspect) {
     $o = New-Object System.Collections.Generic.List[string]
     $o.Add("SQL Server : $server"); $o.Add("Database   : $database"); $o.Add("Table      : $T")
     $o.Add("Columns    : $($cols.Values -join ', ')")
+    $o.Add("Student phone columns: $($stuPhoneCols -join ', ')  | parent phone columns: $($parPhoneCols -join ', ')")
     $o.Add("Receipts since $($from.ToString('yyyy-MM-dd')) : $($rows.Count)")
     $o.Add(($rows | Select-Object -Last 15 Id, @{n='Date';e={([datetime]$_.Date).ToString('yyyy-MM-dd')}}, Reference, FullName, FullGroupe, Montant, RotationNumber, Type | Format-Table -AutoSize | Out-String -Width 250))
+    $o.Add("Group students source: $stuSrc ($(if ($stuRows) { $stuRows.Count } else { 0 }) rows) $stuErr")
     $o.Add("Distinct groups (fill school_group_map if names differ from the platform):")
     $rows | ForEach-Object { $_.FullGroupe } | Sort-Object -Unique | ForEach-Object { $o.Add("  - $_") }
     $o.Add("")
@@ -134,6 +182,8 @@ try {
       source_id       = [long]$r.Id
       student_id      = if ($r.StuId -is [DBNull]) { $null } else { [long]$r.StuId }
       student_code    = if ($r.StuCode -is [DBNull]) { $null } else { [string]$r.StuCode }
+      student_phones  = @(for ($k = 0; $k -lt $stuPhoneCols.Count; $k++) { $v = $r["SPH$k"]; if (-not ($v -is [DBNull]) -and "$v".Trim()) { "$v".Trim() } })
+      parent_phones   = @(for ($k = 0; $k -lt $parPhoneCols.Count; $k++) { $v = $r["PPH$k"]; if (-not ($v -is [DBNull]) -and "$v".Trim()) { "$v".Trim() } })
     })
   }
   $headers = @{ apikey = $cfg.supabaseKey }
@@ -163,6 +213,25 @@ try {
     } catch { Log ("ERROR late-payment list upload: " + $_.Exception.Message) }
   }
 
+  if ($stuErr) { Log "ERROR group students: $stuErr" }
+  elseif ($stuRows) {
+    $sPayload = New-Object System.Collections.ArrayList
+    foreach ($a in $stuRows) {
+      [void]$sPayload.Add([ordered]@{
+        stu_id    = if ($a.STU_ID -is [DBNull]) { $null } else { [long]$a.STU_ID }
+        code      = [string]$a.Code
+        full_name = if ($a.FullName -is [DBNull]) { $null } else { [string]$a.FullName }
+        groupe    = if ($a.FullGroupe -is [DBNull]) { $null } else { [string]$a.FullGroupe }
+      })
+    }
+    $sBody = @{ p_token = $cfg.bridgeToken; p_rows = $sPayload.ToArray() } | ConvertTo-Json -Depth 5 -Compress
+    try {
+      $sRes = Invoke-RestMethod -Method Post -Uri ($base + 'bridge_push_students') -Headers $headers `
+              -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($sBody)) -TimeoutSec 60
+      if (-not $sRes.ok) { Log "ERROR group students refused: $($sRes.error)" }
+    } catch { Log ("ERROR group students upload: " + $_.Exception.Message) }
+  }
+
   $body = @{ p_token = $cfg.bridgeToken; p_rows = $payload.ToArray(); p_window_from = $from.ToString('yyyy-MM-dd') } | ConvertTo-Json -Depth 5 -Compress
   if ($payload.Count -eq 0) { $body = $body -replace '"p_rows":(null|\{\})', '"p_rows":[]' }
   $bytes = [Text.Encoding]::UTF8.GetBytes($body)
@@ -170,7 +239,7 @@ try {
          -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $bytes -TimeoutSec 60
   if (-not $res.ok) { throw "Supabase refused: $($res.error)" }
   if ($res.upserted -gt 0 -or $res.deleted -gt 0 -or $res.approved -gt 0) {
-    Log "sync ok: $($payload.Count) receipts in window, new/changed $($res.upserted), deleted $($res.deleted), auto-approved $($res.approved), late students $($aRes.students)"
+    Log "sync ok: $($payload.Count) receipts in window, new/changed $($res.upserted), deleted $($res.deleted), auto-approved $($res.approved), opened by phone $($res.opened), late students $($aRes.students)"
   }
 }
 catch {
