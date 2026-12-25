@@ -55,15 +55,15 @@ async function show(){
   const by = {}; data.seats.forEach(x => by[x.seat] = x);
   const d = new Date($('d').value + 'T12:00:00'), slotTxt = $('s').selectedOptions[0].textContent;
   const tbl = (base, t) => { let h = `<div class="tbl"><b class="t">طاولة ${t}</b>`;
-    for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p, x = by[n];
+    for (let p = 1; p <= 4; p++) { const n = (t - 1) * 8 + base + p, x = by[n];
       h += `<div class="st ${x ? (x.gender || '') : ''}"><i>${n}</i>${x ? `<span class="nm">${esc(x.name)}</span>` : ''}</div>`; }
     return h + '</div>'; };
   const girls = data.seats.filter(x => x.gender === 'f').length, boys = data.seats.filter(x => x.gender === 'm').length;
   $('sheet').innerHTML = `<div class="hd"><div><h1>مخطط الجلوس · ${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} · ${esc(slotTxt)}</h1>
     <p class="sub">${data.seats.length} تلميذًا · ${girls} إناث · ${boys} ذكور</p></div><div class="br">BERRAH <span>SCHOOL</span></div></div>
     <div class="board">السبورة</div>
-    <div class="cols"><div class="col">${[1,2,3,4,5].map(t => tbl(0, t)).join('')}</div><div class="aisle">الممر</div><div class="col">${[1,2,3,4,5].map(t => tbl(20, t)).join('')}</div></div>
-    <div class="leg"><span><i style="background:#fbe3ee;border:1px solid #d58aab"></i>أنثى</span><span><i style="background:#e2eafa;border:1px solid #8ea6d6"></i>ذكر</span><span>يمين: 1–20 · يسار: 21–40</span></div>`;
+    <div class="cols"><div class="col">${[1,2,3,4,5,6].map(t => tbl(0, t)).join('')}</div><div class="aisle">الممر</div><div class="col">${[1,2,3,4,5,6].map(t => tbl(4, t)).join('')}</div></div>
+    <div class="leg"><span><i style="background:#fbe3ee;border:1px solid #d58aab"></i>أنثى</span><span><i style="background:#e2eafa;border:1px solid #8ea6d6"></i>ذكر</span><span>الصف 1: يمين 1–4 · يسار 5–8 · وهكذا حتى 48</span></div>`;
 }
 $('show').onclick = show; $('d').onchange = show; $('s').onchange = show;
 $('pr').onclick = async () => { await show(); setTimeout(() => window.print(), 300); };
