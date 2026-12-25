@@ -117,8 +117,8 @@ let after = 0, started = false, queue = [], showing = false, shownAt = 0, waitT 
 const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const tick = () => { const d = new Date(); $('clock').innerHTML = d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', hour12:false }) + `<small>${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</small>`; }; tick(); setInterval(tick, 10000);
 function sesText(t){ return t && t.session_no ? `📅 الجولة ${t.round_no} · الحصة ${t.session_no} من 8` : (t ? `📅 الجولة ${t.round_no}` : ''); }
-function map(seat){ const mk = (from) => { let h = ''; for (let t = 0; t < 5; t++) { h += '<div class="tbl">'; for (let k = 1; k <= 4; k++) { const n = from + t * 4 + k; h += `<div class="st ${n === seat ? 'me' : ''}"></div>`; } h += '</div>'; } return h; };
-  $('colR').innerHTML = mk(0); $('colL').innerHTML = mk(20); }
+function map(seat){ const mk = (from) => { let h = ''; for (let t = 0; t < 6; t++) { h += '<div class="tbl">'; for (let k = 1; k <= 4; k++) { const n = t * 8 + from + k; h += `<div class="st ${n === seat ? 'me' : ''}"></div>`; } h += '</div>'; } return h; };
+  $('colR').innerHTML = mk(0); $('colL').innerHTML = mk(4); }
 function show(ev){ showing = true; shownAt = Date.now(); const i = ev.info || {}; $('idle').hidden = true; document.body.classList.remove('is-idle');
   window.FX && FX.idle(false);
   if (!i.known) { $('unknown').hidden = true; void $('unknown').offsetWidth; $('unknown').hidden = false; $('card').hidden = true; window.FX && FX.pass(false); beep(false); return; }
@@ -225,8 +225,8 @@ try {
   board.position.set(0, 1.6, -5.6); roomGroup.add(board);
   const tableM = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: .6 }), chairM = new THREE.MeshStandardMaterial({ color: 0x35506f, roughness: .7 });
   const tableGeo = new THREE.BoxGeometry(3.3, .14, .8), seatGeo = new THREE.BoxGeometry(.6, .12, .55), backGeo = new THREE.BoxGeometry(.6, .6, .1);
-  for (let n = 1; n <= 40; n++) { const right = n <= 20, t = Math.floor(((n - 1) % 20) / 4), k = (n - 1) % 4 + 1;
-    const cx = right ? 2.15 : -2.15, z = -3.8 + t * 1.75, x = cx + (2.5 - k) * .8;
+  for (let n = 1; n <= 48; n++) { const w = (n - 1) % 8, right = w < 4, t = Math.floor((n - 1) / 8), k = w % 4 + 1;
+    const cx = right ? 2.15 : -2.15, z = -3.9 + t * 1.5, x = cx + (2.5 - k) * .8;
     if (k === 1) { const tb = new THREE.Mesh(tableGeo, tableM); tb.position.set(cx, .75, z); roomGroup.add(tb); }
     const ch = new THREE.Group(); const s1 = new THREE.Mesh(seatGeo, chairM.clone()); s1.position.y = .45; const b1 = new THREE.Mesh(backGeo, s1.material); b1.position.set(0, .78, .25); ch.add(s1, b1);
     ch.position.set(x, 0, z + .78); roomGroup.add(ch); chairs[n] = ch; }
@@ -276,7 +276,7 @@ function frame(now){
       const target = mySeat && chairs[mySeat] ? chairs[mySeat].position : new THREE.Vector3(0, 0, -1);
       // camera swoops down from high above, then hovers behind the class
       const sw = Math.sin(t * .35) * .9;
-      RC.position.set(sw * (1 - .6 * k), 22 - 12.5 * k, 15.5 - 7.3 * k);
+      RC.position.set(sw * (1 - .6 * k), 23 - 13 * k, 16.5 - 7.6 * k);
       RC.lookAt(0, 0, -1);
       roomGroup.rotation.y = (1 - k) * .5;
       if (mySeat && chairs[mySeat]) { const c = chairs[mySeat]; c.position.y = Math.max(0, Math.sin(Math.min(1, roomT / .5) * Math.PI)) * .6 * (roomT < 1 ? 1 : 0) + Math.abs(Math.sin(t * 3)) * .06;
