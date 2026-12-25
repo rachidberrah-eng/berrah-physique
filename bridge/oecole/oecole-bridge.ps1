@@ -125,7 +125,7 @@ try {
                     where o.TABLE_NAME not like '%Retard%' and o.TABLE_NAME not like '%Paiement%' and o.TABLE_NAME not like '%Pointage%'
                       and exists(select 1 from INFORMATION_SCHEMA.COLUMNS c where c.TABLE_NAME=o.TABLE_NAME and c.COLUMN_NAME='Code')
                       and exists(select 1 from INFORMATION_SCHEMA.COLUMNS c where c.TABLE_NAME=o.TABLE_NAME and c.COLUMN_NAME='FullName')
-                      and exists(select 1 from INFORMATION_SCHEMA.COLUMNS c where c.TABLE_NAME=o.TABLE_NAME and c.COLUMN_NAME='FullGroupe')
+                      and exists(select 1 from INFORMATION_SCHEMA.COLUMNS c where c.TABLE_NAME=o.TABLE_NAME and c.COLUMN_NAME in ('FullGroupe','FullGroupes'))
                     order by case when o.TABLE_NAME like '%Groupe%' then 0 else 1 end, len(o.TABLE_NAME)" $null).Rows
     $best = 0
     foreach ($s in $srcs) {
@@ -133,8 +133,9 @@ try {
       try {
         $hasId = (Query "select count(*) n from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME=@t and COLUMN_NAME='STU_ID'" @{ '@t' = $nm }).Rows[0].n
         $idSel = if ($hasId -gt 0) { 'STU_ID' } else { 'null' }
-        $r = (Query "select distinct $idSel STU_ID, Code, FullName, FullGroupe from [$nm]
-                     where Code is not null and FullGroupe like N'%physique%'" $null).Rows
+        $gc = [string](Query "select top 1 COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_NAME=@t and COLUMN_NAME in ('FullGroupe','FullGroupes') order by COLUMN_NAME" @{ '@t' = $nm }).Rows[0].COLUMN_NAME
+        $r = (Query "select distinct $idSel STU_ID, Code, FullName, ltrim(rtrim([$gc])) FullGroupe from [$nm]
+                     where Code is not null and [$gc] like N'%physique%'" $null).Rows
         if ($r.Count -gt $best) { $best = $r.Count; $stuRows = $r; $stuSrc = $nm }
       } catch { }
     }
