@@ -124,7 +124,7 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 const slotName = x => /^\d\d:\d\d$/.test(x || '') ? 'حصة ' + x : 'حصة الفوج';
 const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const dayName = d => { const x = new Date(d + 'T12:00:00'); return DAYS[x.getDay()] + ' ' + x.getDate() + '/' + (x.getMonth() + 1); };
-const where = n => { const side = n <= 20 ? 'يمين' : 'يسار', t = Math.floor(((n - 1) % 20) / 4) + 1; return `الطاولة ${t} (${side})`; };
+const where = n => { const side = (n - 1) % 8 < 4 ? 'يمين' : 'يسار', t = Math.floor((n - 1) / 8) + 1; return `الطاولة ${t} (${side})`; };
 const ERR = { unknown_code:'هذا الرقم غير موجود. تأكد منه أو اسأل الإدارة.', closed:'الحجز مغلق لهذا اليوم.', taken:'سبقك أحد إلى هذا المقعد، اختر مقعدًا آخر.', bad_seat:'مقعد غير صالح.', not_allowed:'هذا المقعد غير متاح لك الآن.', no_gender:'اختر ذكر أو أنثى أولًا.' };
 
 let code = '', st = null, pick = null, busy = false;
@@ -161,17 +161,17 @@ function draw(){
   const taken = new Set(st.taken || []), girls = new Set(), allowed = new Set(st.allowed || []);
   const locked = n => !taken.has(n) && n !== st.mine && !allowed.has(n);
   // a table taken by the other gender shows all its seats as reserved, in that gender's colour
-  const tblOf = n => Math.floor((n - 1) / 4);
+  const tblOf = n => Math.floor((n - 1) / 4);  // 4 seats per table
   const tblG = {}; taken.forEach(n => { const t = tblOf(n); tblG[t] = tblG[t] || {}; tblG[t][girls.has(n) ? 'f' : 'm'] = true; });
   const otherG = () => null; // girls/boys tables rule removed (Dec 2026)
   const frozen = !!st.closed;
   const tbl = (base, t) => { let h = `<div class="tbl" data-n="طاولة ${t}">`;
-    for (let p = 1; p <= 4; p++) { const n = base + (t - 1) * 4 + p;
+    for (let p = 1; p <= 4; p++) { const n = (t - 1) * 8 + base + p;
       const og = !taken.has(n) && n !== st.mine ? otherG(n) : null;
       const cls = n === st.mine ? 'me' : taken.has(n) ? 'tk' + (girls.has(n) ? ' f' : '') : og ? 'tk' + (og === 'f' ? ' f' : '') : locked(n) ? 'lk' : ''; h += `<button class="st ${cls} ${n === pick ? 'pick' : ''}" data-n="${n}" ${taken.has(n) || locked(n) || frozen ? 'disabled' : ''}>${n}</button>`; }
     return h + '</div>'; };
-  $('right').innerHTML = [1,2,3,4,5].map(t => tbl(0, t)).join('');
-  $('left').innerHTML = [1,2,3,4,5].map(t => tbl(20, t)).join('');
+  $('right').innerHTML = [1,2,3,4,5,6].map(t => tbl(0, t)).join('');
+  $('left').innerHTML = [1,2,3,4,5,6].map(t => tbl(4, t)).join('');
   document.querySelectorAll('.st:not([disabled])').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (n === st.mine) return; pick = n; draw(); });
   if (frozen) pick = null;
   if (st.closed) { $('msg').innerHTML = (st.mine ? `مقعدك: <b>${st.mine}</b> · ${where(st.mine)}<br>` : '') + 'انتهت هذه الحصة.'; $('book').disabled = true; $('book').textContent = 'الحجز مغلق'; $('cancel').hidden = true; return; }

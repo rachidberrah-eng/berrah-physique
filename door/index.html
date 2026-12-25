@@ -97,8 +97,8 @@ let after = 0, started = false, queue = [], showing = false, shownAt = 0, waitT 
 const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const tick = () => { const d = new Date(); $('clock').innerHTML = d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', hour12:false }) + `<small>${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</small>`; }; tick(); setInterval(tick, 10000);
 function sesText(t){ return t && t.session_no ? `📅 الجولة ${t.round_no} · الحصة ${t.session_no} من 8` : (t ? `📅 الجولة ${t.round_no}` : ''); }
-function map(seat){ const mk = (from) => { let h = ''; for (let t = 0; t < 5; t++) { h += '<div class="tbl">'; for (let k = 1; k <= 4; k++) { const n = from + t * 4 + k; h += `<div class="st ${n === seat ? 'me' : ''}"></div>`; } h += '</div>'; } return h; };
-  $('colR').innerHTML = mk(0); $('colL').innerHTML = mk(20); }
+function map(seat){ const mk = (from) => { let h = ''; for (let t = 0; t < 6; t++) { h += '<div class="tbl">'; for (let k = 1; k <= 4; k++) { const n = t * 8 + from + k; h += `<div class="st ${n === seat ? 'me' : ''}"></div>`; } h += '</div>'; } return h; };
+  $('colR').innerHTML = mk(0); $('colL').innerHTML = mk(4); }
 function show(ev){ showing = true; shownAt = Date.now(); const i = ev.info || {}; $('idle').hidden = true; document.body.classList.remove('is-idle');
   if (!i.known) { $('unknown').hidden = false; $('card').hidden = true; beep(false); return; }
   $('unknown').hidden = true; $('card').hidden = true; void $('card').offsetWidth; $('card').hidden = false; // replay the entrance animation, even for the same student
