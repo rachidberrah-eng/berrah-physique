@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حصة اليوم · Berrah Physics</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root{--navy:#0D1B2A;--gold:#E8B54A;--bg:#0b1420;--card:#13202f;--txt:#e8edf3;--mut:#93a1b2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:2px solid var(--gold);padding:10px 14px;display:flex;align-items:center;gap:10px}
+  header a{color:var(--gold);text-decoration:none;font-weight:700;font-size:15px}
+  header h1{margin:0;font-size:18px;flex:1}
+  #meta{color:var(--mut);font-size:13px;padding:10px 14px 0;text-align:center}
+  .card{max-width:520px;margin:40px auto;background:var(--card);border:1px solid #24364a;border-radius:14px;padding:22px;text-align:center;line-height:1.8}
+  .btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border:0;border-radius:10px;padding:10px 18px;text-decoration:none;cursor:pointer;font-size:15px}
+  #pages{max-width:900px;margin:0 auto;padding:10px 8px 40px}
+  #pages canvas{display:block;width:100%;height:auto;background:#fff;border-radius:6px;margin:0 auto 12px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+  #teacher{max-width:900px;margin:10px auto 0;padding:0 8px}
+  #teacher details{background:var(--card);border:1px solid #24364a;border-radius:12px;padding:10px 14px}
+  #teacher input{display:block;width:100%;margin:8px 0;padding:8px;border-radius:8px;border:1px solid #33475e;background:#0e1926;color:var(--txt)}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>📝 حصة اليوم</h1><a href="/">← المنصة</a></header>
+<div id="meta"></div>
+<div id="teacher" hidden>
+  <details><summary>استبدال حصة اليوم (للأستاذ)</summary>
+    <input id="tTitle" placeholder="العنوان، مثلًا: حركة القذيفة">
+    <input id="tDate" type="date">
+    <input id="tFile" type="file" accept="application/pdf">
+    <button class="btn" id="tSave">نشر الحصة الجديدة</button>
+  </details>
+</div>
+<div id="msg" class="card" hidden></div>
+<div id="pages"></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+import * as pdfjs from '/pdfjs/build/pdf.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/build/pdf.worker.mjs';
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2600); }
+function msg(h){ $('msg').innerHTML = h; $('msg').hidden = false; }
+const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const fmt = d => { const x = new Date(d + 'T12:00:00'); return DAYS[x.getDay()] + ' ' + x.getDate() + '/' + (x.getMonth()+1) + '/' + x.getFullYear(); };
+
+async function render(b64){
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const doc = await pdfjs.getDocument({ data: bytes }).promise;
+  const box = $('pages'); box.innerHTML = '';
+  const scale = Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * Math.min(box.clientWidth || 800, 900) / 595));
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n), vp = page.getViewport({ scale });
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    box.appendChild(c);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  }
+}
+
+async function load(){
+  let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch (e) {}
+  if (!sess) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
+    msg('سجّل الدخول إلى المنصة أولًا لترى حصة اليوم.<br><br><a class="btn" href="/">تسجيل الدخول</a>'); return; }
+  let teacher = false; try { teacher = (await sb.rpc('bs_is_teacher')).data === true; } catch (e) {}
+  $('teacher').hidden = !teacher;
+  const { data, error } = await sb.rpc('hessa_get');
+  if (error) { msg('تعذّر الاتصال، أعد المحاولة.'); return; }
+  if (!data.ok) {
+    if (data.error === 'login') { msg('سجّل الدخول أولًا.<br><br><a class="btn" href="/">تسجيل الدخول</a>'); return; }
+    if (data.error === 'no_sub') { msg('حصة اليوم متاحة للمشتركين في المنصة فقط.<br><br><a class="btn" href="/">الاشتراك</a>'); return; }
+    msg('لا توجد حصة منشورة بعد.'); return;
+  }
+  $('msg').hidden = true;
+  $('meta').innerHTML = '<b>' + esc(data.title) + '</b> · ' + esc(fmt(data.date));
+  document.title = data.title + ' · حصة اليوم';
+  try { await render(data.pdf); } catch (e) { msg('تعذّر عرض الملف.'); }
+}
+
+$('tDate').value = new Date().toISOString().slice(0, 10);
+$('tSave').onclick = async () => {
+  const f = $('tFile').files[0]; if (!f) { toast('اختر ملف PDF'); return; }
+  if (f.size > 5.5e6) { toast('الملف كبير جدًا (الحد 5 ميغا)'); return; }
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(f); });
+  const { data, error } = await sb.rpc('hessa_set', { p_title: $('tTitle').value, p_date: $('tDate').value || null, p_pdf: b64 });
+  if (error || !data.ok) { toast('لم يُنشر: ' + ((data && data.error) || 'خطأ')); return; }
+  toast('نُشرت الحصة الجديدة'); load();
+};
+load();
+</script>
+</body>
+</html>
