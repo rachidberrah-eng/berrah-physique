@@ -42,7 +42,7 @@
   .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sb{font-size:12px;color:var(--mut);margin:2px 0 6px}
   .tm{font-variant-numeric:tabular-nums;direction:ltr;font-weight:800;font-size:18px}
-  .cheer{position:absolute;top:6px;left:6px;border:0;background:#0b1622;border-radius:20px;padding:3px 8px;font-size:13px;cursor:pointer;color:var(--txt)}
+  .cheer{position:absolute;z-index:3;top:6px;left:6px;border:0;background:#0b1622;border-radius:20px;padding:3px 8px;font-size:13px;cursor:pointer;color:var(--txt)}
   .cheer:active{transform:scale(1.15)}
   .empty{color:var(--mut);font-size:14px;text-align:center;padding:18px}
   .lb{list-style:none}
@@ -54,6 +54,16 @@
   #toast.on{opacity:1;transform:translateX(-50%)}
   .fire{position:fixed;font-size:34px;pointer-events:none;z-index:60;animation:rise 1.6s ease-out forwards}
   @keyframes rise{to{transform:translateY(-160px) scale(1.6);opacity:0}}
+  .media{width:100%;aspect-ratio:4/3;border-radius:10px;background:#0b1622;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .media video{width:100%;height:100%;object-fit:cover}
+  .media .av{margin:0}
+  .media .av[hidden]{display:none}
+  .media .camb{position:absolute;bottom:4px;right:6px;font-size:12px;opacity:.8}
+  .camrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .btn.cam{background:#14532d;color:#dcfce7}
+  .btn.cam.on{background:#7f1d1d;color:#fee2e2}
+  .btn.sm{padding:8px 12px;font-size:13px;background:#2a3d53;color:var(--txt)}
+  .note{font-size:12px;color:var(--mut);line-height:1.7}
   @media(max-width:520px){.clock{font-size:40px}.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -86,7 +96,13 @@
 
   <section class="panel">
     <h2>👥 معك في القاعة <span style="color:var(--mut);font-weight:400;font-size:12px">اضغط 🔥 لتشجّع زميلك</span></h2>
-    <div class="grid" id="grid"></div>
+    <div class="camrow">
+      <button class="btn cam" id="cam">📷 شغّل الكاميرا</button>
+      <button class="btn sm" id="flip" hidden>🔄 الكاميرا الأخرى</button>
+      <button class="btn sm" id="pg" hidden>👀 زملاء آخرون</button>
+    </div>
+    <div class="note" id="camnote">وجّه الكاميرا نحو كراسك ويديك، لا نحو وجهك. بدون صوت، ولا يُسجَّل شيء. شغّل كاميرتك لترى كاميرات زملائك.</div>
+    <div class="grid" id="grid" style="margin-top:10px"></div>
   </section>
 
   <section class="panel">
@@ -98,6 +114,7 @@
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js"></script>
 <script>
 const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
 const $ = id => document.getElementById(id);
@@ -108,6 +125,7 @@ const COLORS = ['#E8B54A','#7dd3fc','#86efac','#f9a8d4','#c4b5fd','#fdba74','#5e
 let me = null, uid = null, subject = 'المتابعة الزمنية', mode = 25;
 let running = false, startAt = 0, pausedLeft = null, unlogged = 0, lastTick = 0, cheersGot = 0;
 let channel = null, peers = {};
+let room = null, camOn = false, camBusy = false, facing = 'user', camPage = 0, hiddenAt = 0; const vids = {}; const PAGE = 5;
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
 function fire(x, y){ const f=document.createElement('div'); f.className='fire'; f.textContent='🔥'; f.style.left=(x-17)+'px'; f.style.top=(y-17)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1700); }
@@ -135,7 +153,7 @@ $('go').onclick = () => {
   startAt = Date.now() - (mode*60 - rem)*1000; running=true; lastTick=Date.now();
   $('go').textContent='⏸ استراحة'; $('clock').classList.add('run'); track();
 };
-$('stop').onclick = async () => { running=false; pausedLeft=null; $('go').textContent='▶ ابدأ المراجعة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60); await flush(true); track(); loadBoard(); };
+$('stop').onclick = async () => { running=false; pausedLeft=null; $('go').textContent='▶ ابدأ المراجعة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60); await flush(true); if (camOn) camCleanup(); track(); loadBoard(); };
 
 setInterval(async () => {
   const now = Date.now();
@@ -151,23 +169,86 @@ setInterval(async () => {
 
 function track(){
   if (!channel) return;
-  channel.track({ name: me.name || 'تلميذ', subject, running, since: running ? startAt : null, total: me.today, at: Date.now() });
+  channel.track({ name: me.name || 'تلميذ', subject, running, since: running ? startAt : null, total: me.today, cam: camOn, at: Date.now() });
 }
+let lastOrder = '';
 function renderGrid(){
-  const list = Object.entries(peers).map(([k,v])=>({k, ...v})).sort((a,b)=> (b.running-a.running) || ((a.since||0)-(b.since||0)));
+  const list = Object.entries(peers).map(([k,v])=>({k, ...v}))
+    .sort((a,b)=> ((b.k===uid)-(a.k===uid)) || ((b.cam?1:0)-(a.cam?1:0)) || (b.running-a.running) || (a.k<b.k?-1:1));
   $('count').textContent = list.filter(p=>p.running).length;
-  if (!list.length) { $('grid').innerHTML = '<div class="empty">كن أول من يبدأ المراجعة الآن 💪</div>'; return; }
-  $('grid').innerHTML = list.map(p => {
-    const t = p.running && p.since ? hm((Date.now()-p.since)/1000) : 'استراحة';
-    const ini = esc((p.name||'؟').trim().charAt(0));
-    return `<div class="st ${p.k===uid?'mine':''} ${p.running?'':'brk'}">
-      ${p.k===uid?'':`<button class="cheer" data-to="${esc(p.k)}">🔥</button>`}
-      <div class="av" style="background:${color(p.k)}">${ini}</div>
-      <div class="nm">${esc(p.name)}${p.k===uid?' (أنت)':''}</div>
-      <div class="sb">${esc(p.subject||'')}</div>
-      <div class="tm">${t}</div></div>`;
-  }).join('');
+  const g = $('grid');
+  if (!list.length) { g.innerHTML = '<div class="empty">كن أول من يبدأ المراجعة الآن 💪</div>'; lastOrder=''; return; }
+  const e0 = g.querySelector('.empty'); if (e0) e0.remove();
+  const keep = new Set(list.map(p=>p.k));
+  g.querySelectorAll('.st').forEach(n => { if (!keep.has(n.dataset.k)) n.remove(); });
+  for (const p of list) {
+    let n = g.querySelector(`.st[data-k="${CSS.escape(p.k)}"]`);
+    if (!n) {
+      n = document.createElement('div'); n.className='st'; n.dataset.k=p.k;
+      n.innerHTML = (p.k===uid?'':`<button class="cheer" data-to="${esc(p.k)}">🔥</button>`)+
+        `<div class="media"><div class="av" style="background:${color(p.k)}">${esc((p.name||'؟').trim().charAt(0))}</div><span class="camb"></span></div><div class="nm"></div><div class="sb"></div><div class="tm"></div>`;
+      g.appendChild(n);
+    }
+    n.classList.toggle('mine', p.k===uid); n.classList.toggle('brk', !p.running);
+    n.querySelector('.nm').textContent = (p.name||'') + (p.k===uid?' (أنت)':'');
+    n.querySelector('.sb').textContent = p.subject||'';
+    n.querySelector('.tm').textContent = p.running && p.since ? hm((Date.now()-p.since)/1000) : 'استراحة';
+    const m = n.querySelector('.media'), v = m.querySelector('video'), tr = vids[p.k];
+    if (tr && (!v || v._tr !== tr)) { if (v) v.remove(); const el = tr.attach(); el._tr = tr; el.muted = true; el.playsInline = true; m.querySelector('.av').hidden = true; m.prepend(el); }
+    else if (!tr && v) { v.remove(); m.querySelector('.av').hidden = false; }
+    m.querySelector('.camb').textContent = (!tr && p.cam) ? '📷' : '';
+  }
+  const order = list.map(p=>p.k).join(',');
+  if (order !== lastOrder) { lastOrder = order; for (const p of list) { const n = g.querySelector(`.st[data-k="${CSS.escape(p.k)}"]`); if (n && n !== g.lastElementChild) g.appendChild(n); } }
 }
+
+// ---- camera (LiveKit): camera only, low resolution, see others only while your own camera is on ----
+const L = window.LivekitClient;
+function camIds(){ return room ? [...room.remoteParticipants.values()].filter(p=>p.getTrackPublication(L.Track.Source.Camera)).map(p=>p.identity).sort() : []; }
+function applySubs(){
+  if (!room) return;
+  const ids = camIds(), pages = Math.max(1, Math.ceil(ids.length/PAGE)); camPage %= pages;
+  const show = new Set(ids.slice(camPage*PAGE, camPage*PAGE+PAGE));
+  for (const p of room.remoteParticipants.values()) { const pub = p.getTrackPublication(L.Track.Source.Camera); if (pub) pub.setSubscribed(show.has(p.identity)); }
+  $('pg').hidden = ids.length <= PAGE;
+}
+async function camStart(){
+  if (camBusy) return; camBusy = true; $('cam').disabled = true;
+  try {
+    const { data, error } = await sb.functions.invoke('livekit-token', { body: {} });
+    if (error || !data || !data.token) { toast('الكاميرا غير متاحة الآن'); return; }
+    room = new L.Room({ adaptiveStream: true, dynacast: true });
+    room.on(L.RoomEvent.TrackSubscribed, (t, pub, p) => { if (t.kind === 'video') { vids[p.identity] = t; renderGrid(); } });
+    room.on(L.RoomEvent.TrackUnsubscribed, (t, pub, p) => { if (vids[p.identity] === t) { delete vids[p.identity]; renderGrid(); } });
+    for (const ev of ['TrackPublished','TrackUnpublished','ParticipantConnected','ParticipantDisconnected']) room.on(L.RoomEvent[ev], applySubs);
+    room.on(L.RoomEvent.Disconnected, () => camCleanup());
+    await room.connect(data.url, data.token, { autoSubscribe: false });
+    await room.localParticipant.setCameraEnabled(true,
+      { facingMode: facing, resolution: { width: 320, height: 240, frameRate: 12 } },
+      { simulcast: false, videoEncoding: { maxBitrate: 150000, maxFramerate: 12 } });
+    const lp = room.localParticipant.getTrackPublication(L.Track.Source.Camera);
+    if (lp && lp.track) vids[uid] = lp.track;
+    camOn = true; $('cam').textContent = '⏹ أطفئ الكاميرا'; $('cam').classList.add('on'); $('flip').hidden = false;
+    applySubs(); track(); renderGrid();
+  } catch (e) { toast('لم نتمكن من تشغيل الكاميرا. اسمح للمتصفح باستعمالها.'); camCleanup(); }
+  finally { camBusy = false; $('cam').disabled = false; }
+}
+function camCleanup(){
+  const r = room; room = null; if (r) { try { r.disconnect(); } catch(e){} }
+  for (const k in vids) delete vids[k];
+  camOn = false; $('cam').textContent = '📷 شغّل الكاميرا'; $('cam').classList.remove('on'); $('flip').hidden = true; $('pg').hidden = true;
+  track(); renderGrid();
+}
+$('cam').onclick = () => camOn ? camCleanup() : camStart();
+$('flip').onclick = async () => {
+  if (!room) return; facing = facing === 'user' ? 'environment' : 'user';
+  const pub = room.localParticipant.getTrackPublication(L.Track.Source.Camera);
+  try { await pub.track.restartTrack({ facingMode: facing, resolution: { width: 320, height: 240, frameRate: 12 } }); delete vids[uid]; renderGrid(); vids[uid] = pub.track; renderGrid(); } catch(e) { toast('لا توجد كاميرا أخرى'); }
+};
+$('pg').onclick = () => { camPage++; applySubs(); };
+// save minutes: switch the camera off when the page stays hidden for 1 minute
+setInterval(() => { if (camOn && hiddenAt && Date.now()-hiddenAt > 60000) { camCleanup(); toast('أُطفئت الكاميرا لأنك غادرت الصفحة'); } }, 5000);
+
 $('grid').onclick = e => {
   const b = e.target.closest('.cheer'); if (!b || !channel) return;
   channel.send({ type:'broadcast', event:'cheer', payload:{ to:b.dataset.to, from:me.name } });
@@ -202,7 +283,7 @@ async function start(){
   channel.subscribe(st => { if (st==='SUBSCRIBED') track(); });
   setInterval(loadBoard, 120000);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); });
+document.addEventListener('visibilitychange', () => { hiddenAt = document.hidden ? Date.now() : 0; if (document.hidden) flush(true); });
 start();
 </script>
 </body>
