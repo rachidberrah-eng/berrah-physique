@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>قاعة المراجعة المباشرة · Berrah Physics</title>
+<title>قاعة مراجعة الفيزياء · Berrah Physics</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icon-192.png">
 <style>
@@ -59,7 +59,7 @@
 </head>
 <body>
 <header>
-  <h1>📚 قاعة المراجعة المباشرة</h1>
+  <h1>📚 قاعة مراجعة الفيزياء</h1>
   <span class="live"><span class="dot"></span><span id="count">0</span> يراجعون الآن</span>
   <a href="/">المنصة</a>
 </header>
@@ -67,7 +67,7 @@
   <section class="panel">
     <div class="me">
       <div>
-        <div class="lbl">ماذا تراجع الآن؟</div>
+        <div class="lbl">أي وحدة تراجع الآن؟</div>
         <div class="chips" id="subjects"></div>
       </div>
     </div>
@@ -102,10 +102,10 @@
 const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SUBJECTS = ['فيزياء','رياضيات','علوم','فلسفة','عربية','فرنسية','إنجليزية','تاريخ وجغرافيا','أخرى'];
+const SUBJECTS = ['المتابعة الزمنية','التحولات النووية','الظواهر الكهربائية','الميكانيك','التوازن الكيميائي','تمارين الباك'];
 const MODES = [{m:25,t:'25 دقيقة'},{m:50,t:'50 دقيقة'},{m:90,t:'90 دقيقة'}];
 const COLORS = ['#E8B54A','#7dd3fc','#86efac','#f9a8d4','#c4b5fd','#fdba74','#5eead4'];
-let me = null, uid = null, subject = 'فيزياء', mode = 25;
+let me = null, uid = null, subject = 'المتابعة الزمنية', mode = 25;
 let running = false, startAt = 0, pausedLeft = null, unlogged = 0, lastTick = 0, cheersGot = 0;
 let channel = null, peers = {};
 
