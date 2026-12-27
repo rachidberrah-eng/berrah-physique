@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تقرير المراجعة الأسبوعي · Berrah Physics</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root{--navy:#0D1B2A;--gold:#E8B54A;--txt:#13202e;--mut:#5d6b7a;--line:#e3e8ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#f3f5f8;color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:14px}
+  .top{background:var(--navy);color:#fff;border-radius:18px;padding:16px;border-bottom:4px solid var(--gold)}
+  .top .br{font-size:12px;color:var(--gold);font-weight:800;letter-spacing:1px}
+  .top h1{font-size:19px;margin:6px 0 2px}
+  .top p{font-size:13px;color:#c9d4df}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+  .card h2{font-size:15px;margin-bottom:10px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpi{background:#f7f9fb;border-radius:12px;padding:10px;text-align:center}
+  .kpi b{display:block;font-size:22px;color:var(--navy)}
+  .kpi span{font-size:12px;color:var(--mut)}
+  .chart{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .colb{width:100%;background:linear-gradient(#E8B54A,#c8902a);border-radius:8px 8px 3px 3px;min-height:3px}
+  .colb.z{background:#e3e8ee}
+  .col small{font-size:11px;color:var(--mut);margin-top:4px}
+  .col i{font-style:normal;font-size:11px;font-weight:800;margin-bottom:3px}
+  .u{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .u:last-child{border:0}
+  .msg{font-size:14px;line-height:1.8}
+  .foot{text-align:center;font-size:12px;color:var(--mut);margin:16px 0}
+  .foot a{color:var(--navy);font-weight:800}
+  .err{text-align:center;margin-top:60px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:false}});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const hmin = m => m >= 60 ? `${Math.floor(m/60)} سا ${m%60} د` : `${m} د`;
+const dfmt = d => { const x=new Date(d+'T12:00:00'); return x.getDate()+'/'+(x.getMonth()+1); };
+(async () => {
+  const t = new URLSearchParams(location.search).get('t');
+  const app = document.getElementById('app');
+  const { data } = t ? await sb.rpc('study_report', { p_token: t }) : { data: null };
+  if (!data || !data.ok) { app.innerHTML = '<div class="err">هذا الرابط غير صالح أو انتهت مدته.<br>اطلب رابطًا جديدًا من التلميذ أو الأستاذ.</div>'; return; }
+  const max = Math.max(30, ...data.days.map(d=>d.minutes));
+  const active = data.days.filter(d=>d.minutes>0).length;
+  let msg;
+  if (data.total === 0) msg = 'لم يسجّل ابنكم أي مراجعة في قاعة المراجعة خلال هذا الأسبوع. نرجو تشجيعه على المراجعة بانتظام.';
+  else if (active >= 5) msg = 'مواظبة ممتازة هذا الأسبوع، بارك الله فيه. شجّعوه على المواصلة.';
+  else if (active >= 3) msg = 'مراجعة جيدة، ويمكنه أن يكون أكثر انتظامًا: ولو 25 دقيقة كل يوم.';
+  else msg = 'المراجعة قليلة هذا الأسبوع. ننصح بجلسة واحدة على الأقل كل يوم.';
+  app.innerHTML = `
+    <div class="top"><div class="br">⚛ BERRAH PHYSICS · قاعة مراجعة الفيزياء</div>
+      <h1>تقرير المراجعة الأسبوعي</h1><p>${esc(data.name)} · من ${dfmt(data.from)} إلى ${dfmt(data.to)}</p></div>
+    <div class="card"><div class="kpis">
+      <div class="kpi"><b>${hmin(data.total)}</b><span>مجموع المراجعة</span></div>
+      <div class="kpi"><b>${active}/7</b><span>أيام راجع فيها</span></div>
+      <div class="kpi"><b>${data.rank ? data.rank+'/'+data.students : '—'}</b><span>ترتيبه بين التلاميذ</span></div>
+    </div></div>
+    <div class="card"><h2>📅 المراجعة يومًا بيوم</h2><div class="chart">${data.days.map(d=>`
+      <div class="col"><i>${d.minutes||''}</i><div class="colb ${d.minutes?'':'z'}" style="height:${Math.round(d.minutes/max*100)}%"></div>
+      <small>${DAYS[new Date(d.day+'T12:00:00').getDay()]}</small></div>`).join('')}</div>
+      <div style="font-size:12px;color:var(--mut);margin-top:6px">الأرقام بالدقائق · 🔥 ${data.streak} أيام متتالية</div></div>
+    ${data.units.length ? `<div class="card"><h2>📚 الوحدات التي راجعها</h2>${data.units.map(u=>`<div class="u"><span>${esc(u.unit)}</span><b>${hmin(u.minutes)}</b></div>`).join('')}</div>` : ''}
+    <div class="card"><h2>💬 ملاحظة</h2><div class="msg">${msg}</div></div>
+    <div class="foot">الدقائق تُحسب عندما يراجع التلميذ في قاعة المراجعة على <a href="https://berrah.app">berrah.app</a><br>الأستاذ براح عبد الرشيد</div>`;
+})();
+</script>
+</body>
+</html>
