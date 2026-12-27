@@ -38,6 +38,7 @@
   .st{position:relative;background:linear-gradient(160deg,#16293f,#0f1d2d);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;text-align:center;overflow:hidden}
   .st.mine{border-color:var(--gold)}
   .st.brk{opacity:.6}
+  .st.teach{border:2px solid var(--gold);box-shadow:0 0 18px rgba(232,181,74,.35)}
   .av{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:var(--navy)}
   .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sb{font-size:12px;color:var(--mut);margin:2px 0 6px}
@@ -125,6 +126,7 @@ const COLORS = ['#E8B54A','#7dd3fc','#86efac','#f9a8d4','#c4b5fd','#fdba74','#5e
 let me = null, uid = null, subject = 'المتابعة الزمنية', mode = 25;
 let running = false, startAt = 0, pausedLeft = null, unlogged = 0, lastTick = 0, cheersGot = 0;
 let channel = null, peers = {};
+let camResume = false;
 let room = null, camOn = false, camBusy = false, facing = 'user', camPage = 0, hiddenAt = 0; const vids = {}; const PAGE = 5;
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
@@ -148,12 +150,13 @@ async function flush(force){
 function showStats(){ $('today').textContent=me.today; $('week').textContent=me.week; $('cheers').textContent=cheersGot; }
 
 $('go').onclick = () => {
-  if (running) { pausedLeft = left(); running=false; $('go').textContent='▶ استئناف'; $('clock').classList.remove('run'); track(); return; }
+  if (running) { pausedLeft = left(); running=false; $('go').textContent='▶ استئناف'; $('clock').classList.remove('run'); if (camOn) { camResume=true; camCleanup(); toast('أُطفئت الكاميرا أثناء الاستراحة'); } track(); return; }
   const rem = pausedLeft ?? mode*60;
   startAt = Date.now() - (mode*60 - rem)*1000; running=true; lastTick=Date.now();
   $('go').textContent='⏸ استراحة'; $('clock').classList.add('run'); track();
+  if (camResume && !camOn) { camResume=false; camStart(); }
 };
-$('stop').onclick = async () => { running=false; pausedLeft=null; $('go').textContent='▶ ابدأ المراجعة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60); await flush(true); if (camOn) camCleanup(); track(); loadBoard(); };
+$('stop').onclick = async () => { running=false; pausedLeft=null; $('go').textContent='▶ ابدأ المراجعة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60); await flush(true); camResume=false; if (camOn) camCleanup(); track(); loadBoard(); };
 
 setInterval(async () => {
   const now = Date.now();
@@ -161,7 +164,7 @@ setInterval(async () => {
     unlogged += (now-lastTick)/1000; lastTick=now;
     const l = left(); $('clock').textContent = mmss(l);
     if (l <= 0) { running=false; pausedLeft=null; $('go').textContent='▶ جلسة جديدة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60);
-      toast('أحسنت! أنهيت '+mode+' دقيقة 🎉 خذ 5 دقائق راحة'); await flush(true); track(); loadBoard(); }
+      if (camOn) { camResume=true; camCleanup(); } toast('أحسنت! أنهيت '+mode+' دقيقة 🎉 خذ 5 دقائق راحة'); await flush(true); track(); loadBoard(); }
     else flush(false);
   }
   renderGrid();
@@ -169,12 +172,12 @@ setInterval(async () => {
 
 function track(){
   if (!channel) return;
-  channel.track({ name: me.name || 'تلميذ', subject, running, since: running ? startAt : null, total: me.today, cam: camOn, at: Date.now() });
+  channel.track({ name: me.name || 'تلميذ', subject, running, since: running ? startAt : null, total: me.today, cam: camOn, teacher: !!me.teacher, at: Date.now() });
 }
 let lastOrder = '';
 function renderGrid(){
   const list = Object.entries(peers).map(([k,v])=>({k, ...v}))
-    .sort((a,b)=> ((b.k===uid)-(a.k===uid)) || ((b.cam?1:0)-(a.cam?1:0)) || (b.running-a.running) || (a.k<b.k?-1:1));
+    .sort((a,b)=> ((b.teacher?1:0)-(a.teacher?1:0)) || ((b.k===uid)-(a.k===uid)) || ((b.cam?1:0)-(a.cam?1:0)) || (b.running-a.running) || (a.k<b.k?-1:1));
   $('count').textContent = list.filter(p=>p.running).length;
   const g = $('grid');
   if (!list.length) { g.innerHTML = '<div class="empty">كن أول من يبدأ المراجعة الآن 💪</div>'; lastOrder=''; return; }
@@ -189,8 +192,8 @@ function renderGrid(){
         `<div class="media"><div class="av" style="background:${color(p.k)}">${esc((p.name||'؟').trim().charAt(0))}</div><span class="camb"></span></div><div class="nm"></div><div class="sb"></div><div class="tm"></div>`;
       g.appendChild(n);
     }
-    n.classList.toggle('mine', p.k===uid); n.classList.toggle('brk', !p.running);
-    n.querySelector('.nm').textContent = (p.name||'') + (p.k===uid?' (أنت)':'');
+    n.classList.toggle('mine', p.k===uid); n.classList.toggle('teach', !!p.teacher); n.classList.toggle('brk', !p.running);
+    n.querySelector('.nm').textContent = (p.teacher?'👨‍🏫 الأستاذ ':'') + (p.name||'') + (p.k===uid?' (أنت)':'');
     n.querySelector('.sb').textContent = p.subject||'';
     n.querySelector('.tm').textContent = p.running && p.since ? hm((Date.now()-p.since)/1000) : 'استراحة';
     const m = n.querySelector('.media'), v = m.querySelector('video'), tr = vids[p.k];
@@ -239,7 +242,7 @@ function camCleanup(){
   camOn = false; $('cam').textContent = '📷 شغّل الكاميرا'; $('cam').classList.remove('on'); $('flip').hidden = true; $('pg').hidden = true;
   track(); renderGrid();
 }
-$('cam').onclick = () => camOn ? camCleanup() : camStart();
+$('cam').onclick = () => { camResume=false; camOn ? camCleanup() : camStart(); };
 $('flip').onclick = async () => {
   if (!room) return; facing = facing === 'user' ? 'environment' : 'user';
   const pub = room.localParticipant.getTrackPublication(L.Track.Source.Camera);

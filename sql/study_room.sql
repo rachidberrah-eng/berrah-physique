@@ -20,11 +20,11 @@ declare u record; today int; week int;
 begin
   if auth.uid() is null then return jsonb_build_object('ok', false, 'error', 'login'); end if;
   if not public.lesson_has_sub() then return jsonb_build_object('ok', false, 'error', 'no_sub'); end if;
-  select name, lastname, level into u from public.users where auth_user_id = auth.uid() limit 1;
+  select name, lastname, level, coalesce(is_teacher,false) as is_teacher into u from public.users where auth_user_id = auth.uid() limit 1;
   select coalesce(sum(minutes),0) into today from public.study_minutes where auth_uid = auth.uid() and day = (now() at time zone 'Africa/Algiers')::date;
   select coalesce(sum(minutes),0) into week from public.study_minutes where auth_uid = auth.uid() and day >= date_trunc('week', (now() at time zone 'Africa/Algiers'))::date;
   return jsonb_build_object('ok', true, 'name', trim(coalesce(u.name,'') || ' ' || left(coalesce(u.lastname,''),1) || case when coalesce(u.lastname,'')<>'' then '.' else '' end),
-    'level', u.level, 'today', today, 'week', week);
+    'level', u.level, 'teacher', coalesce(u.is_teacher,false), 'today', today, 'week', week);
 end $$;
 
 -- log up to 60 minutes per call, at most 16 hours a day
@@ -47,6 +47,7 @@ returns table(name text, minutes int) language sql stable security definer set s
   select trim(coalesce(u.name,'') || ' ' || left(coalesce(u.lastname,''),1) || case when coalesce(u.lastname,'')<>'' then '.' else '' end), sum(s.minutes)::int
   from public.study_minutes s left join public.users u on u.auth_user_id = s.auth_uid
   where s.day >= date_trunc('week', (now() at time zone 'Africa/Algiers'))::date and public.lesson_has_sub()
+    and not coalesce(u.is_teacher, false)
   group by s.auth_uid, u.name, u.lastname
   order by 2 desc limit 20;
 $$;
