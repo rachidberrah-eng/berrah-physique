@@ -38,6 +38,7 @@
   .st{position:relative;background:linear-gradient(160deg,#16293f,#0f1d2d);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;text-align:center;overflow:hidden}
   .st.mine{border-color:var(--gold)}
   .st.brk{opacity:.6}
+  .st.teach{border:2px solid var(--gold);box-shadow:0 0 18px rgba(232,181,74,.35)}
   .av{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:var(--navy)}
   .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sb{font-size:12px;color:var(--mut);margin:2px 0 6px}
@@ -171,12 +172,12 @@ setInterval(async () => {
 
 function track(){
   if (!channel) return;
-  channel.track({ name: me.name || 'تلميذ', subject, running, since: running ? startAt : null, total: me.today, cam: camOn, at: Date.now() });
+  channel.track({ name: me.name || 'تلميذ', subject, running, since: running ? startAt : null, total: me.today, cam: camOn, teacher: !!me.teacher, at: Date.now() });
 }
 let lastOrder = '';
 function renderGrid(){
   const list = Object.entries(peers).map(([k,v])=>({k, ...v}))
-    .sort((a,b)=> ((b.k===uid)-(a.k===uid)) || ((b.cam?1:0)-(a.cam?1:0)) || (b.running-a.running) || (a.k<b.k?-1:1));
+    .sort((a,b)=> ((b.teacher?1:0)-(a.teacher?1:0)) || ((b.k===uid)-(a.k===uid)) || ((b.cam?1:0)-(a.cam?1:0)) || (b.running-a.running) || (a.k<b.k?-1:1));
   $('count').textContent = list.filter(p=>p.running).length;
   const g = $('grid');
   if (!list.length) { g.innerHTML = '<div class="empty">كن أول من يبدأ المراجعة الآن 💪</div>'; lastOrder=''; return; }
@@ -191,8 +192,8 @@ function renderGrid(){
         `<div class="media"><div class="av" style="background:${color(p.k)}">${esc((p.name||'؟').trim().charAt(0))}</div><span class="camb"></span></div><div class="nm"></div><div class="sb"></div><div class="tm"></div>`;
       g.appendChild(n);
     }
-    n.classList.toggle('mine', p.k===uid); n.classList.toggle('brk', !p.running);
-    n.querySelector('.nm').textContent = (p.name||'') + (p.k===uid?' (أنت)':'');
+    n.classList.toggle('mine', p.k===uid); n.classList.toggle('teach', !!p.teacher); n.classList.toggle('brk', !p.running);
+    n.querySelector('.nm').textContent = (p.teacher?'👨‍🏫 الأستاذ ':'') + (p.name||'') + (p.k===uid?' (أنت)':'');
     n.querySelector('.sb').textContent = p.subject||'';
     n.querySelector('.tm').textContent = p.running && p.since ? hm((Date.now()-p.since)/1000) : 'استراحة';
     const m = n.querySelector('.media'), v = m.querySelector('video'), tr = vids[p.k];
