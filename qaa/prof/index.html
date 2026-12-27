@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة الأستاذ · قاعة المراجعة</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root{--navy:#0D1B2A;--bg:#08111c;--card:#122133;--line:#22364c;--gold:#E8B54A;--txt:#e9eef4;--mut:#8fa1b5;--ok:#3ecf8e;--bad:#f87171}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+  header{position:sticky;top:0;z-index:20;background:rgba(13,27,42,.96);border-bottom:2px solid var(--gold);padding:10px 14px;display:flex;align-items:center;gap:10px}
+  header h1{font-size:17px;flex:1}
+  header a{color:var(--gold);text-decoration:none;font-weight:700;font-size:14px}
+  main{max-width:1000px;margin:0 auto;padding:12px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+  .kpi b{display:block;font-size:22px;color:var(--gold)}
+  .kpi span{font-size:12px;color:var(--mut)}
+  .bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .bar input{flex:1;min-width:160px;background:#0e1a29;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:9px 12px;font-size:14px}
+  .chip{border:1px solid var(--line);background:#0e1a29;color:var(--txt);border-radius:20px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .chip.on{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:800}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+  .nm{font-weight:800;font-size:14px}
+  .meta{font-size:12px;color:var(--mut);margin-top:3px}
+  .nums{display:flex;gap:12px;font-size:13px;margin-top:5px;flex-wrap:wrap}
+  .nums b{color:var(--gold)}
+  .tag{font-size:11px;border-radius:10px;padding:2px 8px;margin-inline-start:6px}
+  .tag.on{background:#14532d;color:#bbf7d0}.tag.off{background:#7f1d1d;color:#fecaca}.tag.nev{background:#2a3d53;color:var(--mut)}
+  .wa{border:0;background:#166534;color:#fff;border-radius:10px;padding:8px 10px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+  .gate{max-width:480px;margin:60px auto;text-align:center;line-height:1.9}
+  .gate a{display:inline-block;margin-top:10px;background:var(--gold);color:var(--navy);padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none}
+  .empty{color:var(--mut);text-align:center;padding:20px}
+  @media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 لوحة الأستاذ · قاعة المراجعة</h1>
+  <a href="/qaa/">القاعة</a>
+</header>
+<main id="app" hidden>
+  <div class="kpis">
+    <div class="kpi"><b id="k1">0</b><span>راجعوا اليوم</span></div>
+    <div class="kpi"><b id="k2">0</b><span>ساعات هذا الأسبوع</span></div>
+    <div class="kpi"><b id="k3">0</b><span>نشطون هذا الأسبوع</span></div>
+    <div class="kpi"><b id="k4">0</b><span>غائبون منذ يومين+</span></div>
+  </div>
+  <div class="bar">
+    <input id="q" placeholder="ابحث باسم التلميذ…">
+    <button class="chip on" data-f="all">الكل</button>
+    <button class="chip" data-f="active">نشطون</button>
+    <button class="chip" data-f="away">غائبون</button>
+    <button class="chip" data-f="never">لم يراجعوا أبدًا</button>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+<div class="gate" id="gate" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows = [], filter = 'all';
+const today = new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Algiers'})); today.setHours(0,0,0,0);
+const daysAgo = d => d ? Math.round((today - new Date(d+'T00:00:00'))/86400000) : null;
+const hmin = m => m >= 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m}m`;
+function status(r){ const a=daysAgo(r.last_day); if (a===null) return 'never'; return a>=2 ? 'away' : 'active'; }
+function waNum(p){ p=String(p||'').replace(/\D/g,''); if(/^0[5-7]\d{8}$/.test(p)) return '213'+p.slice(1); if(/^213[5-7]\d{8}$/.test(p)) return p; return ''; }
+function render(){
+  const q=$('q').value.trim();
+  const list = rows.filter(r => (filter==='all'||status(r)===filter) && (!q || r.name.includes(q)));
+  $('list').innerHTML = list.length ? list.map(r => {
+    const st=status(r), a=daysAgo(r.last_day);
+    const tag = st==='active' ? '<span class="tag on">نشط</span>' : st==='away' ? `<span class="tag off">غائب منذ ${a} أيام</span>` : '<span class="tag nev">لم يراجع بعد</span>';
+    return `<div class="row"><div><div class="nm">${esc(r.name||'—')}${tag}</div>
+      <div class="meta">${esc([r.level,r.stream].filter(Boolean).join(' · '))}</div>
+      <div class="nums"><span>اليوم <b>${hmin(r.today)}</b></span><span>الأسبوع <b>${hmin(r.week)}</b></span><span>30 يومًا <b>${hmin(r.month)}</b></span><span>🔥 <b>${r.streak}</b> أيام</span></div></div>
+      <button class="wa" data-u="${esc(r.auth_uid)}">📄 تقرير للوليّ</button></div>`;
+  }).join('') : '<div class="empty">لا يوجد تلاميذ في هذا الاختيار</div>';
+}
+$('q').oninput = render;
+document.querySelector('.bar').onclick = e => { const f=e.target.dataset.f; if(!f) return; filter=f; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.f===f)); render(); };
+$('list').onclick = async e => {
+  const b=e.target.closest('.wa'); if(!b) return; const r=rows.find(x=>x.auth_uid===b.dataset.u);
+  const w = window.open('', '_blank');
+  const { data } = await sb.rpc('study_report_link', { p_uid: r.auth_uid });
+  if (!data || !data.ok) { if (w) w.close(); alert('تعذّر إنشاء التقرير'); return; }
+  const url = location.origin + '/qaa/r/?t=' + data.token;
+  const txt = `السلام عليكم، هذا تقرير مراجعة ${r.name} في مادة الفيزياء لهذا الأسبوع على منصة براح:\n${url}\nالأستاذ براح عبد الرشيد`;
+  const link = 'https://wa.me/' + waNum(r.phone) + '?text=' + encodeURIComponent(txt);
+  if (w) w.location = link; else location.href = link;
+};
+async function start(){
+  let s=null; try{ s=(await sb.auth.getSession()).data.session; }catch(e){}
+  const gate = h => { $('gate').innerHTML=h; $('gate').hidden=false; };
+  if (!s) { try{ sessionStorage.setItem('bp-next', location.href); }catch(e){} gate('سجّل الدخول أولًا.<br><a href="/">تسجيل الدخول</a>'); return; }
+  const { data, error } = await sb.rpc('study_teacher_overview');
+  if (error) { gate('هذه الصفحة للأستاذ فقط.'); return; }
+  rows = (data||[]).sort((a,b)=> b.week-a.week || b.month-a.month || String(a.name).localeCompare(b.name,'ar'));
+  $('k1').textContent = rows.filter(r=>r.today>0).length;
+  $('k2').textContent = (rows.reduce((t,r)=>t+r.week,0)/60).toFixed(1);
+  $('k3').textContent = rows.filter(r=>r.week>0).length;
+  $('k4').textContent = rows.filter(r=>status(r)==='away').length;
+  $('app').hidden=false; render();
+}
+start();
+</script>
+</body>
+</html>
