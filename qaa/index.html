@@ -125,6 +125,7 @@ const COLORS = ['#E8B54A','#7dd3fc','#86efac','#f9a8d4','#c4b5fd','#fdba74','#5e
 let me = null, uid = null, subject = 'المتابعة الزمنية', mode = 25;
 let running = false, startAt = 0, pausedLeft = null, unlogged = 0, lastTick = 0, cheersGot = 0;
 let channel = null, peers = {};
+let camResume = false;
 let room = null, camOn = false, camBusy = false, facing = 'user', camPage = 0, hiddenAt = 0; const vids = {}; const PAGE = 5;
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
@@ -148,12 +149,13 @@ async function flush(force){
 function showStats(){ $('today').textContent=me.today; $('week').textContent=me.week; $('cheers').textContent=cheersGot; }
 
 $('go').onclick = () => {
-  if (running) { pausedLeft = left(); running=false; $('go').textContent='▶ استئناف'; $('clock').classList.remove('run'); track(); return; }
+  if (running) { pausedLeft = left(); running=false; $('go').textContent='▶ استئناف'; $('clock').classList.remove('run'); if (camOn) { camResume=true; camCleanup(); toast('أُطفئت الكاميرا أثناء الاستراحة'); } track(); return; }
   const rem = pausedLeft ?? mode*60;
   startAt = Date.now() - (mode*60 - rem)*1000; running=true; lastTick=Date.now();
   $('go').textContent='⏸ استراحة'; $('clock').classList.add('run'); track();
+  if (camResume && !camOn) { camResume=false; camStart(); }
 };
-$('stop').onclick = async () => { running=false; pausedLeft=null; $('go').textContent='▶ ابدأ المراجعة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60); await flush(true); if (camOn) camCleanup(); track(); loadBoard(); };
+$('stop').onclick = async () => { running=false; pausedLeft=null; $('go').textContent='▶ ابدأ المراجعة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60); await flush(true); camResume=false; if (camOn) camCleanup(); track(); loadBoard(); };
 
 setInterval(async () => {
   const now = Date.now();
@@ -161,7 +163,7 @@ setInterval(async () => {
     unlogged += (now-lastTick)/1000; lastTick=now;
     const l = left(); $('clock').textContent = mmss(l);
     if (l <= 0) { running=false; pausedLeft=null; $('go').textContent='▶ جلسة جديدة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60);
-      toast('أحسنت! أنهيت '+mode+' دقيقة 🎉 خذ 5 دقائق راحة'); await flush(true); track(); loadBoard(); }
+      if (camOn) { camResume=true; camCleanup(); } toast('أحسنت! أنهيت '+mode+' دقيقة 🎉 خذ 5 دقائق راحة'); await flush(true); track(); loadBoard(); }
     else flush(false);
   }
   renderGrid();
@@ -239,7 +241,7 @@ function camCleanup(){
   camOn = false; $('cam').textContent = '📷 شغّل الكاميرا'; $('cam').classList.remove('on'); $('flip').hidden = true; $('pg').hidden = true;
   track(); renderGrid();
 }
-$('cam').onclick = () => camOn ? camCleanup() : camStart();
+$('cam').onclick = () => { camResume=false; camOn ? camCleanup() : camStart(); };
 $('flip').onclick = async () => {
   if (!room) return; facing = facing === 'user' ? 'environment' : 'user';
   const pub = room.localParticipant.getTrackPublication(L.Track.Source.Camera);
