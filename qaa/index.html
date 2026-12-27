@@ -284,7 +284,7 @@ function runQuiz(){
   const show = () => {
     if (i>=qs.length) { $('quiz').hidden=true; toast(good===3?'ممتاز! 3/3 🎉':`نتيجتك ${good}/3، راجع الوحدة مرة أخرى 💪`); return; }
     const q=qs[i], opts=q.a.map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);
-    $('qn').textContent=`السؤال ${i+1} من 3 · ${subject}`; $('qq').innerHTML=fmt(q.q);
+    $('qn').textContent=`السؤال ${i+1} من 3 · ${subject}`; $('qq').textContent=q.q;
     $('qas').innerHTML=opts.map((o,k)=>`<button class="qa" data-k="${k}">${fmt(o.t)}</button>`).join('');
     $('qas').onclick=e=>{ const b=e.target.closest('.qa'); if(!b||$('qas').dataset.lock) return; $('qas').dataset.lock=1;
       const o=opts[+b.dataset.k]; if(o.ok) good++; b.classList.add(o.ok?'ok':'no');
