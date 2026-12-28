@@ -2,335 +2,263 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>قاعة مراجعة الفيزياء · Berrah Physics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Study · الدراسة المباشرة · Berrah Physics</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/qaa/ls.css">
 <style>
-  :root{--navy:#0D1B2A;--bg:#08111c;--card:#122133;--line:#22364c;--gold:#E8B54A;--txt:#e9eef4;--mut:#8fa1b5;--ok:#3ecf8e}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
-  header{position:sticky;top:0;z-index:20;background:rgba(13,27,42,.96);backdrop-filter:blur(6px);border-bottom:2px solid var(--gold);padding:10px 14px;display:flex;align-items:center;gap:10px}
-  header h1{font-size:17px;flex:1}
-  header a{color:var(--gold);text-decoration:none;font-weight:700;font-size:14px}
-  .live{display:inline-flex;align-items:center;gap:6px;background:#1b2c40;border-radius:20px;padding:4px 10px;font-size:13px;font-weight:700}
-  .dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1.4s infinite}
-  @keyframes pulse{50%{opacity:.3}}
-  main{max-width:1000px;margin:0 auto;padding:12px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-  .me{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
-  .clock{font-variant-numeric:tabular-nums;font-size:46px;font-weight:800;letter-spacing:1px;direction:ltr;text-align:center}
-  .clock.run{color:var(--gold)}
-  .lbl{color:var(--mut);font-size:13px;margin-bottom:6px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-  .chip{border:1px solid var(--line);background:#0e1a29;color:var(--txt);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
-  .chip.on{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:800}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px;cursor:pointer}
-  .btn.go{background:var(--gold);color:var(--navy);flex:1}
-  .btn.stop{background:#2a3d53;color:var(--txt)}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-  @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
-  .stat{flex:1;background:#0e1a29;border-radius:12px;padding:8px;text-align:center}
-  .stat b{display:block;font-size:20px;color:var(--gold)}
-  .stat span{font-size:12px;color:var(--mut)}
-  h2{font-size:15px;margin:4px 0 10px;display:flex;align-items:center;gap:8px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-  .st{position:relative;background:linear-gradient(160deg,#16293f,#0f1d2d);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;text-align:center;overflow:hidden}
-  .st.mine{border-color:var(--gold)}
-  .st.brk{opacity:.6}
-  .st.teach{border:2px solid var(--gold);box-shadow:0 0 18px rgba(232,181,74,.35)}
-  .av{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:var(--navy)}
-  .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sb{font-size:12px;color:var(--mut);margin:2px 0 6px}
-  .tm{font-variant-numeric:tabular-nums;direction:ltr;font-weight:800;font-size:18px}
-  .cheer{position:absolute;z-index:3;top:6px;left:6px;border:0;background:#0b1622;border-radius:20px;padding:3px 8px;font-size:13px;cursor:pointer;color:var(--txt)}
-  .cheer:active{transform:scale(1.15)}
-  .empty{color:var(--mut);font-size:14px;text-align:center;padding:18px}
-  .lb{list-style:none}
-  .lb li{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
-  .lb li b{color:var(--gold);direction:ltr}
-  .gate{max-width:480px;margin:60px auto;text-align:center;line-height:1.9}
-  .gate a{display:inline-block;margin-top:10px;background:var(--gold);color:var(--navy);padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none}
-  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#000d;color:#fff;padding:10px 16px;border-radius:14px;opacity:0;transition:.35s;font-weight:700;z-index:50;pointer-events:none}
-  #toast.on{opacity:1;transform:translateX(-50%)}
-  .fire{position:fixed;font-size:34px;pointer-events:none;z-index:60;animation:rise 1.6s ease-out forwards}
-  @keyframes rise{to{transform:translateY(-160px) scale(1.6);opacity:0}}
-  .media{width:100%;aspect-ratio:4/3;border-radius:10px;background:#0b1622;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-  .media video{width:100%;height:100%;object-fit:cover}
-  .media .av{margin:0}
-  .media .av[hidden]{display:none}
-  .media .camb{position:absolute;bottom:4px;right:6px;font-size:12px;opacity:.8}
-  .camrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-  .btn.cam{background:#14532d;color:#dcfce7}
-  .btn.cam.on{background:#7f1d1d;color:#fee2e2}
-  .btn.sm{padding:8px 12px;font-size:13px;background:#2a3d53;color:var(--txt)}
-  .note{font-size:12px;color:var(--mut);line-height:1.7}
-  @media(max-width:520px){.clock{font-size:40px}.grid{grid-template-columns:repeat(2,1fr)}}
-  .modal{position:fixed;inset:0;background:#000b;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
-  .modal[hidden]{display:none}
-  .qbox{background:var(--card);border:1px solid var(--gold);border-radius:18px;max-width:440px;width:100%;padding:16px}
-  .qbox h3{font-size:16px;margin-bottom:4px}
-  .qbox .qn{color:var(--mut);font-size:12px;margin-bottom:10px}
-  .qbox .qq{font-weight:800;margin-bottom:10px;line-height:1.7}
-  .qa{display:block;width:100%;text-align:right;border:1px solid var(--line);background:#0e1a29;color:var(--txt);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:15px;cursor:pointer}
-  .qa bdi{direction:ltr;unicode-bidi:isolate}
-  .qa.ok{background:#14532d;border-color:var(--ok)}
-  .qa.no{background:#7f1d1d;border-color:#f87171}
+  .hero{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:4px 0 10px}
+  .hero h2{font-size:20px;margin:0}
+  .kpis{display:flex;gap:8px;flex-wrap:wrap}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:13px;color:var(--mut)}
+  .kpi b{color:var(--gold);font-size:17px;margin-left:4px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tools input{flex:1;min-width:180px}
+  .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  @media(min-width:760px){.rooms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1150px){.rooms{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .room{position:relative;border-radius:14px;overflow:hidden;background:#0b1622;border:1px solid var(--line);aspect-ratio:4/3;cursor:pointer}
+  .room.has{border-color:rgba(232,181,74,.55)}
+  .room video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .room .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;background:radial-gradient(circle at 50% 40%,#1b3150,#0b1622)}
+  .room .ov{position:absolute;inset:auto 0 0 0;z-index:2;padding:26px 10px 8px;background:linear-gradient(transparent,#000c);display:flex;align-items:flex-end;gap:6px}
+  .room .nm{flex:1;font-weight:800;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .room .ct{font-size:12px;color:#dbe4ee;white-space:nowrap}
+  .room .cam{position:absolute;top:8px;left:8px;z-index:3;background:#000a;border-radius:6px;padding:2px 6px;font-size:11px}
+  .room .ex{position:absolute;top:34px;left:8px;z-index:3;border:0;background:#000a;color:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px}
+  .room .en{border:0;background:var(--gold);color:var(--navy);font-weight:900;border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;min-height:36px;font-family:inherit}
+  .room.full .en{background:#2a3d53;color:var(--mut)}
+  #big .box{max-width:920px;padding:10px}
+  #bigv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+  #bigv video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#0b1622}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+  @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header>
-  <h1>📚 قاعة مراجعة الفيزياء</h1>
-  <span class="live"><span class="dot"></span><span id="count">0</span> يراجعون الآن</span>
-  <a href="/qaa/prof/" id="proflink" hidden>📊 لوحة الأستاذ</a>
+  <h1>🎥 Live Study · الدراسة المباشرة</h1>
+  <span class="live"><span class="dot"></span><span id="count">0</span> متصل الآن</span>
+  <a href="/qaa/prof/" id="proflink" hidden>📊 الإدارة</a>
   <a href="/">المنصة</a>
 </header>
 <main id="app" hidden>
-  <section class="panel">
-    <div class="me">
-      <div>
-        <div class="lbl">أي وحدة تراجع الآن؟</div>
-        <div class="chips" id="subjects"></div>
+  <div class="demo" id="demo" hidden></div>
+  <div class="hero">
+    <h2>ادرس مع الآخرين في أي وقت</h2>
+    <div class="kpis"><span class="kpi"><b id="kOnline">0</b>طالب متصل</span><span class="kpi"><b id="kRooms">0</b>غرفة نشطة</span></div>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="ابحث عن غرفة…" aria-label="ابحث عن غرفة">
+  </div>
+  <div class="chips" id="cats"></div>
+  <div class="rooms" id="rooms"></div>
+  <p class="note" style="margin-top:8px">الفيديو الحي يظهر لأول 4 غرف نشطة على الشاشة. الكاميرا والميكروفون مغلقان عند الدخول، ولا يُسجَّل أي بث.</p>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>📈 مراجعتي</h2>
+      <div class="stats">
+        <div class="stat"><b id="today">0</b><span>دقيقة اليوم</span></div>
+        <div class="stat"><b id="week">0</b><span>دقيقة هذا الأسبوع</span></div>
+        <div class="stat"><b id="streak">0</b><span>📅 أيام متتالية</span></div>
+        <div class="stat"><b id="rank">—</b><span>🏆 ترتيبي</span></div>
       </div>
-    </div>
-    <div class="clock" id="clock">25:00</div>
-    <div class="chips" id="modes" style="justify-content:center"></div>
-    <div class="row">
-      <button class="btn go" id="go">▶ ابدأ المراجعة</button>
-      <button class="btn stop" id="stop">■ إنهاء</button>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="today">0</b><span>دقيقة اليوم</span></div>
-      <div class="stat"><b id="week">0</b><span>دقيقة هذا الأسبوع</span></div>
-      <div class="stat"><b id="cheers">0</b><span>🔥 تشجيع وصلك</span></div>
-      <div class="stat"><b id="streak">0</b><span>📅 أيام متتالية</span></div>
-    </div>
-    <button class="btn sm" id="report" style="margin-top:10px;width:100%">📄 أرسل تقريري الأسبوعي إلى وليّي</button>
-  </section>
-
-  <section class="panel">
-    <h2>👥 معك في القاعة <span style="color:var(--mut);font-weight:400;font-size:12px">اضغط 🔥 لتشجّع زميلك</span></h2>
-    <div class="camrow">
-      <button class="btn cam" id="cam">📷 شغّل الكاميرا</button>
-      <button class="btn sm" id="flip" hidden>🔄 الكاميرا الأخرى</button>
-      <button class="btn sm" id="pg" hidden>👀 زملاء آخرون</button>
-    </div>
-    <div class="note" id="camnote">وجّه الكاميرا نحو كراسك ويديك، لا نحو وجهك. بدون صوت، ولا يُسجَّل شيء. شغّل كاميرتك لترى كاميرات زملائك.</div>
-    <div class="grid" id="grid" style="margin-top:10px"></div>
-  </section>
-
-  <section class="panel">
-    <h2>🏆 أكثر من راجع هذا الأسبوع</h2>
-    <ol class="lb" id="lb"></ol>
-  </section>
+      <button class="btn sm" id="report" style="margin-top:10px;width:100%">📄 أرسل تقريري الأسبوعي إلى وليّي</button>
+    </section>
+    <section class="panel">
+      <h2>🏆 أكثر من راجع هذا الأسبوع</h2>
+      <ol class="lb" id="lb"></ol>
+    </section>
+  </div>
 </main>
 <div class="gate" id="gate" hidden></div>
-<div id="toast"></div>
-<div class="modal" id="quiz" hidden><div class="qbox"><h3>🧠 3 أسئلة سريعة</h3><div class="qn" id="qn"></div><div class="qq" id="qq"></div><div id="qas"></div><button class="btn sm" id="qskip" style="margin-top:8px">تخطَّ</button></div></div>
+<div id="toast" role="status"></div>
+
+<div class="modal" id="rules" hidden><div class="box">
+  <h3>📜 قواعد الدراسة المباشرة</h3>
+  <ul>
+    <li>القاعة للدراسة فقط: وجّه الكاميرا نحو كراسك ويديك، ويمكنك الدراسة دون كاميرا.</li>
+    <li>الكاميرا والميكروفون مغلقان عند الدخول، ولا تُشغَّل إلا بقرارك.</li>
+    <li>الميكروفون متاح فقط في غرفة «المراجعة الجماعية»، وللحديث عن الدروس فقط.</li>
+    <li>ممنوع: إظهار معلومات شخصية (هاتف، عنوان، حسابات)، أو أي سلوك أو صورة غير لائقة.</li>
+    <li>لا رسائل خاصة داخل القاعات، ولا يُسجَّل أي بث.</li>
+    <li>زر ⚠ يبلّغ الأستاذ عن أي مخالفة، والمخالف يُمنع من الدخول.</li>
+  </ul>
+  <button class="btn go" id="accept" style="width:100%">أوافق على القواعد وأدخل</button>
+</div></div>
+
+<div class="modal" id="big" hidden><div class="box">
+  <div style="display:flex;align-items:center;gap:8px"><h3 id="bigt" style="flex:1;margin:0"></h3><button class="btn sm" id="bigx" aria-label="إغلاق">✕</button></div>
+  <div id="bigv"></div>
+  <button class="btn go" id="bigin" style="width:100%">ادخل الغرفة</button>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/qaa/quiz.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js"></script>
 <script>
+{
 const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SUBJECTS = ['المتابعة الزمنية','التحولات النووية','الظواهر الكهربائية','الميكانيك','التوازن الكيميائي','تمارين الباك'];
-const MODES = [{m:25,t:'25 دقيقة'},{m:50,t:'50 دقيقة'},{m:90,t:'90 دقيقة'}];
-const COLORS = ['#E8B54A','#7dd3fc','#86efac','#f9a8d4','#c4b5fd','#fdba74','#5eead4'];
-let me = null, uid = null, subject = 'المتابعة الزمنية', mode = 25;
-let running = false, startAt = 0, pausedLeft = null, unlogged = 0, lastTick = 0, cheersGot = 0;
-let channel = null, peers = {};
-let camResume = false;
-let room = null, camOn = false, camBusy = false, facing = 'user', camPage = 0, hiddenAt = 0; const vids = {}; const PAGE = 5;
+const L = window.LivekitClient;
+const DEMO = new URLSearchParams(location.search).has('demo');
+const MAXPREV = 4;
+let data = null, cat = 'all', q = '', liveOff = DEMO;
+const prev = new Map();          // slug -> {room, video}
+const visible = new Set();
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
-function fire(x, y){ const f=document.createElement('div'); f.className='fire'; f.textContent='🔥'; f.style.left=(x-17)+'px'; f.style.top=(y-17)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1700); }
-const mmss = s => { s=Math.max(0,Math.round(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
-const hm = s => { s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? `${h}:${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}` : mmss(s); };
-const color = k => COLORS[[...String(k)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const icon = id => (data.categories.find(c=>c.id===id)||{}).icon || '📚';
+const go = slug => { location.href = '/qaa/room/?r=' + encodeURIComponent(slug) + (DEMO ? '&demo=1' : ''); };
 
-function renderChips(){
-  $('subjects').innerHTML = SUBJECTS.map(s=>`<button class="chip ${s===subject?'on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
-  $('modes').innerHTML = MODES.map(o=>`<button class="chip ${o.m===mode?'on':''}" data-m="${o.m}">${o.t}</button>`).join('');
+function renderCats(){
+  $('cats').innerHTML = [{id:'all',name:'كل الغرف',icon:'✨'}, ...data.categories]
+    .map(c=>`<button class="chip ${c.id===cat?'on':''}" data-c="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</button>`).join('');
 }
-$('subjects').onclick = e => { const s=e.target.dataset.s; if(!s) return; subject=s; renderChips(); track(); };
-$('modes').onclick = e => { const m=+e.target.dataset.m; if(!m||running) return; mode=m; pausedLeft=null; $('clock').textContent=mmss(mode*60); renderChips(); };
-
-function left(){ return running ? mode*60 - (Date.now()-startAt)/1000 : (pausedLeft ?? mode*60); }
-async function flush(force){
-  const mins = Math.floor(unlogged/60);
-  if (mins >= (force?1:5)) { unlogged -= mins*60; const {data}=await sb.rpc('study_log',{p_subject:subject,p_minutes:mins}); if(data&&data.ok){ if(!me.today) refreshMe(); me.today+=mins; me.week+=mins; showStats(); } }
+function rooms(){
+  const k = q.trim().toLowerCase();
+  return data.rooms.filter(r => (cat==='all' || r.category===cat) &&
+    (!k || r.name.toLowerCase().includes(k) || (data.categories.find(c=>c.id===r.category)||{name:''}).name.toLowerCase().includes(k)))
+    .sort((a,b) => (b.count>0)-(a.count>0) || b.count-a.count);
 }
-function showStats(){ $('today').textContent=me.today; $('week').textContent=me.week; $('cheers').textContent=cheersGot; $('streak').textContent=me.streak||0; }
-
-$('go').onclick = () => {
-  if (running) { pausedLeft = left(); running=false; $('go').textContent='▶ استئناف'; $('clock').classList.remove('run'); if (camOn) { camResume=true; camCleanup(); toast('أُطفئت الكاميرا أثناء الاستراحة'); } track(); return; }
-  const rem = pausedLeft ?? mode*60;
-  startAt = Date.now() - (mode*60 - rem)*1000; running=true; lastTick=Date.now();
-  $('go').textContent='⏸ استراحة'; $('clock').classList.add('run'); track();
-  if (camResume && !camOn) { camResume=false; camStart(); }
-};
-$('stop').onclick = async () => { const studied = (mode*60 - left()) >= 600 && (running || pausedLeft!==null); running=false; pausedLeft=null; $('go').textContent='▶ ابدأ المراجعة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60); await flush(true); camResume=false; if (camOn) camCleanup(); track(); loadBoard(); if (studied) runQuiz(); };
-
-setInterval(async () => {
-  const now = Date.now();
-  if (running) {
-    unlogged += (now-lastTick)/1000; lastTick=now;
-    const l = left(); $('clock').textContent = mmss(l);
-    if (l <= 0) { running=false; pausedLeft=null; $('go').textContent='▶ جلسة جديدة'; $('clock').classList.remove('run'); $('clock').textContent=mmss(mode*60);
-      if (camOn) { camResume=true; camCleanup(); } toast('أحسنت! أنهيت '+mode+' دقيقة 🎉 خذ 5 دقائق راحة'); await flush(true); track(); loadBoard(); runQuiz(); }
-    else flush(false);
-  }
-  renderGrid();
-}, 1000);
-
-function track(){
-  if (!channel) return;
-  channel.track({ name: me.name || 'تلميذ', subject, running, since: running ? startAt : null, total: me.today, cam: camOn, teacher: !!me.teacher, at: Date.now() });
-}
-let lastOrder = '';
-function renderGrid(){
-  const list = Object.entries(peers).map(([k,v])=>({k, ...v}))
-    .sort((a,b)=> ((b.teacher?1:0)-(a.teacher?1:0)) || ((b.k===uid)-(a.k===uid)) || ((b.cam?1:0)-(a.cam?1:0)) || (b.running-a.running) || (a.k<b.k?-1:1));
-  $('count').textContent = list.filter(p=>p.running).length;
-  const g = $('grid');
-  if (!list.length) { g.innerHTML = '<div class="empty">كن أول من يبدأ المراجعة الآن 💪</div>'; lastOrder=''; return; }
-  const e0 = g.querySelector('.empty'); if (e0) e0.remove();
-  const keep = new Set(list.map(p=>p.k));
-  g.querySelectorAll('.st').forEach(n => { if (!keep.has(n.dataset.k)) n.remove(); });
-  for (const p of list) {
-    let n = g.querySelector(`.st[data-k="${CSS.escape(p.k)}"]`);
+function render(){
+  $('count').textContent = data.online; $('kOnline').textContent = data.online;
+  $('kRooms').textContent = data.rooms.filter(r=>r.count>0).length;
+  const list = rooms(), g = $('rooms');
+  if (!list.length) { g.innerHTML = '<div class="empty">لا توجد غرفة بهذا الاسم.</div>'; return; }
+  const keep = new Set(list.map(r=>r.slug));
+  g.querySelectorAll('.room').forEach(n => { if (!keep.has(n.dataset.s)) { io.unobserve(n); n.remove(); } });
+  for (const r of list) {
+    let n = g.querySelector(`.room[data-s="${CSS.escape(r.slug)}"]`);
     if (!n) {
-      n = document.createElement('div'); n.className='st'; n.dataset.k=p.k;
-      n.innerHTML = (p.k===uid?'':`<button class="cheer" data-to="${esc(p.k)}">🔥</button>`)+
-        `<div class="media"><div class="av" style="background:${color(p.k)}">${esc((p.name||'؟').trim().charAt(0))}</div><span class="camb"></span></div><div class="nm"></div><div class="sb"></div><div class="tm"></div>`;
-      g.appendChild(n);
+      n = document.createElement('div'); n.className = 'room'; n.dataset.s = r.slug; n.tabIndex = 0; n.setAttribute('role','button');
+      n.innerHTML = `<div class="ph">${esc(icon(r.category))}</div><span class="cam" hidden>📷</span><button class="ex" aria-label="تكبير">⤢</button><div class="ov"><span class="nm"></span><span class="ct"></span><button class="en">ادخل</button></div>`;
+      g.appendChild(n); io.observe(n);
     }
-    n.classList.toggle('mine', p.k===uid); n.classList.toggle('teach', !!p.teacher); n.classList.toggle('brk', !p.running);
-    n.querySelector('.nm').textContent = (p.teacher?'👨‍🏫 الأستاذ ':'') + (p.name||'') + (p.k===uid?' (أنت)':'');
-    n.querySelector('.sb').textContent = p.subject||'';
-    n.querySelector('.tm').textContent = p.running && p.since ? hm((Date.now()-p.since)/1000) : 'استراحة';
-    const m = n.querySelector('.media'), v = m.querySelector('video'), tr = vids[p.k];
-    if (tr && (!v || v._tr !== tr)) { if (v) v.remove(); const el = tr.attach(); el._tr = tr; el.muted = true; el.playsInline = true; m.querySelector('.av').hidden = true; m.prepend(el); }
-    else if (!tr && v) { v.remove(); m.querySelector('.av').hidden = false; }
-    m.querySelector('.camb').textContent = (!tr && p.cam) ? '📷' : '';
+    n.classList.toggle('has', r.count>0); n.classList.toggle('full', r.count>=r.max);
+    n.querySelector('.nm').textContent = r.name + (r.kind==='group' ? ' 🎙' : '');
+    n.querySelector('.ct').textContent = `👥 ${r.count}/${r.max}`;
+    n.querySelector('.en').textContent = r.count>=r.max ? 'ممتلئة' : 'ادخل';
+    let b = n.querySelector('.badge-live');
+    if (r.count>0 && !b) n.insertAdjacentHTML('afterbegin','<span class="badge-live"><i></i>LIVE</span>');
+    if (!r.count && b) b.remove();
+    g.appendChild(n);
   }
-  const order = list.map(p=>p.k).join(',');
-  if (order !== lastOrder) { lastOrder = order; for (const p of list) { const n = g.querySelector(`.st[data-k="${CSS.escape(p.k)}"]`); if (n && n !== g.lastElementChild) g.appendChild(n); } }
+  syncPreviews();
 }
-
-// ---- camera (LiveKit): camera only, low resolution, see others only while your own camera is on ----
-const L = window.LivekitClient;
-function camIds(){ return room ? [...room.remoteParticipants.values()].filter(p=>p.getTrackPublication(L.Track.Source.Camera)).map(p=>p.identity).sort() : []; }
-function applySubs(){
-  if (!room) return;
-  const ids = camIds(), pages = Math.max(1, Math.ceil(ids.length/PAGE)); camPage %= pages;
-  const show = new Set(ids.slice(camPage*PAGE, camPage*PAGE+PAGE));
-  for (const p of room.remoteParticipants.values()) { const pub = p.getTrackPublication(L.Track.Source.Camera); if (pub) pub.setSubscribed(show.has(p.identity)); }
-  $('pg').hidden = ids.length <= PAGE;
-}
-async function camStart(){
-  if (camBusy) return; camBusy = true; $('cam').disabled = true;
-  try {
-    const { data, error } = await sb.functions.invoke('livekit-token', { body: {} });
-    if (error || !data || !data.token) { toast('الكاميرا غير متاحة الآن'); return; }
-    room = new L.Room({ adaptiveStream: true, dynacast: true });
-    room.on(L.RoomEvent.TrackSubscribed, (t, pub, p) => { if (t.kind === 'video') { vids[p.identity] = t; renderGrid(); } });
-    room.on(L.RoomEvent.TrackUnsubscribed, (t, pub, p) => { if (vids[p.identity] === t) { delete vids[p.identity]; renderGrid(); } });
-    for (const ev of ['TrackPublished','TrackUnpublished','ParticipantConnected','ParticipantDisconnected']) room.on(L.RoomEvent[ev], applySubs);
-    room.on(L.RoomEvent.Disconnected, () => camCleanup());
-    await room.connect(data.url, data.token, { autoSubscribe: false });
-    await room.localParticipant.setCameraEnabled(true,
-      { facingMode: facing, resolution: { width: 320, height: 240, frameRate: 12 } },
-      { simulcast: false, videoEncoding: { maxBitrate: 150000, maxFramerate: 12 } });
-    const lp = room.localParticipant.getTrackPublication(L.Track.Source.Camera);
-    if (lp && lp.track) vids[uid] = lp.track;
-    camOn = true; $('cam').textContent = '⏹ أطفئ الكاميرا'; $('cam').classList.add('on'); $('flip').hidden = false;
-    applySubs(); track(); renderGrid();
-  } catch (e) { toast('لم نتمكن من تشغيل الكاميرا. اسمح للمتصفح باستعمالها.'); camCleanup(); }
-  finally { camBusy = false; $('cam').disabled = false; }
-}
-function camCleanup(){
-  const r = room; room = null; if (r) { try { r.disconnect(); } catch(e){} }
-  for (const k in vids) delete vids[k];
-  camOn = false; $('cam').textContent = '📷 شغّل الكاميرا'; $('cam').classList.remove('on'); $('flip').hidden = true; $('pg').hidden = true;
-  track(); renderGrid();
-}
-$('cam').onclick = () => { camResume=false; camOn ? camCleanup() : camStart(); };
-$('flip').onclick = async () => {
-  if (!room) return; facing = facing === 'user' ? 'environment' : 'user';
-  const pub = room.localParticipant.getTrackPublication(L.Track.Source.Camera);
-  try { await pub.track.restartTrack({ facingMode: facing, resolution: { width: 320, height: 240, frameRate: 12 } }); delete vids[uid]; renderGrid(); vids[uid] = pub.track; renderGrid(); } catch(e) { toast('لا توجد كاميرا أخرى'); }
+$('cats').onclick = e => { const b=e.target.closest('[data-c]'); if(!b) return; cat=b.dataset.c; renderCats(); render(); };
+$('q').oninput = e => { q = e.target.value; render(); };
+$('rooms').onclick = e => {
+  const n = e.target.closest('.room'); if (!n) return;
+  const r = data.rooms.find(x=>x.slug===n.dataset.s);
+  if (e.target.closest('.ex')) { openBig(r); return; }
+  if (r.count>=r.max) { toast('الغرفة ممتلئة، اختر غرفة أخرى'); return; }
+  go(r.slug);
 };
-$('pg').onclick = () => { camPage++; applySubs(); };
-// save minutes: switch the camera off when the page stays hidden for 1 minute
-setInterval(() => { if (camOn && hiddenAt && Date.now()-hiddenAt > 60000) { camCleanup(); toast('أُطفئت الكاميرا لأنك غادرت الصفحة'); } }, 5000);
+$('rooms').onkeydown = e => { if (e.key==='Enter' && e.target.classList.contains('room')) e.target.click(); };
 
-$('grid').onclick = e => {
-  const b = e.target.closest('.cheer'); if (!b || !channel) return;
-  channel.send({ type:'broadcast', event:'cheer', payload:{ to:b.dataset.to, from:me.name } });
-  const r=b.getBoundingClientRect(); fire(r.left+r.width/2, r.top); b.disabled=true; setTimeout(()=>b.disabled=false, 8000);
-};
-
-async function refreshMe(){ const {data}=await sb.rpc('study_me'); if(data&&data.ok){ me.streak=data.streak; showStats(); } }
-let sessionStart = 0;
-const isLtr = t => /[=·/^]|[a-zA-Z]{1,3}[⁰¹²³⁻⁺₀-₉]|^[A-Za-z]/.test(t);
-const fmt = t => isLtr(t) ? `<bdi>${esc(t)}</bdi>` : esc(t);
-function runQuiz(){
-  const bank = (window.QAA_QUIZ||{})[subject]; if (!bank || !bank.length) return;
-  const qs = [...bank].sort(()=>Math.random()-.5).slice(0,3); let i=0, good=0;
-  const show = () => {
-    if (i>=qs.length) { $('quiz').hidden=true; toast(good===3?'ممتاز! 3/3 🎉':`نتيجتك ${good}/3، راجع الوحدة مرة أخرى 💪`); return; }
-    const q=qs[i], opts=q.a.map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);
-    $('qn').textContent=`السؤال ${i+1} من 3 · ${subject}`; $('qq').textContent=q.q;
-    $('qas').innerHTML=opts.map((o,k)=>`<button class="qa" data-k="${k}">${fmt(o.t)}</button>`).join('');
-    $('qas').onclick=e=>{ const b=e.target.closest('.qa'); if(!b||$('qas').dataset.lock) return; $('qas').dataset.lock=1;
-      const o=opts[+b.dataset.k]; if(o.ok) good++; b.classList.add(o.ok?'ok':'no');
-      [...$('qas').children].forEach((c,k)=>{ if(opts[k].ok) c.classList.add('ok'); });
-      setTimeout(()=>{ delete $('qas').dataset.lock; i++; show(); }, 1100); };
+// ---- live previews: subscribe-only, lowest quality, at most 4 visible active rooms ----
+const io = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? visible.add(e.target.dataset.s) : visible.delete(e.target.dataset.s); syncPreviews(); }, {threshold:.3});
+function syncPreviews(){
+  if (liveOff || !data) return;
+  const want = new Set(rooms().filter(r=>r.count>0 && visible.has(r.slug)).slice(0, MAXPREV).map(r=>r.slug));
+  for (const [s,p] of prev) if (!want.has(s)) { stopPrev(s); }
+  for (const s of want) if (!prev.has(s)) startPrev(s);
+}
+async function token(slug){
+  const { data:t, error } = await sb.functions.invoke('livekit-token', { body:{ room:slug, preview:true } });
+  if (error || !t || !t.token) { if (error && error.context && error.context.status===503) { liveOff = true; $('demo').hidden=false; $('demo').textContent='⚠ البث المباشر غير مُعدّ بعد (مفاتيح LiveKit): الغرف تعمل، والفيديو لا يظهر.'; } return null; }
+  return t;
+}
+async function startPrev(slug, into){
+  const p = { room:null, vids:[] }; prev.set(into ? 'big:'+slug : slug, p);
+  const t = await token(slug); if (!t) { prev.delete(into ? 'big:'+slug : slug); return; }
+  const room = new L.Room({ adaptiveStream:true, dynacast:true }); p.room = room;
+  const want = into ? 4 : 1;
+  const pick = () => {
+    const pubs = [...room.remoteParticipants.values()].map(x=>x.getTrackPublication(L.Track.Source.Camera)).filter(Boolean);
+    pubs.forEach((pub,i) => { pub.setSubscribed(i < want); if (i < want && pub.setVideoQuality) pub.setVideoQuality(into ? L.VideoQuality.MEDIUM : L.VideoQuality.LOW); });
   };
-  $('quiz').hidden=false; show();
+  room.on(L.RoomEvent.TrackSubscribed, (tr) => {
+    if (tr.kind !== 'video') return;
+    const el = tr.attach(); el.muted = true; el.playsInline = true; p.vids.push(el);
+    if (into) { $('bigv').appendChild(el); return; }
+    const n = document.querySelector(`.room[data-s="${CSS.escape(slug)}"]`);
+    if (n) { n.querySelectorAll('video').forEach(v=>v.remove()); n.prepend(el); n.querySelector('.cam').hidden = false; }
+  });
+  room.on(L.RoomEvent.TrackUnsubscribed, (tr) => { tr.detach().forEach(el=>el.remove()); pick(); });
+  for (const ev of ['TrackPublished','TrackUnpublished','ParticipantConnected','ParticipantDisconnected']) room.on(L.RoomEvent[ev], pick);
+  try { await room.connect(t.url, t.token, { autoSubscribe:false }); pick(); } catch(e) { stopPrev(into ? 'big:'+slug : slug); }
 }
-$('qskip').onclick = () => { $('quiz').hidden=true; };
+function stopPrev(key){
+  const p = prev.get(key); prev.delete(key); if (!p) return;
+  try { p.room && p.room.disconnect(); } catch(e){}
+  p.vids.forEach(v=>v.remove());
+  const n = document.querySelector(`.room[data-s="${CSS.escape(key)}"]`); if (n) n.querySelector('.cam').hidden = true;
+}
+let bigSlug = null;
+function openBig(r){
+  bigSlug = r.slug; $('bigt').textContent = `${r.name} · 👥 ${r.count}`; $('bigv').innerHTML = r.count ? '' : '<div class="empty">لا أحد في الغرفة الآن، كن الأول!</div>';
+  $('big').hidden = false; if (r.count && !liveOff) startPrev(r.slug, true);
+}
+function closeBig(){ $('big').hidden = true; if (bigSlug) stopPrev('big:'+bigSlug); bigSlug = null; }
+$('bigx').onclick = closeBig; $('big').onclick = e => { if (e.target.id==='big') closeBig(); };
+$('bigin').onclick = () => { const s = bigSlug; closeBig(); go(s); };
+addEventListener('keydown', e => { if (e.key==='Escape' && !$('big').hidden) closeBig(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) for (const k of [...prev.keys()]) stopPrev(k); else syncPreviews(); });
+
+// ---- my stats + weekly leaderboard (unchanged from the study room) ----
+async function loadMe(){
+  const { data:m } = await sb.rpc('study_me'); if (!m || !m.ok) return m;
+  $('today').textContent = m.today; $('week').textContent = m.week; $('streak').textContent = m.streak||0;
+  if (m.teacher) $('proflink').hidden = false; return m;
+}
+async function loadBoard(meName){
+  const { data:b } = await sb.rpc('study_leaderboard');
+  $('lb').innerHTML = (b&&b.length) ? b.slice(0,10).map((r,i)=>`<li><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(r.name)}</span><b>${Math.floor(r.minutes/60)}h ${r.minutes%60}m</b></li>`).join('') : '<div class="empty">لا أحد بعد هذا الأسبوع، كن الأول!</div>';
+  const i = (b||[]).findIndex(r=>r.name===meName); $('rank').textContent = i>=0 ? i+1 : '—';
+}
 $('report').onclick = async () => {
-  const { data } = await sb.rpc('study_report_link'); if (!data || !data.ok) { toast('تعذّر إنشاء التقرير'); return; }
-  const url = location.origin + '/qaa/r/?t=' + data.token;
-  const txt = 'تقرير مراجعتي في الفيزياء هذا الأسبوع على منصة براح:\n' + url;
-  location.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  if (DEMO) { toast('غير متاح في الوضع التجريبي'); return; }
+  const { data:d } = await sb.rpc('study_report_link'); if (!d || !d.ok) { toast('تعذّر إنشاء التقرير'); return; }
+  location.href = 'https://wa.me/?text=' + encodeURIComponent('تقرير مراجعتي في الفيزياء هذا الأسبوع على منصة براح:\n' + location.origin + '/qaa/r/?t=' + d.token);
+};
+$('accept').onclick = async () => {
+  if (!DEMO) { const { data:a } = await sb.rpc('ls_accept_rules'); if (!a || !a.ok) { toast('تعذّر الحفظ، أعد المحاولة'); return; } }
+  data.rules = true; $('rules').hidden = true; try { if (DEMO) localStorage.setItem('ls-demo-rules','1'); } catch(e){}
 };
 
-async function loadBoard(){
-  const { data } = await sb.rpc('study_leaderboard');
-  $('lb').innerHTML = (data&&data.length) ? data.slice(0,10).map((r,i)=>`<li><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(r.name)}</span><b>${Math.floor(r.minutes/60)}h ${r.minutes%60}m</b></li>`).join('') : '<div class="empty">لا أحد بعد هذا الأسبوع، كن الأول!</div>';
+async function refresh(){ const { data:d } = await sb.rpc('ls_rooms'); if (d && d.ok) { data = d; render(); } }
+function demoData(){
+  const C=[['silent','Silent Study · دراسة صامتة','🤫'],['focus','Deep Focus · تركيز عميق','🎯'],['bac','BAC Preparation · التحضير للباك','🎓'],['physics','Physics Study · الفيزياء','⚛️'],['math','Mathematics Study · الرياضيات','📐'],['group','Group Study · مراجعة جماعية','👥'],['night','Night Study · مراجعة ليلية','🌙']];
+  const R=[['silent-room','القاعة الصامتة','silent','silent',30,6],['deep-focus','تركيز عميق 50/10','focus','silent',20,3],['bac-2027','التحضير لباك 2027','bac','silent',30,11],['qaa-physics','قاعة الفيزياء','physics','silent',30,4],['math-room','قاعة الرياضيات','math','silent',20,0],['group-study','المراجعة الجماعية','group','group',8,2],['night-study','المراجعة الليلية','night','silent',30,0]];
+  let rules = false; try { rules = !!localStorage.getItem('ls-demo-rules'); } catch(e){}
+  return { ok:true, rules, online:26, categories:C.map(([id,name,icon])=>({id,name,icon})), rooms:R.map(([slug,name,category,kind,max,count])=>({slug,name,category,kind,max,count})) };
 }
 
 async function start(){
-  let s=null; try{ s=(await sb.auth.getSession()).data.session; }catch(e){}
-  const gate = h => { $('gate').innerHTML=h; $('gate').hidden=false; };
-  if (!s) { try{ sessionStorage.setItem('bp-next', location.href); }catch(e){} gate('سجّل الدخول إلى المنصة لتدخل قاعة المراجعة.<br><a href="/">تسجيل الدخول</a>'); return; }
-  uid = s.user.id;
-  const { data, error } = await sb.rpc('study_me');
+  const gate = h => { $('gate').innerHTML = h; $('gate').hidden = false; };
+  if (DEMO) {
+    data = demoData(); $('app').hidden = false; $('demo').hidden = false;
+    $('demo').textContent = '🧪 وضع تجريبي: غرف وأرقام وهمية للعرض فقط، دون اتصال بالمنصة ولا بث حقيقي.';
+    $('lb').innerHTML = '<div class="empty">الترتيب يظهر في الوضع الحقيقي</div>';
+    renderCats(); render(); if (!data.rules) $('rules').hidden = false; return;
+  }
+  let s = null; try { s = (await sb.auth.getSession()).data.session; } catch(e){}
+  if (!s) { try{ sessionStorage.setItem('bp-next', location.href); }catch(e){} gate('سجّل الدخول إلى المنصة لتدخل الدراسة المباشرة.<br><a href="/">تسجيل الدخول</a>'); return; }
+  const { data:d, error } = await sb.rpc('ls_rooms');
   if (error) { gate('تعذّر الاتصال، أعد المحاولة.'); return; }
-  if (!data.ok) { gate(data.error==='no_sub' ? 'قاعة المراجعة متاحة للمشتركين في المنصة.<br><a href="/">اشترك الآن</a>' : 'سجّل الدخول أولًا.<br><a href="/">تسجيل الدخول</a>'); return; }
-  me = data; $('app').hidden=false; if (me.teacher) $('proflink').hidden=false; renderChips(); showStats(); loadBoard();
-  channel = sb.channel('study-room', { config:{ presence:{ key: uid } } });
-  channel.on('presence', {event:'sync'}, () => {
-    const st = channel.presenceState(); peers = {};
-    for (const k in st) { const v = st[k][st[k].length-1]; if (v) peers[k] = v; }
-    renderGrid();
-  });
-  channel.on('broadcast', {event:'cheer'}, ({payload}) => {
-    if (payload.to !== uid) return; cheersGot++; showStats();
-    toast('🔥 ' + (payload.from||'زميلك') + ' يشجّعك! واصل');
-    fire(window.innerWidth/2, window.innerHeight-90);
-  });
-  channel.subscribe(st => { if (st==='SUBSCRIBED') track(); });
-  setInterval(loadBoard, 120000);
+  if (!d.ok) { gate(d.error==='no_sub' ? 'الدراسة المباشرة متاحة للمشتركين في المنصة.<br><a href="/">اشترك الآن</a>' : 'سجّل الدخول أولًا.<br><a href="/">تسجيل الدخول</a>'); return; }
+  data = d; $('app').hidden = false; renderCats(); render();
+  if (d.banned) { $('demo').hidden = false; $('demo').textContent = '⛔ أنت ممنوع مؤقتًا من الدراسة المباشرة حتى ' + new Date(d.banned).toLocaleDateString('ar-DZ') + '.'; }
+  else if (!d.rules) $('rules').hidden = false;
+  const m = await loadMe(); loadBoard(m && m.name);
+  setInterval(refresh, 30000); setInterval(() => loadBoard(m && m.name), 120000);
 }
-document.addEventListener('visibilitychange', () => { hiddenAt = document.hidden ? Date.now() : 0; if (document.hidden) flush(true); });
 start();
+}
 </script>
 </body>
 </html>

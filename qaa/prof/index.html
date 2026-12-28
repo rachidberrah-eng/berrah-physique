@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة الأستاذ · قاعة المراجعة</title>
+<title>لوحة الأستاذ · Live Study</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icon-192.png">
 <style>
@@ -39,10 +39,13 @@
 </head>
 <body>
 <header>
-  <h1>📊 لوحة الأستاذ · قاعة المراجعة</h1>
-  <a href="/qaa/">القاعة</a>
+  <h1>📊 لوحة الأستاذ · Live Study</h1>
+  <a href="/qaa/">الغرف</a>
 </header>
 <main id="app" hidden>
+  <div class="bar" id="tabs" style="margin-bottom:12px"><button class="chip on" data-tab="stu">👥 مراجعة التلاميذ</button><button class="chip" data-tab="live">🎥 إدارة الغرف والإشراف</button></div>
+  <div id="live" hidden></div>
+  <div id="stu">
   <div class="kpis">
     <div class="kpi"><b id="k1">0</b><span>راجعوا اليوم</span></div>
     <div class="kpi"><b id="k2">0</b><span>ساعات هذا الأسبوع</span></div>
@@ -57,9 +60,11 @@
     <button class="chip" data-f="never">لم يراجعوا أبدًا</button>
   </div>
   <div class="list" id="list"></div>
+  </div>
 </main>
 <div class="gate" id="gate" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/qaa/prof/live.js" defer></script>
 <script>
 const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
 const $ = id => document.getElementById(id);
@@ -83,7 +88,7 @@ function render(){
   }).join('') : '<div class="empty">لا يوجد تلاميذ في هذا الاختيار</div>';
 }
 $('q').oninput = render;
-document.querySelector('.bar').onclick = e => { const f=e.target.dataset.f; if(!f) return; filter=f; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.f===f)); render(); };
+document.querySelectorAll('.bar')[1].onclick = e => { const f=e.target.dataset.f; if(!f) return; filter=f; document.querySelectorAll('[data-f]').forEach(c=>c.classList.toggle('on',c.dataset.f===f)); render(); };
 $('list').onclick = async e => {
   const b=e.target.closest('.wa'); if(!b) return; const r=rows.find(x=>x.auth_uid===b.dataset.u);
   const w = window.open('', '_blank');
@@ -106,6 +111,7 @@ async function start(){
   $('k3').textContent = rows.filter(r=>r.week>0).length;
   $('k4').textContent = rows.filter(r=>status(r)==='away').length;
   $('app').hidden=false; render();
+  if (window.LiveAdmin) window.LiveAdmin.init(sb);
 }
 start();
 </script>
