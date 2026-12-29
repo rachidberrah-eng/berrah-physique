@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الواجب المنزلي · Berrah Physics</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root{--navy:#0D1B2A;--gold:#E8B54A;--bg:#0b1420;--card:#13202f;--txt:#e8edf3;--mut:#93a1b2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:2px solid var(--gold);padding:10px 14px;display:flex;align-items:center;gap:10px}
+  header a{color:var(--gold);text-decoration:none;font-weight:700;font-size:15px}
+  header h1{margin:0;font-size:18px;flex:1}
+  #info{max-width:900px;margin:12px auto 0;padding:0 8px}
+  .hw{background:var(--card);border:1px solid #24364a;border-radius:14px;padding:14px 16px;line-height:1.8}
+  .hw h2{margin:0 0 4px;font-size:19px;color:#fff}
+  .due{display:inline-block;background:rgba(232,181,74,.15);color:var(--gold);border:1px solid rgba(232,181,74,.4);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+  .note{white-space:pre-wrap;margin-top:8px;color:#d6dee8}
+  .rule{margin-top:10px;font-size:13px;color:var(--mut)}
+  .card{max-width:520px;margin:40px auto;background:var(--card);border:1px solid #24364a;border-radius:14px;padding:22px;text-align:center;line-height:1.8}
+  .btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border:0;border-radius:10px;padding:10px 18px;text-decoration:none;cursor:pointer;font-size:15px}
+  #pages{max-width:900px;margin:0 auto;padding:12px 8px 40px}
+  #pages canvas,#pages img{display:block;width:100%;height:auto;background:#fff;border-radius:6px;margin:0 auto 12px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+  #teacher{max-width:900px;margin:10px auto 0;padding:0 8px}
+  #teacher details{background:var(--card);border:1px solid #24364a;border-radius:12px;padding:10px 14px}
+  #teacher summary{cursor:pointer;font-weight:700}
+  #teacher label{display:block;margin-top:8px;font-size:13px;color:var(--mut)}
+  #teacher input,#teacher textarea{display:block;width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid #33475e;background:#0e1926;color:var(--txt);font:inherit}
+  #teacher .small{font-size:12px;color:var(--mut)}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>📒 الواجب المنزلي</h1><a href="/">← المنصة</a></header>
+<div id="teacher" hidden>
+  <details><summary>نشر واجب جديد (يحلّ محل الواجب الحالي)</summary>
+    <label>العنوان<input id="tTitle" placeholder="مثلًا: تمرين 3 ص 45 — حركة القذيفة"></label>
+    <label>يُسلَّم يوم<input id="tDue" type="date"></label>
+    <label>ملاحظة للتلاميذ (اختيارية)<textarea id="tNote" rows="3" placeholder="مثلًا: يُحلّ في الكراس، ويُعرض عند الدخول"></textarea></label>
+    <label>الملف: PDF، أو صورة أو عدة صور للتمارين<input id="tFile" type="file" accept="application/pdf,image/*" multiple></label>
+    <div class="small">الصور تُصغَّر تلقائيًا. الحد الإجمالي نحو 5 ميغا.</div>
+    <button class="btn" id="tSave" style="margin-top:10px">نشر الواجب</button>
+  </details>
+</div>
+<div id="info"></div>
+<div id="msg" class="card" hidden></div>
+<div id="pages"></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+import * as pdfjs from '/pdfjs/build/pdf.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/build/pdf.worker.mjs';
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
+function msg(h){ $('msg').innerHTML = h; $('msg').hidden = false; }
+const DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const fmt = d => { const x = new Date(d + 'T12:00:00'); return DAYS[x.getDay()] + ' ' + x.getDate() + '/' + (x.getMonth()+1) + '/' + x.getFullYear(); };
+
+async function renderPdf(b64, box){
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const doc = await pdfjs.getDocument({ data: bytes }).promise;
+  const scale = Math.min(3, Math.max(1.5, (window.devicePixelRatio || 1) * Math.min(box.clientWidth || 800, 900) / 595));
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n), vp = page.getViewport({ scale });
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    box.appendChild(c);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  }
+}
+
+async function load(){
+  let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch (e) {}
+  if (!sess) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
+    msg('سجّل الدخول إلى المنصة أولًا لترى الواجب المنزلي.<br><br><a class="btn" href="/">تسجيل الدخول</a>'); return; }
+  let teacher = false; try { teacher = (await sb.rpc('bs_is_teacher')).data === true; } catch (e) {}
+  $('teacher').hidden = !teacher;
+  const { data, error } = await sb.rpc('homework_get');
+  if (error) { msg('تعذّر الاتصال، أعد المحاولة.'); return; }
+  $('pages').innerHTML = ''; $('info').innerHTML = '';
+  if (!data.ok) {
+    if (data.error === 'login') { msg('سجّل الدخول أولًا.<br><br><a class="btn" href="/">تسجيل الدخول</a>'); return; }
+    msg('لا يوجد واجب منزلي منشور حاليًا.'); return;
+  }
+  $('msg').hidden = true;
+  $('info').innerHTML = '<div class="hw"><h2>' + esc(data.title) + '</h2>'
+    + (data.due ? '<span class="due">📅 يُسلَّم يوم ' + esc(fmt(data.due)) + '</span>' : '')
+    + (data.note ? '<div class="note">' + esc(data.note) + '</div>' : '')
+    + '<div class="rule">⚠️ الواجب المنزلي إجباري: من لم ينجزه لا يدخل القسم، ويحلّه أولًا في المكتب.</div></div>';
+  document.title = data.title + ' · الواجب المنزلي';
+  const box = $('pages');
+  try {
+    for (const f of data.files || []) {
+      if (f.mime === 'application/pdf') await renderPdf(f.b64, box);
+      else { const im = new Image(); im.alt = data.title; im.src = 'data:' + f.mime + ';base64,' + f.b64; box.appendChild(im); }
+    }
+  } catch (e) { msg('تعذّر عرض الملف.'); }
+}
+
+// teacher: images are resized to 1600 px (JPEG) so several photos stay small
+const readB64 = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(f); });
+async function shrink(file){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+}
+const nextSession = () => { // next Friday or Saturday (session days)
+  const d = new Date(); for (let k = 1; k <= 7; k++) { const x = new Date(d.getTime() + k * 864e5); if (x.getDay() === 5 || x.getDay() === 6) return x.toISOString().slice(0, 10); }
+  return '';
+};
+$('tDue').value = nextSession();
+$('tSave').onclick = async () => {
+  const list = [...$('tFile').files];
+  if (!list.length) { toast('اختر ملف PDF أو صورة'); return; }
+  $('tSave').disabled = true; $('tSave').textContent = '… جارٍ النشر';
+  try {
+    const files = [];
+    for (const f of list) {
+      if (f.type === 'application/pdf') { if (f.size > 5.5e6) { toast('ملف PDF كبير جدًا (الحد 5 ميغا)'); return; } files.push({ mime: 'application/pdf', b64: await readB64(f) }); }
+      else if (f.type.startsWith('image/')) files.push({ mime: 'image/jpeg', b64: await shrink(f) });
+    }
+    if (!files.length) { toast('نوع الملف غير مقبول'); return; }
+    if (files.reduce((a, f) => a + f.b64.length, 0) > 7.5e6) { toast('الملفات كبيرة جدًا: قلّل عدد الصور'); return; }
+    const { data, error } = await sb.rpc('homework_set', { p_title: $('tTitle').value, p_due: $('tDue').value || null, p_note: $('tNote').value, p_files: files });
+    if (error || !data.ok) { toast('لم يُنشر: ' + ((data && data.error) || (error && error.message) || 'خطأ')); return; }
+    toast('نُشر الواجب الجديد وحلّ محل السابق'); $('tFile').value = ''; load();
+  } finally { $('tSave').disabled = false; $('tSave').textContent = 'نشر الواجب'; }
+};
+load();
+</script>
+</body>
+</html>
