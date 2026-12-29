@@ -1,0 +1,12 @@
+{
+  "name": "Berrah Circuit",
+  "short_name": "Berrah Circuit",
+  "description": "Simulateur de schémas électriques — محاكي المخططات الكهربائية",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0d1b2a",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
