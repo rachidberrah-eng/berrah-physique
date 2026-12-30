@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مفاتيح Berrah Circuit</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root{--navy:#0D1B2A;--gold:#E8B54A;--bg:#0b1420;--card:#13202f;--txt:#e8edf3;--mut:#93a1b2;--line:#24364a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:2px solid var(--gold);padding:10px 14px;display:flex;align-items:center;gap:10px}
+  header a{color:var(--gold);text-decoration:none;font-weight:700;font-size:15px}
+  header h1{margin:0;font-size:18px;flex:1}
+  main{max-width:900px;margin:0 auto;padding:12px 10px 40px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .box h2{margin:0 0 8px;font-size:16px;color:var(--gold)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{display:block;font-size:13px;color:var(--mut)}
+  input,select{display:block;width:100%;margin-top:3px;padding:9px;border-radius:9px;border:1px solid #33475e;background:#0e1926;color:var(--txt);font:inherit}
+  .btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border:0;border-radius:10px;padding:9px 16px;text-decoration:none;cursor:pointer;font-size:14px;font-family:inherit}
+  .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);font-weight:700;padding:5px 10px;font-size:12px}
+  .btn.red{background:transparent;color:#ff8a80;border:1px solid #ff8a80;font-weight:700;padding:5px 10px;font-size:12px}
+  .new{display:none;margin-top:12px;background:#0e1926;border:1px dashed var(--gold);border-radius:12px;padding:12px;text-align:center}
+  .new .k{font:800 22px ui-monospace,Consolas,monospace;color:#fff;letter-spacing:1px;direction:ltr;margin:6px 0;user-select:all}
+  .key{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .key:first-of-type{border-top:0}
+  .key .who{flex:1 1 220px}
+  .key .who b{font-size:15px}
+  .key .code{font:700 13px ui-monospace,Consolas,monospace;direction:ltr;color:#cfe;user-select:all}
+  .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+  .ok{background:rgba(76,175,80,.18);color:#8fdc93}.wait{background:rgba(232,181,74,.15);color:var(--gold)}.bad{background:rgba(244,67,54,.18);color:#ff8a80}
+  .mut{color:var(--mut);font-size:12px}
+  .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .card{max-width:520px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center;line-height:1.8}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
+  #toast.on{opacity:1}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>🔑 مفاتيح Berrah Circuit</h1><a href="/circuit/">البرنامج ←</a></header>
+<main id="main" hidden>
+  <div class="box">
+    <h2>مفتاح جديد (بعد التأكد من الدفع: 3000 دج للسنة)</h2>
+    <div class="grid">
+      <label>اسم الأستاذ<input id="nHolder" placeholder="مثلًا: أ. محمد بن علي"></label>
+      <label>الهاتف<input id="nPhone" inputmode="tel" dir="ltr" placeholder="0555 12 34 56"></label>
+      <label>المدة<select id="nMonths"><option value="12">سنة</option><option value="24">سنتان</option><option value="6">6 أشهر</option><option value="1">شهر (تجربة)</option></select></label>
+      <label>ملاحظة<input id="nNote" placeholder="مثلًا: ثانوية… / وصل رقم…"></label>
+    </div>
+    <div style="margin-top:10px"><button class="btn" id="create">إنشاء المفتاح</button></div>
+    <div class="new" id="new">
+      <div class="mut">المفتاح الجديد (تبدأ السنة يوم يفعّله الأستاذ):</div>
+      <div class="k" id="newKey"></div>
+      <button class="btn ghost" id="copy">نسخ</button>
+      <a class="btn" id="wa" target="_blank" rel="noreferrer" style="padding:5px 12px;font-size:13px">إرساله على واتساب</a>
+    </div>
+  </div>
+  <div class="box">
+    <h2>المفاتيح <span class="mut" id="count"></span></h2>
+    <input id="q" placeholder="بحث بالاسم أو الهاتف أو المفتاح…" style="margin-bottom:6px">
+    <div id="list"></div>
+  </div>
+</main>
+<div id="msg" class="card" hidden></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
+function msg(h){ $('msg').innerHTML = h; $('msg').hidden = false; $('main').hidden = true; }
+const day = d => d ? new Date(d).toLocaleDateString('fr-DZ') : '';
+const waPhone = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('0') ? '213' + d.slice(1) : d; };
+const waText = k => 'السلام عليكم، هذا مفتاح تفعيل Berrah Circuit (سنة، على جهازين):\n' + k + '\n\nافتح البرنامج ← «فعّل الاشتراك» ← اكتب المفتاح ← تفعيل.\nالبرنامج على الإنترنت: https://berrah.app/circuit/';
+let KEYS = [];
+
+function status(k){
+  if (k.revoked) return '<span class="pill bad">ملغى</span>';
+  if (!k.expires) return '<span class="pill wait">لم يُفعَّل بعد</span>';
+  const left = Math.ceil((new Date(k.expires) - Date.now()) / 864e5);
+  if (left <= 0) return '<span class="pill bad">انتهى ' + day(k.expires) + '</span>';
+  return '<span class="pill ' + (left <= 15 ? 'wait' : 'ok') + '">ساري حتى ' + day(k.expires) + ' (' + left + ' يومًا)</span>';
+}
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const ks = KEYS.filter(k => !q || [k.holder, k.phone, k.key, k.note].some(v => String(v || '').toLowerCase().includes(q)));
+  $('count').textContent = '(' + KEYS.length + ')';
+  $('list').innerHTML = ks.length ? ks.map(k => '<div class="key">'
+    + '<div class="who"><b>' + esc(k.holder) + '</b> ' + status(k)
+    + '<div class="code">' + esc(k.key) + '</div>'
+    + '<div class="mut">' + (k.phone ? '📞 ' + esc(k.phone) + ' · ' : '') + 'الأجهزة: ' + k.devices.length + '/2'
+    + (k.devices.length ? ' (' + k.devices.map(d => esc(d.name || '?')).join('، ') + ')' : '')
+    + (k.note ? ' · ' + esc(k.note) : '') + '</div></div>'
+    + '<div class="acts">'
+    + '<button class="btn ghost" data-a="extend" data-id="' + k.id + '">+ سنة</button>'
+    + (k.devices.length ? '<button class="btn ghost" data-a="reset_devices" data-id="' + k.id + '">مسح الأجهزة</button>' : '')
+    + (k.phone ? '<a class="btn ghost" target="_blank" rel="noreferrer" href="https://wa.me/' + waPhone(k.phone) + '?text=' + encodeURIComponent(waText(k.key)) + '">واتساب</a>' : '')
+    + (k.revoked ? '<button class="btn ghost" data-a="unrevoke" data-id="' + k.id + '">إعادة تفعيل</button>'
+                 : '<button class="btn red" data-a="revoke" data-id="' + k.id + '">إلغاء</button>')
+    + '</div></div>').join('') : '<div class="mut">لا توجد مفاتيح بعد.</div>';
+}
+async function load(){
+  const { data, error } = await sb.rpc('circuit_keys_list');
+  if (error) { toast('تعذّر الاتصال'); return; }
+  if (!data.ok) { msg('هذه الصفحة للأستاذ فقط.'); return; }
+  KEYS = data.keys; render();
+}
+$('q').oninput = render;
+$('list').onclick = async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a, k = KEYS.find(x => String(x.id) === b.dataset.id);
+  const ask = { extend: 'إضافة سنة لمفتاح ' + k.holder + '؟', reset_devices: 'مسح أجهزة ' + k.holder + '؟ سيفعّل المفتاح من جديد على جهازيه.', revoke: 'إلغاء مفتاح ' + k.holder + '؟ سيتوقف البرنامج عنده.', unrevoke: 'إعادة تفعيل مفتاح ' + k.holder + '؟' }[a];
+  if (!confirm(ask)) return;
+  const { data, error } = await sb.rpc('circuit_key_action', { p_id: k.id, p_action: a, p_months: 12 });
+  if (error || !data.ok) { toast('تعذّر التنفيذ'); return; }
+  toast('تم'); load();
+};
+$('create').onclick = async () => {
+  const holder = $('nHolder').value.trim();
+  if (!holder) { toast('اكتب اسم الأستاذ'); $('nHolder').focus(); return; }
+  $('create').disabled = true;
+  const { data, error } = await sb.rpc('circuit_key_create', { p_holder: holder, p_phone: $('nPhone').value, p_note: $('nNote').value, p_months: +$('nMonths').value });
+  $('create').disabled = false;
+  if (error || !data.ok) { toast('تعذّر إنشاء المفتاح'); return; }
+  $('newKey').textContent = data.key; $('new').style.display = 'block';
+  const p = waPhone($('nPhone').value);
+  $('wa').href = 'https://wa.me/' + p + '?text=' + encodeURIComponent(waText(data.key));
+  $('wa').style.display = p ? '' : 'none';
+  $('nHolder').value = $('nPhone').value = $('nNote').value = '';
+  load();
+};
+$('copy').onclick = () => { navigator.clipboard?.writeText($('newKey').textContent).then(() => toast('نُسخ المفتاح')); };
+(async () => {
+  let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch (e) {}
+  if (!sess) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
+    msg('سجّل الدخول إلى المنصة بحساب الأستاذ أولًا.<br><br><a class="btn" href="/">تسجيل الدخول</a>'); return; }
+  $('main').hidden = false; load();
+})();
+</script>
+</body>
+</html>
