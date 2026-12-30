@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تأكيد الدخول · Berrah Circuit</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root{--navy:#0D1B2A;--gold:#E8B54A;--bg:#0b1420;--card:#13202f;--txt:#e8edf3;--mut:#93a1b2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  .card{max-width:460px;margin:40px auto;background:var(--card);border:1px solid #24364a;border-top:4px solid var(--gold);border-radius:14px;padding:22px;text-align:center;line-height:1.9}
+  h1{font-size:20px;margin:0 0 6px}
+  .code{font:800 30px ui-monospace,Consolas,monospace;letter-spacing:4px;color:#fff;direction:ltr;margin:8px 0}
+  input{width:100%;padding:10px;border-radius:10px;border:1px solid #33475e;background:#0e1926;color:#fff;font:700 20px ui-monospace,Consolas,monospace;text-align:center;letter-spacing:3px;direction:ltr}
+  .btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border:0;border-radius:10px;padding:11px 20px;text-decoration:none;cursor:pointer;font-size:15px;font-family:inherit;margin-top:10px}
+  .mut{color:var(--mut);font-size:13px}
+  .ok{color:#8fdc93;font-weight:700}.err{color:#ff8a80}
+</style>
+</head>
+<body>
+<div class="card" id="box">…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient('https://exouvznkkgptvgqanawf.supabase.co','sb_publishable_IdnTKrLy_ldau3GYfDyqCw_gKE9s-vi',{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
+const box = document.getElementById('box');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+const ERR = { link_expired: 'انتهت صلاحية الرمز أو استُعمل. اطلب رمزًا جديدًا من البرنامج.', login: 'سجّل الدخول أولًا.' };
+(async () => {
+  let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch (e) {}
+  if (!sess) {
+    try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
+    box.innerHTML = '<h1>⚡ Berrah Circuit</h1><p>سجّل الدخول إلى berrah.app بحسابك (Google أو الهاتف) لتأكيد الدخول إلى البرنامج.</p><a class="btn" href="/">تسجيل الدخول</a>';
+    return;
+  }
+  const who = sess.user.email && !/@berrah-physique\.netlify\.app$/.test(sess.user.email) ? sess.user.email : (sess.user.email || '').split('@')[0];
+  box.innerHTML = '<h1>⚡ تأكيد الدخول إلى Berrah Circuit</h1>'
+    + '<p class="mut">الحساب: <b>' + esc(who) + '</b></p>'
+    + '<p>تأكّد أن الرمز هو نفسه الظاهر في البرنامج:</p>'
+    + '<input id="c" maxlength="8" value="' + esc(code) + '" autocomplete="off">'
+    + '<button class="btn" id="go">تأكيد</button><div id="r"></div>'
+    + '<p class="mut">لا تؤكد رمزًا لم تطلبه أنت من البرنامج.</p>';
+  document.getElementById('go').onclick = async () => {
+    const c = document.getElementById('c').value.trim();
+    if (!c) return;
+    const { data, error } = await sb.rpc('circuit_link_approve', { p_code: c });
+    const r = document.getElementById('r');
+    if (error || !data) { r.innerHTML = '<p class="err">تعذّر الاتصال، أعد المحاولة.</p>'; return; }
+    if (!data.ok) { r.innerHTML = '<p class="err">' + (ERR[data.error] || 'تعذّر التأكيد.') + '</p>'; return; }
+    box.innerHTML = '<h1>✅ تم</h1><p class="ok">تم ربط «' + esc(data.device || 'الجهاز') + '» بحسابك.</p><p>ارجع إلى البرنامج، سيفتح خلال ثوانٍ.</p>';
+  };
+})();
+</script>
+</body>
+</html>

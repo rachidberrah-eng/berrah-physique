@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مفاتيح Berrah Circuit</title>
+<title>إدارة Berrah Circuit</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icon-192.png">
 <style>
@@ -13,26 +13,32 @@
   header{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:2px solid var(--gold);padding:10px 14px;display:flex;align-items:center;gap:10px}
   header a{color:var(--gold);text-decoration:none;font-weight:700;font-size:15px}
   header h1{margin:0;font-size:18px;flex:1}
-  main{max-width:900px;margin:0 auto;padding:12px 10px 40px}
+  main{max-width:960px;margin:0 auto;padding:12px 10px 40px}
   .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
   .box h2{margin:0 0 8px;font-size:16px;color:var(--gold)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   label{display:block;font-size:13px;color:var(--mut)}
   input,select{display:block;width:100%;margin-top:3px;padding:9px;border-radius:9px;border:1px solid #33475e;background:#0e1926;color:var(--txt);font:inherit}
   .btn{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border:0;border-radius:10px;padding:9px 16px;text-decoration:none;cursor:pointer;font-size:14px;font-family:inherit}
-  .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);font-weight:700;padding:5px 10px;font-size:12px}
-  .btn.red{background:transparent;color:#ff8a80;border:1px solid #ff8a80;font-weight:700;padding:5px 10px;font-size:12px}
+  .btn.g{background:transparent;color:var(--gold);border:1px solid var(--gold);font-weight:700;padding:5px 10px;font-size:12px}
+  .btn.r{background:transparent;color:#ff8a80;border:1px solid #ff8a80;font-weight:700;padding:5px 10px;font-size:12px}
+  .sw{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .switch{position:relative;width:64px;height:34px;border-radius:999px;border:0;cursor:pointer;background:#33475e;transition:.2s}
+  .switch::after{content:"";position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on{background:#2e7d32}.switch.on::after{right:34px}
   .new{display:none;margin-top:12px;background:#0e1926;border:1px dashed var(--gold);border-radius:12px;padding:12px;text-align:center}
-  .new .k{font:800 22px ui-monospace,Consolas,monospace;color:#fff;letter-spacing:1px;direction:ltr;margin:6px 0;user-select:all}
-  .key{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
-  .key:first-of-type{border-top:0}
-  .key .who{flex:1 1 220px}
-  .key .who b{font-size:15px}
-  .key .code{font:700 13px ui-monospace,Consolas,monospace;direction:ltr;color:#cfe;user-select:all}
-  .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
-  .ok{background:rgba(76,175,80,.18);color:#8fdc93}.wait{background:rgba(232,181,74,.15);color:var(--gold)}.bad{background:rgba(244,67,54,.18);color:#ff8a80}
+  .new .k{font:800 20px ui-monospace,Consolas,monospace;color:#fff;letter-spacing:1px;direction:ltr;margin:6px 0;user-select:all;word-break:break-all}
+  .row{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .row:first-of-type{border-top:0}
+  .row .who{flex:1 1 260px}
+  .code{font:700 13px ui-monospace,Consolas,monospace;direction:ltr;color:#cfe;user-select:all}
+  .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-inline-start:4px}
+  .ok{background:rgba(76,175,80,.18);color:#8fdc93}.wait{background:rgba(232,181,74,.15);color:var(--gold)}.bad{background:rgba(244,67,54,.18);color:#ff8a80}.tri{background:rgba(66,165,245,.18);color:#90caf9}
   .mut{color:var(--mut);font-size:12px}
   .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .dev{display:inline-flex;gap:4px;align-items:center;background:#0e1926;border:1px solid var(--line);border-radius:8px;padding:2px 6px;margin:2px;font-size:12px}
+  .dev button{background:none;border:0;color:#ff8a80;cursor:pointer;font-size:12px}
+  .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}
   .card{max-width:520px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center;line-height:1.8}
   #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
   #toast.on{opacity:1}
@@ -40,27 +46,32 @@
 </style>
 </head>
 <body>
-<header><h1>🔑 مفاتيح Berrah Circuit</h1><a href="/circuit/">البرنامج ←</a></header>
+<header><h1>⚡ إدارة Berrah Circuit</h1><a href="/circuit/">البرنامج ←</a></header>
 <main id="main" hidden>
   <div class="box">
-    <h2>مفتاح جديد (بعد التأكد من الدفع: 3000 دج للسنة)</h2>
+    <h2>الاشتراك</h2>
+    <div class="sw"><button class="switch" id="sw" aria-label="تشغيل الاشتراك"></button><div id="swTxt"></div></div>
+    <div class="mut" style="margin-top:6px">موقوف: البرنامج مجاني للجميع دون حساب. مشغّل: دخول إجباري، تجربة 14 يومًا لكل حساب، ثم مفتاح (3000 دج/سنة، جهازان).</div>
+  </div>
+  <div class="box">
+    <h2>مفتاح جديد لأستاذ دفع</h2>
     <div class="grid">
       <label>اسم الأستاذ<input id="nHolder" placeholder="مثلًا: أ. محمد بن علي"></label>
-      <label>الهاتف<input id="nPhone" inputmode="tel" dir="ltr" placeholder="0555 12 34 56"></label>
-      <label>المدة<select id="nMonths"><option value="12">سنة</option><option value="24">سنتان</option><option value="6">6 أشهر</option><option value="1">شهر (تجربة)</option></select></label>
-      <label>ملاحظة<input id="nNote" placeholder="مثلًا: ثانوية… / وصل رقم…"></label>
+      <label>الهاتف (لإرسال المفتاح على واتساب)<input id="nPhone" inputmode="tel" dir="ltr" placeholder="0555 12 34 56"></label>
+      <label>المدة<select id="nMonths"><option value="12">سنة</option><option value="24">سنتان</option><option value="6">6 أشهر</option><option value="1">شهر</option></select></label>
+      <label>ملاحظة<input id="nNote" placeholder="مثلًا: وصل CCP رقم…"></label>
     </div>
     <div style="margin-top:10px"><button class="btn" id="create">إنشاء المفتاح</button></div>
     <div class="new" id="new">
-      <div class="mut">المفتاح الجديد (تبدأ السنة يوم يفعّله الأستاذ):</div>
+      <div class="mut">المفتاح (تبدأ المدة يوم يفعّله الأستاذ، وتُضاف إلى ما بقي من اشتراكه):</div>
       <div class="k" id="newKey"></div>
-      <button class="btn ghost" id="copy">نسخ</button>
+      <button class="btn g" id="copy">نسخ</button>
       <a class="btn" id="wa" target="_blank" rel="noreferrer" style="padding:5px 12px;font-size:13px">إرساله على واتساب</a>
     </div>
   </div>
   <div class="box">
-    <h2>المفاتيح <span class="mut" id="count"></span></h2>
-    <input id="q" placeholder="بحث بالاسم أو الهاتف أو المفتاح…" style="margin-bottom:6px">
+    <div class="tabs"><button class="btn" id="tA">المشتركون <span id="cA"></span></button><button class="btn g" id="tK">المفاتيح <span id="cK"></span></button></div>
+    <input id="q" placeholder="بحث…" style="margin-bottom:6px">
     <div id="list"></div>
   </div>
 </main>
@@ -73,57 +84,89 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2800); }
 function msg(h){ $('msg').innerHTML = h; $('msg').hidden = false; $('main').hidden = true; }
-const day = d => d ? new Date(d).toLocaleDateString('fr-DZ') : '';
+const day = d => d ? new Date(d).toLocaleDateString('fr-DZ') : '—';
+const left = d => Math.ceil((new Date(d) - Date.now()) / 864e5);
 const waPhone = p => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('0') ? '213' + d.slice(1) : d; };
-const waText = k => 'السلام عليكم، هذا مفتاح تفعيل Berrah Circuit (سنة، على جهازين):\n' + k + '\n\nافتح البرنامج ← «فعّل الاشتراك» ← اكتب المفتاح ← تفعيل.\nالبرنامج على الإنترنت: https://berrah.app/circuit/';
-let KEYS = [];
+const waText = k => 'السلام عليكم، هذا مفتاح تفعيل Berrah Circuit:\n' + k + '\n\nافتح البرنامج ← «حسابي» ← اكتب المفتاح ← تفعيل.\nالبرنامج على الإنترنت: https://berrah.app/circuit/';
+let D = { settings: {}, keys: [], accounts: [] }, tab = 'A';
 
-function status(k){
-  if (k.revoked) return '<span class="pill bad">ملغى</span>';
-  if (!k.expires) return '<span class="pill wait">لم يُفعَّل بعد</span>';
-  const left = Math.ceil((new Date(k.expires) - Date.now()) / 864e5);
-  if (left <= 0) return '<span class="pill bad">انتهى ' + day(k.expires) + '</span>';
-  return '<span class="pill ' + (left <= 15 ? 'wait' : 'ok') + '">ساري حتى ' + day(k.expires) + ' (' + left + ' يومًا)</span>';
+function accStatus(a){
+  if (a.blocked) return '<span class="pill bad">موقوف</span>';
+  if (a.paid_until && left(a.paid_until) > 0) return '<span class="pill ' + (left(a.paid_until) <= 15 ? 'wait' : 'ok') + '">مشترك حتى ' + day(a.paid_until) + '</span>';
+  if (a.trial_end && left(a.trial_end) > 0) return '<span class="pill tri">تجربة حتى ' + day(a.trial_end) + ' (' + left(a.trial_end) + ' يومًا)</span>';
+  return '<span class="pill bad">منتهٍ ' + day(a.paid_until || a.trial_end) + '</span>';
+}
+function keyStatus(k){
+  if (k.revoked) return '<span class="pill bad">موقوف</span>';
+  if (!k.used_at) return '<span class="pill wait">لم يُفعَّل (' + k.months + ' شهرًا)</span>';
+  return left(k.ends) > 0 ? '<span class="pill ok">من ' + day(k.starts) + ' إلى ' + day(k.ends) + '</span>' : '<span class="pill bad">انتهى ' + day(k.ends) + '</span>';
 }
 function render(){
+  const on = !!D.settings.enforce;
+  $('sw').classList.toggle('on', on);
+  $('swTxt').innerHTML = on ? '<b style="color:#8fdc93">مشغّل</b>: الأساتذة يحتاجون حسابًا واشتراكًا.' : '<b style="color:var(--gold)">موقوف</b>: البرنامج مجاني للجميع حاليًا.';
+  $('cA').textContent = '(' + D.accounts.length + ')'; $('cK').textContent = '(' + D.keys.length + ')';
+  $('tA').className = tab === 'A' ? 'btn' : 'btn g'; $('tK').className = tab === 'K' ? 'btn' : 'btn g';
   const q = $('q').value.trim().toLowerCase();
-  const ks = KEYS.filter(k => !q || [k.holder, k.phone, k.key, k.note].some(v => String(v || '').toLowerCase().includes(q)));
-  $('count').textContent = '(' + KEYS.length + ')';
-  $('list').innerHTML = ks.length ? ks.map(k => '<div class="key">'
-    + '<div class="who"><b>' + esc(k.holder) + '</b> ' + status(k)
-    + '<div class="code">' + esc(k.key) + '</div>'
-    + '<div class="mut">' + (k.phone ? '📞 ' + esc(k.phone) + ' · ' : '') + 'الأجهزة: ' + k.devices.length + '/2'
-    + (k.devices.length ? ' (' + k.devices.map(d => esc(d.name || '?')).join('، ') + ')' : '')
-    + (k.note ? ' · ' + esc(k.note) : '') + '</div></div>'
-    + '<div class="acts">'
-    + '<button class="btn ghost" data-a="extend" data-id="' + k.id + '">+ سنة</button>'
-    + (k.devices.length ? '<button class="btn ghost" data-a="reset_devices" data-id="' + k.id + '">مسح الأجهزة</button>' : '')
-    + (k.phone ? '<a class="btn ghost" target="_blank" rel="noreferrer" href="https://wa.me/' + waPhone(k.phone) + '?text=' + encodeURIComponent(waText(k.key)) + '">واتساب</a>' : '')
-    + (k.revoked ? '<button class="btn ghost" data-a="unrevoke" data-id="' + k.id + '">إعادة تفعيل</button>'
-                 : '<button class="btn red" data-a="revoke" data-id="' + k.id + '">إلغاء</button>')
-    + '</div></div>').join('') : '<div class="mut">لا توجد مفاتيح بعد.</div>';
+  const m = o => !q || JSON.stringify(o).toLowerCase().includes(q);
+  if (tab === 'A') {
+    const xs = D.accounts.filter(m);
+    $('list').innerHTML = xs.length ? xs.map(a => '<div class="row"><div class="who"><b>' + esc(a.who) + '</b>' + accStatus(a)
+      + (a.email ? '<div class="mut" dir="ltr" style="text-align:right">' + esc(a.email) + '</div>' : '')
+      + '<div class="mut">منذ ' + day(a.created) + ' · آخر اتصال ' + day(a.seen) + '</div>'
+      + '<div>' + (a.devices.length ? a.devices.map(d => '<span class="dev">💻 ' + esc(d.name || '?') + ' <button data-a="rmdev" data-u="' + a.uid + '" data-d="' + esc(d.id) + '" title="إزالة الجهاز">✕</button></span>').join('') : '<span class="mut">لا أجهزة</span>') + '</div></div>'
+      + '<div class="acts">' + (a.blocked ? '<button class="btn g" data-a="unblock" data-u="' + a.uid + '">إلغاء الإيقاف</button>' : '<button class="btn r" data-a="block" data-u="' + a.uid + '">إيقاف الحساب</button>') + '</div></div>').join('')
+      : '<div class="mut">لا يوجد مشتركون بعد.</div>';
+  } else {
+    const xs = D.keys.filter(m);
+    $('list').innerHTML = xs.length ? xs.map(k => '<div class="row"><div class="who"><b>' + esc(k.holder) + '</b>' + keyStatus(k)
+      + '<div class="code">' + esc(k.key) + '</div>'
+      + '<div class="mut">' + (k.phone ? '📞 ' + esc(k.phone) + ' · ' : '') + (k.user ? 'الحساب: ' + esc(k.user) + ' · ' : '') + 'أُنشئ ' + day(k.created) + (k.note ? ' · ' + esc(k.note) : '') + '</div></div>'
+      + '<div class="acts"><button class="btn g" data-a="extend" data-k="' + k.id + '">+ سنة</button>'
+      + (k.phone ? '<a class="btn g" target="_blank" rel="noreferrer" href="https://wa.me/' + waPhone(k.phone) + '?text=' + encodeURIComponent(waText(k.key)) + '">واتساب</a>' : '')
+      + (k.revoked ? '<button class="btn g" data-a="unrevoke" data-k="' + k.id + '">إعادة تشغيل</button>' : '<button class="btn r" data-a="revoke" data-k="' + k.id + '">إيقاف</button>')
+      + '</div></div>').join('') : '<div class="mut">لا توجد مفاتيح بعد.</div>';
+  }
 }
 async function load(){
-  const { data, error } = await sb.rpc('circuit_keys_list');
+  const { data, error } = await sb.rpc('circuit_admin_overview');
   if (error) { toast('تعذّر الاتصال'); return; }
-  if (!data.ok) { msg('هذه الصفحة للأستاذ فقط.'); return; }
-  KEYS = data.keys; render();
+  if (!data.ok) { msg('هذه الصفحة لصاحب البرنامج فقط.'); return; }
+  D = data; render();
 }
 $('q').oninput = render;
+$('tA').onclick = () => { tab = 'A'; render(); };
+$('tK').onclick = () => { tab = 'K'; render(); };
+$('sw').onclick = async () => {
+  const on = !D.settings.enforce;
+  if (!confirm(on ? 'تشغيل الاشتراك؟ سيحتاج كل أستاذ إلى حساب، وتبدأ تجربته 14 يومًا عند أول دخول.' : 'إيقاف الاشتراك؟ يصبح البرنامج مجانيًا للجميع دون حساب.')) return;
+  const { data, error } = await sb.rpc('circuit_admin_set_enforce', { p_on: on });
+  if (error || !data.ok) { toast('تعذّر التنفيذ'); return; }
+  toast(on ? 'الاشتراك مشغّل' : 'الاشتراك موقوف'); load();
+};
 $('list').onclick = async e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
-  const a = b.dataset.a, k = KEYS.find(x => String(x.id) === b.dataset.id);
-  const ask = { extend: 'إضافة سنة لمفتاح ' + k.holder + '؟', reset_devices: 'مسح أجهزة ' + k.holder + '؟ سيفعّل المفتاح من جديد على جهازيه.', revoke: 'إلغاء مفتاح ' + k.holder + '؟ سيتوقف البرنامج عنده.', unrevoke: 'إعادة تفعيل مفتاح ' + k.holder + '؟' }[a];
-  if (!confirm(ask)) return;
-  const { data, error } = await sb.rpc('circuit_key_action', { p_id: k.id, p_action: a, p_months: 12 });
-  if (error || !data.ok) { toast('تعذّر التنفيذ'); return; }
+  const a = b.dataset.a;
+  let r;
+  if (b.dataset.k) {
+    const k = D.keys.find(x => String(x.id) === b.dataset.k);
+    const ask = { extend: 'إضافة سنة لمفتاح ' + k.holder + '؟', revoke: 'إيقاف مفتاح ' + k.holder + '؟ يتوقف اشتراكه عند أول اتصال للبرنامج بالإنترنت.', unrevoke: 'إعادة تشغيل مفتاح ' + k.holder + '؟' }[a];
+    if (!confirm(ask)) return;
+    r = await sb.rpc('circuit_admin_key_action', { p_id: k.id, p_action: a, p_months: 12 });
+  } else {
+    const acc = D.accounts.find(x => x.uid === b.dataset.u);
+    const ask = { block: 'إيقاف حساب ' + acc.who + '؟', unblock: 'إلغاء إيقاف ' + acc.who + '؟', rmdev: 'إزالة هذا الجهاز من حساب ' + acc.who + '؟' }[a];
+    if (!confirm(ask)) return;
+    r = await sb.rpc('circuit_admin_account_action', { p_uid: acc.uid, p_action: a === 'rmdev' ? 'remove_device' : a, p_device: b.dataset.d || null });
+  }
+  if (r.error || !r.data.ok) { toast('تعذّر التنفيذ'); return; }
   toast('تم'); load();
 };
 $('create').onclick = async () => {
   const holder = $('nHolder').value.trim();
   if (!holder) { toast('اكتب اسم الأستاذ'); $('nHolder').focus(); return; }
   $('create').disabled = true;
-  const { data, error } = await sb.rpc('circuit_key_create', { p_holder: holder, p_phone: $('nPhone').value, p_note: $('nNote').value, p_months: +$('nMonths').value });
+  const { data, error } = await sb.rpc('circuit_admin_key_create', { p_holder: holder, p_phone: $('nPhone').value, p_note: $('nNote').value, p_months: +$('nMonths').value });
   $('create').disabled = false;
   if (error || !data.ok) { toast('تعذّر إنشاء المفتاح'); return; }
   $('newKey').textContent = data.key; $('new').style.display = 'block';
@@ -131,13 +174,13 @@ $('create').onclick = async () => {
   $('wa').href = 'https://wa.me/' + p + '?text=' + encodeURIComponent(waText(data.key));
   $('wa').style.display = p ? '' : 'none';
   $('nHolder').value = $('nPhone').value = $('nNote').value = '';
-  load();
+  tab = 'K'; load();
 };
 $('copy').onclick = () => { navigator.clipboard?.writeText($('newKey').textContent).then(() => toast('نُسخ المفتاح')); };
 (async () => {
   let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch (e) {}
   if (!sess) { try { sessionStorage.setItem('bp-next', location.href); } catch (e) {}
-    msg('سجّل الدخول إلى المنصة بحساب الأستاذ أولًا.<br><br><a class="btn" href="/">تسجيل الدخول</a>'); return; }
+    msg('سجّل الدخول إلى المنصة بحسابك أولًا.<br><br><a class="btn" href="/">تسجيل الدخول</a>'); return; }
   $('main').hidden = false; load();
 })();
 </script>
